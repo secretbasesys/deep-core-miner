@@ -5,7 +5,7 @@ window.DCM = window.DCM || {};
 
   D.K = {
     EMPTY: 0, DIRT: 1, ROCK: 2, ORE: 3, LAVA: 4, GAS: 5,
-    UNSTABLE: 6, BEDROCK: 7, LIFT: 8, VAULT: 9, CORE: 10, RUBBLE: 11
+    UNSTABLE: 6, BEDROCK: 7, LIFT: 8, VAULT: 9, CORE: 10, RUBBLE: 11, RICH: 12
   };
 
   D.rng = function (seed) {
@@ -163,13 +163,36 @@ window.DCM = window.DCM || {};
       g.liftCol[i] = c;
     });
 
-    // 유물 금고
-    for (let i = 0; i < 6; i++) {
-      const c = 4 + ((rnd() * (W - 8)) | 0);
-      const r = D.rowOfDepth(430) + ((rnd() * 60) | 0);
-      if (r > H - 6) continue;
-      set(c, r, D.K.VAULT, D.ORES.findIndex(o => o.id === "relic"));
+    // 유물 금고 — 유물 종류를 타일 변형값(g.v)에 담습니다.
+    for (let i = 0; i < 8; i++) {
+      for (let tries = 0; tries < 40; tries++) {
+        const c = 4 + ((rnd() * (W - 8)) | 0);
+        const r = D.rowOfDepth(415) + ((rnd() * 80) | 0);
+        if (r > H - 6) continue;
+        if (get(c, r) === D.K.EMPTY || get(c, r) === D.K.BEDROCK || get(c, r) === D.K.LIFT) continue;
+        set(c, r, D.K.VAULT, D.ORES.findIndex(o => o.id === "relic"));
+        g.v[idx(c, r)] = i % D.RELICS.length;
+        break;
+      }
     }
+
+    // 황금 광맥 — 지층마다 2~3줄, 값 2.5배 · 연쇄 가속
+    [[95, 185, 1], [195, 295, 2], [305, 405, 6], [415, 495, 8]].forEach(band => {
+      for (let i = 0; i < 2; i++) {
+        let c = 4 + ((rnd() * (W - 8)) | 0);
+        const rTop = D.rowOfDepth(band[0]), rBot = D.rowOfDepth(band[1]);
+        let r = rTop + ((rnd() * Math.max(1, rBot - rTop)) | 0);
+        const len = 2 + ((rnd() * 3) | 0);
+        for (let s = 0; s < len; s++) {
+          const k = get(c, r);
+          if (k === D.K.DIRT || k === D.K.ROCK || k === D.K.ORE) set(c, r, D.K.RICH, band[2]);
+          if (rnd() < 0.55) c += (rnd() < 0.5 ? -1 : 1);
+          else r += (rnd() < 0.5 ? -1 : 1);
+          c = Math.max(3, Math.min(W - 4, c));
+          r = Math.max(D.SKY + 1, Math.min(H - 4, r));
+        }
+      }
+    });
 
     // 태양의 심장 — 500m 중앙
     const cr = D.rowOfDepth(D.CORE_DEPTH);

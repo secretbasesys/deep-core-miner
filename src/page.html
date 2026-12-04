@@ -56,6 +56,10 @@
 
     <div class="trip-chip hidden" id="tripChip"></div>
 
+    <div class="combo-chip hidden" id="comboChip" aria-live="polite">
+      <b>×1.2</b><span>연쇄 3</span><i class="combo-bar"><u></u></i>
+    </div>
+
     <button class="shop-btn hidden" id="btnShop"><span class="ico-shop"></span>보급소</button>
 
     <div class="pad" id="pad">
@@ -116,7 +120,7 @@
     </div>
     <div class="title-foot">
       <span class="sound-toggle" id="btnSoundTitle">소리 켜짐</span>
-      <span class="ver" id="verLabel">v1.1.0</span>
+      <span class="ver" id="verLabel">v1.2.0</span>
     </div>
   </section>
 
@@ -134,7 +138,7 @@
       </header>
       <div class="shop-body" id="shopBody"></div>
       <footer class="sheet-foot">
-        <span class="foot-note">지상에 있을 때만 장비를 바꿀 수 있습니다 · 연료와 수리는 무료</span>
+        <span class="foot-note">지상에서만 장비 교체 · 연료·수리 무료 · <b id="shopRelicNote">각성한 유물 0/8</b></span>
         <button class="btn brass" data-close="shop">돌아가기</button>
       </footer>
     </div>
@@ -152,6 +156,7 @@
       </header>
       <div class="tabs" id="codexTabs">
         <button class="tab on" data-tab="ore">광물</button>
+        <button class="tab" data-tab="relic">유물</button>
         <button class="tab" data-tab="hazard">위험</button>
         <button class="tab" data-tab="biome">지층</button>
         <button class="tab" data-tab="ach">업적</button>
@@ -221,6 +226,12 @@
       <div class="daily-body">
         <div class="daily-mods" id="dailyMods"></div>
         <p class="daily-note">매일 자정에 새 지반과 조건으로 바뀝니다. 오늘의 최고 깊이 <b id="dailyBest">0</b>m</p>
+        <div class="daily-rec" id="dailyRec">
+          <div><b id="drDepth">0</b><span>최고 깊이</span></div>
+          <div><b id="drGold">0</b><span>최고 정산</span></div>
+          <div><b id="drCombo">×1.0</b><span>최고 연쇄</span></div>
+        </div>
+        <p class="daily-tier" id="dailyTier"></p>
         <button class="btn brass big" id="btnDailyStart">시련 시작</button>
       </div>
     </div>

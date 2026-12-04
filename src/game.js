@@ -26,8 +26,11 @@ window.DCM = window.DCM || {};
     best: 0, totals: {},
     lastSell: 0, selling: null,
     paused: false, muted: false,
-    moves: 0, digs: 0,
+    moves: 0, digs: 0, trips: 0,
     codex: { ore: {}, hazard: {}, biome: {} }, ach: {},
+    relicsOwned: {},
+    combo: { n: 0, t: 0, mult: 1, best: 1, bestN: 0 },
+    coreCracks: 0, coreFx: 0, coreFxT: 0,
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
     moveCd: 0, fallCd: 0,
@@ -39,19 +42,23 @@ window.DCM = window.DCM || {};
   const UP = id => D.UPGRADES.find(u => u.id === id);
   D.upLvl = id => S.upgrades[id] || 1;
   D.upMax = id => UP(id).levels.length;
+  D.hasRelic = id => !!(S.relicsOwned && S.relicsOwned[id]);
+  D.relicCount = () => D.RELICS.filter(r => S.relicsOwned && S.relicsOwned[r.id]).length;
 
   D.statsFor = function () {
     const lv = S.upgrades;
     return {
       maxFuel: [120, 160, 205, 260, 320][lv.fuel - 1],
-      maxCargo: [8, 11, 15, 20, 26][lv.cargo - 1],
-      maxHp: [100, 125, 155, 190, 230][lv.hull - 1],
-      drill: 1 + 0.28 * (lv.drill - 1),
+      maxCargo: [8, 12, 16, 22, 28][lv.cargo - 1],
+      maxHp: [100, 125, 155, 190, 230][lv.hull - 1] + (D.hasRelic("hull") ? 30 : 0),
+      drill: (1 + 0.28 * (lv.drill - 1)) * (D.hasRelic("drill") ? 1.12 : 1),
       drillLvl: lv.drill,
       speed: 0.135 - 0.012 * (lv.jet - 1),
-      fuelSave: 0.92 ** (lv.jet - 1),
-      sonar: [6, 8, 10, 12, 15][lv.util - 1] + (S.mods.sonar || 0),
-      dynMax: [2, 3, 4, 5, 6][lv.util - 1]
+      fuelSave: (0.92 ** (lv.jet - 1)) * (D.hasRelic("fuel") ? 0.88 : 1),
+      sonar: [6, 8, 10, 12, 15][lv.util - 1] + (S.mods.sonar || 0) + (D.hasRelic("sonar") ? 3 : 0),
+      dynMax: [2, 3, 4, 5, 6][lv.util - 1],
+      valueBonus: D.hasRelic("value") ? 1.15 : 1,
+      magnet: D.hasRelic("magnet") ? 1.6 : 0
     };
   };
 
@@ -62,6 +69,7 @@ window.DCM = window.DCM || {};
         unlocked: S.unlocked, best: S.best, totals: S.totals,
         bugsKilled: S.bugsKilled, dynUsed: S.dynUsed, relics: S.relics,
         codex: S.codex, ach: S.ach, endless: S.endless, endingShown: S.endingShown,
+        relicsOwned: S.relicsOwned,
         muted: D.audio.isMuted(), music: D.audio.isMusicOn()
       }));
     } catch (e) {}
@@ -82,6 +90,7 @@ window.DCM = window.DCM || {};
       S.relics = m.relics || 0;
       S.codex = m.codex || { ore: {}, hazard: {}, biome: {} };
       S.ach = m.ach || {};
+      S.relicsOwned = m.relicsOwned || {};
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;
       if (m.muted) D.audio.setMute(true);
@@ -178,7 +187,8 @@ window.DCM = window.DCM || {};
     S.maxFuel = Math.round(st.maxFuel * (S.mods.fuel || 1));
     S.fuel = S.maxFuel;
     S.cargo = [];
-    S.beacons = 1;
+    S.beacons = D.hasRelic("beacon") ? 2 : 1;
+    S.beaconMax = D.hasRelic("beacon") ? 2 : 1;
     S.dyn = st.dynMax; S.maxDyn = st.dynMax;
     S.unlocked = Object.assign({}, S.unlocked);
     S.parts = []; S.falls = []; S.damage = {}; S.armed = {};
@@ -189,6 +199,8 @@ window.DCM = window.DCM || {};
     S.time = 0; S.deepest = 0; S.depth = 0;
     S.startHint = true;
     S.bugsKilled = 0; S.relics = 0; S.noHitTrip = true;
+    S.combo = { n: 0, t: 0, mult: 1, best: 1, bestN: 0 };
+    S.coreCracks = 0; S.coreFx = 0; S.coreFxT = 0; S._coreEndingShown = false;
     S.endingShown = false;
     S.screen = "game";
     S.lastSell = 0;
@@ -222,7 +234,8 @@ window.DCM = window.DCM || {};
       S.fuel = s.fuel; S.maxFuel = Math.round(D.statsFor().maxFuel * (S.mods.fuel || 1));
       S.cargo = s.cargo || [];
       S.dyn = s.dyn; S.maxDyn = D.statsFor().dynMax;
-      S.beacons = s.beacons === undefined ? 1 : s.beacons;
+      S.beaconMax = D.hasRelic("beacon") ? 2 : 1;
+      S.beacons = s.beacons === undefined ? S.beaconMax : s.beacons;
       S.deepest = s.depth || 0;
       S.time = s.time || 0;
       S.bugsKilled = s.bugsKilled || 0;
@@ -356,11 +369,12 @@ window.DCM = window.DCM || {};
     const ore = oreAt(tc, tr);
     let hard = 1;
     if (k === K.ORE) hard = ore.hard;
+    else if (k === K.RICH) hard = (ore ? ore.hard : 1.1) * 1.1;
     else if (k === K.ROCK) hard = 2.2;
     else if (k === K.GAS) hard = 0.7;
     else if (k === K.UNSTABLE) hard = 0.8;
     else if (k === K.VAULT) hard = 2.4;
-    else if (k === K.CORE) hard = 3.2;
+    else if (k === K.CORE) hard = 2.4;
     else if (k === K.RUBBLE) hard = 1.6;
     const b = D.biomeAt(D.depthOfRow(tr));
     const bIdx = D.BIOMES.indexOf(b);
@@ -424,7 +438,7 @@ window.DCM = window.DCM || {};
       return;
     }
     if (k === K.VAULT || ore) {
-      collect(tc, tr, k === K.VAULT ? D.ORES.findIndex(o => o.id === "relic") : S.grid.o[tr * S.grid.w + tc], k === K.VAULT);
+      collect(tc, tr, k === K.VAULT ? D.ORES.findIndex(o => o.id === "relic") : S.grid.o[tr * S.grid.w + tc], k === K.VAULT, { rich: k === K.RICH });
     }
     // 낙석 예고
     const above = tr - 1;
@@ -444,9 +458,58 @@ window.DCM = window.DCM || {};
     updateDepth();
   }
 
-  function collect(tc, tr, oi, vault) {
+  function comboMultFor(n) {
+    let m = 1;
+    D.COMBO.steps.forEach(s => { if (n >= s.n) m = s.mult; });
+    return m;
+  }
+
+  function bumpCombo(tc, tr, rich) {
+    const cb = S.combo;
+    cb.t = D.COMBO.window * (rich ? 1.4 : 1);
+    cb.n += rich ? 2 : 1;
+    const m = comboMultFor(cb.n);
+    if (m > cb.mult) {
+      cb.mult = m;
+      cb.best = Math.max(cb.best, m);
+      cb.bestN = Math.max(cb.bestN, cb.n);
+      D.audio.combo(m);
+      S.shake = Math.max(S.shake, 4);
+      S.hitstop = Math.max(S.hitstop || 0, 0.03);
+      burst(tc, tr, 14, "#ffd76a", "spark", 3.4);
+      floatText(tc, tr - 1.9, "연쇄 ×" + m.toFixed(1), "#ffe08a", 18);
+      if (D.ui && D.ui.comboFlash) D.ui.comboFlash(m);
+      if (m >= 2 && !S.ach.combo20) { S.ach.combo20 = true; D.ui.achieve("combo20"); }
+    }
+    cb.bestN = Math.max(cb.bestN, cb.n);
+    if (D.ui && D.ui.syncCombo) D.ui.syncCombo();
+  }
+
+  function awakenRelic(type) {
+    if (!type || S.relicsOwned[type.id]) return false;
+    S.relicsOwned[type.id] = true;
+    const st = D.statsFor();
+    if (type.id === "hull" && S.pod) {
+      const add = st.maxHp - S.pod.maxHp;
+      S.pod.maxHp = st.maxHp;
+      S.pod.hp = Math.min(st.maxHp, S.pod.hp + Math.max(0, add));
+    }
+    if (type.id === "beacon") { S.beaconMax = 2; S.beacons = Math.min(2, (S.beacons || 0) + 1); }
+    if (type.id === "fuel") { S.maxFuel = Math.round(D.statsFor().maxFuel * (S.mods.fuel || 1)); S.fuel = S.maxFuel; }
+    if (D.relicCount() >= D.RELICS.length && !S.ach.relic_all) { S.ach.relic_all = true; D.ui.achieve("relic_all"); }
+    toast("유물 각성 — " + type.name + " · " + type.desc, "good");
+    D.audio.relic();
+    D.saveMeta();
+    if (D.ui && D.ui.syncAll) D.ui.syncAll();
+    return true;
+  }
+  D.awakenRelic = awakenRelic;
+
+  function collect(tc, tr, oi, vault, opt) {
+    opt = opt || {};
     const ore = D.ORES[oi] || D.ORES[0];
     const st = D.statsFor();
+    const rich = !!opt.rich;
     const room = st.maxCargo - S.cargo.length;
     S.codex.ore[ore.id] = true;
     if (vault) S.codex.hazard.vault = true;
@@ -466,21 +529,67 @@ window.DCM = window.DCM || {};
       if (vault) S.cargo.push({ id: ore.id, value: ore.value }); // 금고는 강제 회수(가방 초과 허용)
       return;
     }
-    for (let i = 0; i < ore.w; i++) S.cargo.push({ id: ore.id, value: ore.value });
+    if (!opt.silent) bumpCombo(tc, tr, rich);
+    const mult = opt.silent ? 1 : S.combo.mult;
+    const richMult = rich ? 2.2 : 1;
+    const val = Math.round(ore.value * mult * richMult * st.valueBonus);
+    for (let i = 0; i < ore.w; i++) S.cargo.push({ id: ore.id, value: val });
     const n = S.cargo.length;
     addPart({
       t: "gem", x: tc + 0.5, y: tr + 0.5, ore: ore,
       tx: S.pod.x + 0.5, ty: S.pod.y + 0.5, life: 0.45, max: 0.45, size: D.render.ts() * 0.5
     });
     D.audio.collect(n);
-    floatText(tc, tr, "+" + ore.name, ore.light, 14);
-    S.pod.magnet = 1;
+    if (rich) {
+      S.richCount = (S.richCount || 0) + 1;
+      if (S.richCount >= 10 && !S.ach.rich10) { S.ach.rich10 = true; D.ui.achieve("rich10"); }
+      floatText(tc, tr - 0.6, "황금 광맥 +" + val, "#ffe08a", 16);
+      burst(tc, tr, 12, "#ffd76a", "spark", 3);
+      S.pod.magnet = 1;
+    } else if (mult > 1) {
+      floatText(tc, tr + 0.1, ore.name + " ×" + mult.toFixed(1), "#ffe08a", 14);
+    } else {
+      floatText(tc, tr + 0.1, "+" + ore.name, ore.light, 14);
+    }
+    S.pod.magnet = Math.max(S.pod.magnet || 0, 1);
+    if (vault) {
+      const type = D.RELICS[(S.grid.v[tr * S.grid.w + tc] || 0) % D.RELICS.length];
+      awakenRelic(type);
+    }
     D.ui.syncHud();
+    // 자석 인장 — 주변 광맥을 함께 빨아들입니다.
+    if (!opt.noMagnet && st.magnet > 0) magnetPull(tc, tr, st.magnet);
+  }
+
+  function magnetPull(c, r, radius) {
+    const R2 = radius * radius;
+    const picks = [];
+    for (let dr = -2; dr <= 2 && picks.length < 2; dr++) {
+      for (let dc = -2; dc <= 2 && picks.length < 2; dc++) {
+        if (!dc && !dr) continue;
+        if (dc * dc + dr * dr > R2) continue;
+        const cc = c + dc, rr = r + dr;
+        const k = tileAt(cc, rr);
+        if (k !== K.ORE && k !== K.RICH) continue;
+        picks.push([cc, rr, k]);
+      }
+    }
+    picks.forEach(p => {
+      const i = p[1] * S.grid.w + p[0];
+      setTile(p[0], p[1], K.EMPTY);
+      collect(p[0], p[1], S.grid.o[i], false, { rich: p[2] === K.RICH, silent: true, noMagnet: true });
+      addPart({ t: "ring", x: p[0] + 0.5, y: p[1] + 0.5, size: D.render.ts() * 1.6, color: "#7ce8ff", life: 0.36, max: 0.36, vx: 0, vy: 0 });
+    });
   }
   D.collect = collect;
 
+  // HUD 깊이는 항상 포드 좌표에서 바로 계산합니다 — 좌표 변경 경로가 무엇이든 어긋나지 않도록.
+  D.podDepth = function () {
+    return Math.round(D.depthOfRow(S.pod ? S.pod.y : 0));
+  };
+
   function updateDepth() {
-    const d = Math.round(D.depthOfRow(S.pod.y));
+    const d = D.podDepth();
     const bNow = D.biomeAt(d);
     if (S._biome !== bNow.id) {
       if (S._biome && d > 0) {
@@ -555,8 +664,8 @@ window.DCM = window.DCM || {};
         const k = tileAt(cc, rr);
         if (k === K.BEDROCK || k === K.CORE || k === K.LIFT) continue;
         const ore = oreAt(cc, rr);
-        if (k === K.ORE || k === K.VAULT) {
-          collect(cc, rr, k === K.VAULT ? D.ORES.findIndex(o => o.id === "relic") : S.grid.o[rr * S.grid.w + cc], k === K.VAULT);
+        if (k === K.ORE || k === K.RICH || k === K.VAULT) {
+          collect(cc, rr, k === K.VAULT ? D.ORES.findIndex(o => o.id === "relic") : S.grid.o[rr * S.grid.w + cc], k === K.VAULT, { rich: k === K.RICH, noMagnet: true });
         }
         destroySilent(cc, rr);
         destroyed.push([cc, rr]);
@@ -609,6 +718,7 @@ window.DCM = window.DCM || {};
     const p = S.pod;
     if (S.screen !== "game" || S.rescueT > 0) return;
     if (S.invT > 0) return;
+    if (src === "용암" && D.hasRelic("lava")) n = n * 0.4;
     S.invT = 0.55;
     p.hp = Math.max(0, p.hp - n);
     p.hurtFlash = 0.35;
@@ -642,7 +752,9 @@ window.DCM = window.DCM || {};
     p.hp = p.maxHp; p.hurtFlash = 0;
     S.fuel = S.maxFuel;
     S.rescueT = 0;
+    S.paused = false;
     S.screen = "game";
+    updateDepth();
     D.ui.showScreen("game");
     D.ui.syncAll();
     D.audio.bgm("surface");
@@ -660,23 +772,29 @@ window.DCM = window.DCM || {};
   }
 
   // ── 코어 ───────────────────────────────────────────────
-  let coreHp = 0;
   function coreHit(c, r) {
-    coreHp += 1;
-    S.shake = 20;
-    burst(c, r, 20, "#ffe9a8", "spark", 3.5);
-    D.audio.explode();
-    if (coreHp >= 3) {
+    S.coreCracks = Math.min(3, (S.coreCracks || 0) + 1);
+    const stage = S.coreCracks;
+    S.shake = 12 + stage * 6;
+    S.hitstop = Math.max(S.hitstop || 0, 0.06 + stage * 0.02);
+    const col = ["#ffe9a8", "#ffd06b", "#ff9a4a"][stage - 1] || "#ffe9a8";
+    burst(c, r, 18 + stage * 9, col, "spark", 3.2 + stage);
+    addPart({ t: "ring", x: c + 0.5, y: r + 0.5, size: D.render.ts() * (3.4 + stage * 3.6), color: "#ffd06b", life: 0.55, max: 0.55, vx: 0, vy: 0 });
+    D.audio.coreHit(stage);
+    S.corePos = { x: c + 0.5, y: r + 0.5 };
+    if (stage >= 3) {
       setTile(c, r, K.EMPTY);
       S.ach.core = true;
       S.endingShown = true;
       S.endless = true;
       S.best = Math.max(S.best, 500);
-      D.saveMeta();
+      S.coreFx = 2.8; S.coreFxT = 0;
+      S.shake = 30;
       D.audio.ending();
-      D.ui.showEnding();
+      D.saveMeta();
     } else {
-      floatText(c, r, "코어 균열 " + coreHp + "/3", "#ffe9a8", 16);
+      floatText(c, r, "코어 균열 " + stage + "/3", "#ffe9a8", 17);
+      toast("태양의 심장에 균열 " + stage + "/3 — 한 번 더!", "warn");
     }
   }
 
@@ -721,9 +839,10 @@ window.DCM = window.DCM || {};
   D.sonar = function () {
     if (S.screen !== "game" || S.paused) return;
     const st = D.statsFor();
-    if (S.fuel < 10) { toast("연료가 부족합니다", "warn"); D.audio.deny(); return; }
+    const cost = D.hasRelic("sonar") ? 5 : 10;
+    if (S.fuel < cost) { toast("연료가 부족합니다", "warn"); D.audio.deny(); return; }
     if (S.sonar.t > 0.4) return;
-    S.fuel -= 10;
+    S.fuel -= cost;
     S.sonar = { t: 1, radius: st.sonar };
     D.audio.sonar();
     S.lightBoost = 1;
@@ -767,7 +886,7 @@ window.DCM = window.DCM || {};
       D.audio.deny();
       return;
     }
-    const lossN = Math.ceil(S.cargo.length * 0.3);
+    const lossN = Math.ceil(S.cargo.length * (D.hasRelic("beacon") ? 0.15 : 0.3));
     for (let i = 0; i < lossN; i++) S.cargo.pop();
     S.beacons--;
     D.audio.lift();
@@ -836,7 +955,9 @@ window.DCM = window.DCM || {};
           D.ui.syncHud();
         } else {
           S.sellQueue = null;
-          S.tripSummary = { t: 4.6, gold: S.saleTotal || 0, count: S.saleCount || 0, depth: S.deepest };
+          S.tripSummary = { t: 4.6, gold: S.saleTotal || 0, count: S.saleCount || 0, depth: S.deepest, combo: S.combo.best || 1, comboN: S.combo.bestN || 0 };
+          S.trips = (S.trips || 0) + 1;
+          if (S.daily) saveDailyRecord(S.saleTotal || 0);
           D.saveMeta();
           D.ui.syncAll();
         }
@@ -846,7 +967,8 @@ window.DCM = window.DCM || {};
     if (S.fuel < S.maxFuel) S.fuel = Math.min(S.maxFuel, S.fuel + 40 * dt);
     if (S.pod.hp < S.pod.maxHp) S.pod.hp = Math.min(S.pod.maxHp, S.pod.hp + 22 * dt);
     if (S.dyn < D.statsFor().dynMax && S.dyn < S.maxDyn) S.dyn = Math.min(S.maxDyn, S.dyn + 0.6 * dt);
-    if (S.beacons < 1) S.beacons = Math.min(1, S.beacons + 0.2 * dt);
+    if (S.beacons < (S.beaconMax || 1)) S.beacons = Math.min(S.beaconMax || 1, S.beacons + 0.2 * dt);
+    if (S.beaconMax === undefined) S.beaconMax = D.hasRelic("beacon") ? 2 : 1;
     if (!S.sellQueue && S.cargo.length === 0 && S.deepest >= 150 && S.noHitTrip && !S.ach.nohit) {
       S.ach.nohit = true; D.ui.achieve("nohit");
     }
@@ -855,6 +977,27 @@ window.DCM = window.DCM || {};
     if (S.dyn > S.maxDyn) S.dyn = S.maxDyn;
     S.dynIts = true;
   }
+
+  // 오늘의 시련 기록 — 깊이·정산 골드·연쇄를 날짜별로 남깁니다.
+  function saveDailyRecord(tripGold) {
+    if (!S.daily) return;
+    try {
+      const key = "dcm_daily_rec_" + D.dailySeed();
+      const prev = JSON.parse(localStorage.getItem(key) || "null") || {};
+      const bestDepth = Math.max(prev.depth || 0, S.deepest || 0, +((localStorage.getItem("dcm_daily_best_" + D.dailySeed())) || 0));
+      const bestGold = Math.max(prev.gold || 0, tripGold || 0);
+      const bestCombo = Math.max(prev.combo || 1, S.combo.best || 1);
+      localStorage.setItem(key, JSON.stringify({ depth: bestDepth, gold: bestGold, combo: bestCombo, trips: (prev.trips || 0) + 1 }));
+    } catch (e) {}
+  }
+  D.dailyRecord = function () {
+    try {
+      const seed = D.dailySeed();
+      const rec = JSON.parse(localStorage.getItem("dcm_daily_rec_" + seed) || "null") || {};
+      const legacy = +((localStorage.getItem("dcm_daily_best_" + seed)) || 0);
+      return { depth: Math.max(rec.depth || 0, legacy), gold: rec.gold || 0, combo: rec.combo || 1, trips: rec.trips || 0 };
+    } catch (e) { return { depth: 0, gold: 0, combo: 1, trips: 0 }; }
+  };
 
   // ── 업데이트 ─────────────────────────────────────────
   D.update = function (dt) {
@@ -876,6 +1019,43 @@ window.DCM = window.DCM || {};
     S.moveCd = Math.max(0, S.moveCd - dt);
     if (S.invT > 0) S.invT -= dt;
     if (S.dynCd > 0) S.dynCd -= dt;
+
+    // 연쇄 콤보 타이머
+    if (S.combo.t > 0) {
+      S.combo.t -= dt;
+      if (S.combo.t <= 0) {
+        S.combo.t = 0; S.combo.n = 0; S.combo.mult = 1;
+        if (D.ui.syncCombo) D.ui.syncCombo();
+      }
+    }
+
+    // 바이옴 분위기 — 용암은 불티, 고대 코어층은 떠오르는 빛가루
+    const bId = D.biomeAt(D.podDepth()).id;
+    if (bId === "lava" || bId === "core") {
+      S._ambT = (S._ambT || 0) - dt;
+      if (S._ambT <= 0) {
+        S._ambT = bId === "lava" ? 0.07 : 0.11;
+        const ts = D.render.ts(), sz = D.render.size();
+        const wx = (S.cam.x + Math.random() * sz.w) / ts;
+        const wy = (S.cam.y + sz.h + Math.random() * ts * 2) / ts;
+        addPart({
+          t: "ember", x: wx, y: wy,
+          vx: (Math.random() - 0.5) * 0.5, vy: -(0.5 + Math.random() * 0.9),
+          color: bId === "lava" ? (Math.random() < 0.5 ? "#ffb347" : "#ff6a2a") : (Math.random() < 0.5 ? "#ffe08a" : "#8ff0d8"),
+          size: 2, life: 1.4 + Math.random(), max: 1.4 + Math.random()
+        });
+      }
+    }
+
+    // 500m 코어 발굴 연출 — 3단 균열 → 충격파 → 엔딩
+    if (S.coreFx > 0) {
+      S.coreFx -= dt;
+      S.coreFxT = (S.coreFxT || 0) + dt;
+      if (S.coreFx <= 0) {
+        S.coreFx = 0;
+        if (!S._coreEndingShown) { S._coreEndingShown = true; D.ui.showEnding(); }
+      }
+    }
 
     // 입력 유지
     if (D.ui && D.ui.heldDir) {

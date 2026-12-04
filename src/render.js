@@ -112,6 +112,7 @@ window.DCM = window.DCM || {};
     }
     return glowTex[ore.id];
   }
+  const RICH_GLOW = { id: "richglow", color: "#ffd76a" };
 
   function hash(a, b) {
     let h = (a * 374761393 + b * 668265263) | 0;
@@ -281,6 +282,58 @@ window.DCM = window.DCM || {};
     // 다이너마이트는 게임 쪽에서 그림
   };
 
+  // ── 바이옴 분위기 ────────────────────────────────
+  function drawBiomeFx(st) {
+    const biome = D.biomeAt(st.depth);
+    if (biome.id === "lava") {
+      // 열기 아지랑이 — 흔들리는 열선
+      for (let i = 0; i < 11; i++) {
+        const baseY = ((i * 74 + time * 24) % (H + 140)) - 70;
+        const a = 0.06 + 0.045 * Math.sin(time * 1.9 + i * 1.3);
+        g.strokeStyle = "rgba(255,160,70," + Math.max(0.02, a) + ")";
+        g.lineWidth = 2;
+        g.beginPath();
+        for (let x = 0; x <= W; x += 10) {
+          const y = baseY + Math.sin(x * 0.033 + time * 2.2 + i) * 5;
+          if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+      g.fillStyle = "rgba(255,90,24,0.045)";
+      g.fillRect(0, 0, W, H);
+      const vg = g.createLinearGradient(0, H * 0.55, 0, H);
+      vg.addColorStop(0, "rgba(180,40,10,0)");
+      vg.addColorStop(1, "rgba(220,80,18,0.22)");
+      g.fillStyle = vg; g.fillRect(0, H * 0.55, W, H * 0.45);
+    } else if (biome.id === "core") {
+      // 발광 유적 — 패럴럭스로 떼 있는 룬 기둥
+      const par = (st.cam.y * 0.35) % 220;
+      for (let i = 0; i < 7; i++) {
+        const x = ((i * 149 + 50) % (W + 220)) - 70;
+        const y = ((i * 271 + par) % (H + 220)) - 70;
+        const pulse = 0.5 + 0.5 * Math.sin(time * 1.2 + i * 1.7);
+        g.globalAlpha = 0.14 + 0.12 * pulse;
+        g.fillStyle = i % 2 ? "#f0c060" : "#5fe0c0";
+        g.fillRect(x, y, 10, 130);
+        g.globalAlpha = 0.2 + 0.24 * pulse;
+        g.strokeStyle = i % 2 ? "#ffd76a" : "#8ff0d8"; g.lineWidth = 2;
+        g.beginPath(); g.arc(x + 5, y + 28, 12 + pulse * 3, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(x + 5, y + 10); g.lineTo(x + 5, y + 46); g.moveTo(x - 7, y + 28); g.lineTo(x + 17, y + 28); g.stroke();
+      }
+      g.globalAlpha = 1;
+      // 아래쪽 심장부의 온기
+      const warm = g.createLinearGradient(0, H * 0.45, 0, H);
+      warm.addColorStop(0, "rgba(255,190,80,0)");
+      warm.addColorStop(1, "rgba(255,170,60,0.14)");
+      g.fillStyle = warm; g.fillRect(0, 0, W, H);
+      const vg = g.createLinearGradient(0, 0, 0, H);
+      vg.addColorStop(0, "rgba(20,80,70,0.14)");
+      vg.addColorStop(0.5, "rgba(0,0,0,0)");
+      vg.addColorStop(1, "rgba(90,60,15,0.18)");
+      g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    }
+  }
+
   // ── 타일 ─────────────────────────────────────────────
   function tileRect(c, r) {
     return [Math.round(c * TS - R.camX), Math.round(r * TS - R.camY), TS, TS];
@@ -443,6 +496,35 @@ window.DCM = window.DCM || {};
       const ore = D.ORES[gr.o[i]] || D.ORES[0];
       drawOreTile(x, y, c, r, st, ore);
       drawTileEdges(x, y, c, r, st);
+    } else if (k === K.RICH) {
+      const ore = D.ORES[gr.o[i]] || D.ORES[0];
+      drawDirt(x, y, c, r, B, gr.v[i]);
+      drawTileEdges(x, y, c, r, st, "rgba(255,214,120,0.55)");
+      const pulse = 0.62 + 0.38 * Math.sin(time * 3.2 + (c + r) * 0.9);
+      g.globalAlpha = 0.62 * pulse;
+      g.drawImage(glowFor(RICH_GLOW), x - TS * 0.42, y - TS * 0.42, TS * 1.84, TS * 1.84);
+      g.globalAlpha = 1;
+      // 금빛 광맥 균열
+      g.strokeStyle = "rgba(255,214,107," + (0.45 + 0.4 * pulse) + ")";
+      g.lineWidth = Math.max(1.5, TS * 0.06);
+      g.beginPath();
+      g.moveTo(x + TS * 0.05, y + TS * 0.28);
+      g.lineTo(x + TS * 0.34, y + TS * 0.42);
+      g.lineTo(x + TS * 0.26, y + TS * 0.68);
+      g.lineTo(x + TS * 0.6, y + TS * 0.86);
+      g.moveTo(x + TS * 0.62, y + TS * 0.16);
+      g.lineTo(x + TS * 0.74, y + TS * 0.46);
+      g.stroke();
+      g.save();
+      g.translate(x + TS / 2, y + TS / 2);
+      g.rotate((hash(c * 3, r * 5) - 0.5) * 0.3);
+      drawGem(g, ore, 0, 0, TS * 0.72, 1);
+      g.restore();
+      // 별 반짝임
+      const tw = 0.6 + 0.4 * Math.sin(time * 5 + c * 1.7 + r);
+      g.fillStyle = "rgba(255,248,200," + (0.55 + 0.45 * tw) + ")";
+      g.fillRect(x + TS * 0.16, y + TS * 0.14, 2, 6);
+      g.fillRect(x + TS * 0.13, y + TS * 0.19, 8, 2);
     } else if (k === K.ROCK || k === K.RUBBLE) {
       drawRock(x, y, c, r, st, B, false);
       if (k === K.RUBBLE) {
@@ -602,6 +684,24 @@ window.DCM = window.DCM || {};
       g.lineWidth = 2;
       g.beginPath(); g.arc(sx, sy, TS * (1.1 + (1 - pod.magnet) * 2.2), 0, Math.PI * 2); g.stroke();
     }
+
+    // 연쇄 콤보 오라 — 배율이 붙은 동안 포드 주위에 금빛 광륜
+    const cb = st.combo;
+    if (cb && cb.mult > 1 && cb.t > 0) {
+      const lv = cb.mult >= 2 ? 3 : cb.mult >= 1.5 ? 2 : 1;
+      const col = ["#ffd76a", "#ffb347", "#ff8a4a"][lv - 1];
+      g.save();
+      g.translate(sx, sy);
+      g.rotate(time * (0.9 + lv * 0.5));
+      g.globalAlpha = 0.42 + 0.24 * Math.sin(time * 6);
+      g.strokeStyle = col;
+      g.lineWidth = 2 + lv * 0.6;
+      for (let i = 0; i < 3; i++) {
+        g.beginPath(); g.arc(0, 0, TS * (0.9 + i * 0.17), i * 2.1, i * 2.1 + 1.25); g.stroke();
+      }
+      g.restore();
+      g.globalAlpha = 1;
+    }
   }
 
   function drawEnemies(st) {
@@ -672,9 +772,11 @@ window.DCM = window.DCM || {};
         g.beginPath(); g.arc(x, y, (1 - a) * p.size, 0, Math.PI * 2); g.stroke();
         g.globalAlpha = 1;
       } else if (p.t === "ember") {
-        g.globalAlpha = a * 0.85;
+        g.globalAlpha = a * 0.35;
         g.fillStyle = p.color;
-        g.fillRect(x, y, 2, 2);
+        g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 6, 6);
+        g.globalAlpha = a * 0.95;
+        g.fillRect(Math.round(x), Math.round(y), 2, 2);
         g.globalAlpha = 1;
       }
     });
@@ -783,6 +885,63 @@ window.DCM = window.DCM || {};
     });
   }
 
+  function drawCoreCracks(st) {
+    const n = st.coreCracks || 0;
+    if (!n || !st.grid) return;
+    const core = st.grid.core;
+    const cc = core ? core.c : st.pod.x, cr = core ? core.r : st.pod.y;
+    const x = (cc + 0.5) * TS - R.camX, y = (cr + 0.5) * TS - R.camY;
+    if (x < -TS * 6 || x > W + TS * 6 || y < -TS * 6 || y > H + TS * 6) return;
+    const lvl = n / 3;
+    g.save();
+    g.translate(x, y);
+    g.strokeStyle = "rgba(255,242,195," + (0.5 + 0.4 * lvl) + ")";
+    g.lineWidth = 2 + lvl * 2.4;
+    const arms = 3 + n * 3;
+    for (let i = 0; i < arms; i++) {
+      const a = (i / arms) * Math.PI * 2 + n * 0.23;
+      const len = TS * (1.3 + lvl * 2.8) * (0.7 + hash(i, n) * 0.7);
+      g.beginPath();
+      g.moveTo(0, 0);
+      for (let s = 1; s <= 3; s++) {
+        const d = len * s / 3;
+        g.lineTo(Math.cos(a + (hash(i, s) - 0.5) * 0.55) * d, Math.sin(a + (hash(i, s) - 0.5) * 0.55) * d);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function drawCoreFx(st) {
+    if (!(st.coreFx > 0)) return;
+    const dur = 2.8;
+    const t = Math.min(1, (st.coreFxT || 0) / dur);
+    const p = st.corePos || { x: st.pod.x + 0.5, y: st.pod.y + 0.5 };
+    const x = p.x * TS - R.camX, y = p.y * TS - R.camY;
+    const flash = Math.max(0, 1 - t * 2.4);
+    if (flash > 0) { g.fillStyle = "rgba(255,246,214," + (flash * 0.9) + ")"; g.fillRect(0, 0, W, H); }
+    for (let i = 0; i < 4; i++) {
+      const rt = (t - i * 0.13) / 0.72;
+      if (rt <= 0 || rt >= 1) continue;
+      const rr = rt * Math.max(W, H) * 1.25;
+      g.strokeStyle = "rgba(255,214,107," + ((1 - rt) * 0.85) + ")";
+      g.lineWidth = Math.max(2, 14 * (1 - rt));
+      g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.stroke();
+    }
+    const gl = g.createRadialGradient(x, y, 2, x, y, TS * 14);
+    gl.addColorStop(0, "rgba(255,248,214," + (0.9 * (1 - t)) + ")");
+    gl.addColorStop(0.4, "rgba(255,190,80," + (0.5 * (1 - t)) + ")");
+    gl.addColorStop(1, "rgba(240,120,40,0)");
+    g.fillStyle = gl; g.beginPath(); g.arc(x, y, TS * 14, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 20; i++) {
+      const a = hash(i, 3) * Math.PI * 2;
+      const sp = 60 + hash(i, 7) * 280;
+      const d = sp * t * 1.7;
+      g.fillStyle = i % 3 ? "rgba(255,214,107," + (1 - t) + ")" : "rgba(255,150,60," + (1 - t) + ")";
+      g.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d + t * t * 130, 3, 3);
+    }
+  }
+
   function drawDepthMarks(st) {
     const step = 50;
     const d0 = Math.floor((R.camY / TS - D.SKY + 1) * 5 / step) * step;
@@ -811,6 +970,7 @@ window.DCM = window.DCM || {};
     R.camY = st.cam.y;
     g.clearRect(0, 0, W, H);
     R.drawBackground(st);
+    drawBiomeFx(st);
 
     const c0 = Math.max(0, Math.floor(st.cam.x / TS) - 1);
     const c1 = Math.min(st.grid.w, Math.ceil((st.cam.x + W) / TS) + 1);
@@ -825,6 +985,7 @@ window.DCM = window.DCM || {};
     }
     drawDepthMarks(st);
     drawLiftHints(st);
+    drawCoreCracks(st);
     drawEnemies(st);
     drawParticles(st);
     drawPod(st);
@@ -832,6 +993,7 @@ window.DCM = window.DCM || {};
     drawFog(st);
     drawMotes(st);
     drawSonar(st);
+    drawCoreFx(st);
 
     // 손상 비네트
     if (st.pod.hp / st.pod.maxHp < 0.35) {

@@ -82,6 +82,7 @@ window.DCM = window.DCM || {};
     el.cargoNum = $("#cargoNum"); el.cargoVal = $("#cargoVal"); el.cargoSlots = $("#cargoSlots");
     el.toasts = $("#toasts"); el.objective = $("#objective");
     el.dynCount = $("#dynCount"); el.homeState = $("#homeState");
+    el.comboChip = $("#comboChip");
     el.shopBtn = $("#btnShop");
     el.tripChip = $("#tripChip");
     el.hint = $("#hintFirst");
@@ -215,7 +216,7 @@ window.DCM = window.DCM || {};
       if (e.code === "Space") { e.preventDefault(); D.dynamite(); }
       if (e.code === "KeyE") { e.preventDefault(); D.sonar(); }
       if (e.code === "KeyR") { e.preventDefault(); D.returnHome(); }
-      if (e.code === "KeyU") { if (S.pod.y <= D.SKY + 1) { S.paused = true; UI.showScreen("shop"); } }
+      if (e.code === "KeyU") { if (S.pod.y <= D.SKY - 1) { S.paused = true; UI.showScreen("shop"); } }
     });
     window.addEventListener("keyup", e => {
       if (keyMap[e.code]) {
@@ -249,7 +250,7 @@ window.DCM = window.DCM || {};
     // 일시정지
     $("#btnResumePause").onclick = () => pauseMenu(false);
     $("#btnPauseResume").onclick = () => pauseMenu(false);
-    $("#btnPauseShop").onclick = () => { if (S.pod.y <= D.SKY + 1) { UI.showScreen("shop"); } else { toast("보급소는 지상에서만 열 수 있습니다", "warn"); D.audio.deny(); } };
+    $("#btnPauseShop").onclick = () => { if (S.pod.y <= D.SKY - 1) { UI.showScreen("shop"); } else { toast("보급소는 지상에서만 열 수 있습니다", "warn"); D.audio.deny(); } };
     $("#btnPauseCodex").onclick = () => { UI.codexFrom = "pause"; UI.showScreen("codex"); };
     $("#btnPauseSound").onclick = () => { D.audio.setMute(!D.audio.isMuted()); syncSoundLabels(); };
     $("#btnPauseMusic").onclick = () => { D.audio.setMusic(!D.audio.isMusicOn()); if (D.audio.isMusicOn()) D.audio.bgm(S.pod.y > D.SKY ? "cave" : "surface"); syncSoundLabels(); };
@@ -321,7 +322,9 @@ window.DCM = window.DCM || {};
     el.hullFill.classList.toggle("low", hp < 0.3);
     el.hullVal.textContent = Math.round(S.pod.hp);
     el.gold.textContent = Math.floor(S.gold).toLocaleString("ko-KR");
-    const d = S.depth;
+    // 깊이는 항상 포드 좌표에서 바로 계산 — 어떤 이동 경로든 HUD가 어긋나지 않도록
+    const d = D.podDepth();
+    S.depth = d;
     el.depth.textContent = Math.round(d);
     el.biome.textContent = D.biomeAt(d).name;
     el.railPod.style.top = Math.max(0, Math.min(100, d / 500 * 100)) + "%";
@@ -331,19 +334,21 @@ window.DCM = window.DCM || {};
     el.cargoVal.textContent = val.toLocaleString("ko-KR") + " G";
     el.dynCount.textContent = Math.ceil(S.dyn);
     const atLift = S.pod ? D.LIFTS.some(l => S.unlocked[l.depth] && Math.abs(S.pod.x - l.col) <= 1 && Math.abs(S.pod.y - (l.row + 1)) <= 1) : false;
-    el.homeState.textContent = atLift ? "승강구" : (S.beacons >= 1 ? "비콘 1" : "충전 중");
-    el.shopBtn.classList.toggle("hidden", !(S.pod.y <= D.SKY + 1 && S.screen === "game" && !S.paused));
+    el.homeState.textContent = atLift ? "승강구" : (S.beacons >= (S.beaconMax || 1) - 0.01 ? "비콘 " + (S.beaconMax || 1) : "충전 중");
+    el.shopBtn.classList.toggle("hidden", !(S.pod.y <= D.SKY - 1 && S.screen === "game" && !S.paused));
     if (el.tripChip) {
       if (S.tripSummary && S.tripSummary.t > 0) {
         const ts = S.tripSummary;
-        el.tripChip.innerHTML = "<b>+" + ts.gold.toLocaleString("ko-KR") + " G</b><span>광물 " + ts.count + "개 · 최고 " + ts.depth + "m</span>";
+        el.tripChip.innerHTML = "<b>+" + ts.gold.toLocaleString("ko-KR") + " G</b><span>광물 " + ts.count + "개 · " + ts.depth + "m" +
+          (ts.combo > 1 ? " · ×" + ts.combo.toFixed(1) : "") + "</span>";
         el.tripChip.classList.remove("hidden");
       } else {
         el.tripChip.classList.add("hidden");
       }
     }
+    UI.syncCombo();
     if (el.objective) {
-      const surf = S.pod.y <= D.SKY + 1;
+      const surf = S.pod.y <= D.SKY - 1;
       const full = S.cargo.length >= st.maxCargo;
       let txt = "";
       if (surf) txt = S.sellQueue ? "광물 정산 중…" : "지상 기지 · 아래로 파고들어 광물을 캐세요";
@@ -362,6 +367,30 @@ window.DCM = window.DCM || {};
   };
 
   UI.syncAll = function () { UI.syncHud(); syncSoundLabels(); };
+
+  UI.syncCombo = function () {
+    if (!el.comboChip) return;
+    const cb = S.combo || {};
+    const on = cb.t > 0 && cb.n > 0 && S.screen === "game";
+    el.comboChip.classList.toggle("hidden", !on);
+    if (!on) return;
+    const lv = cb.mult >= 2 ? 3 : cb.mult >= 1.5 ? 2 : 1;
+    el.comboChip.classList.remove("lv1", "lv2", "lv3");
+    el.comboChip.classList.add("lv" + lv);
+    const b = el.comboChip.querySelector("b");
+    const s = el.comboChip.querySelector("span");
+    const u = el.comboChip.querySelector("u");
+    if (b) b.textContent = "×" + cb.mult.toFixed(1);
+    if (s) s.textContent = "연쇄 " + cb.n;
+    if (u) u.style.width = Math.max(0, Math.min(100, (cb.t / D.COMBO.window) * 100)).toFixed(0) + "%";
+  };
+
+  UI.comboFlash = function () {
+    if (!el.comboChip) return;
+    el.comboChip.classList.remove("pop");
+    void el.comboChip.offsetWidth;
+    el.comboChip.classList.add("pop");
+  };
 
   function syncSoundLabels() {
     const s = D.audio.isMuted() ? "소리 꺼짐" : "소리 켜짐";
@@ -411,9 +440,33 @@ window.DCM = window.DCM || {};
         '</div></div>';
     }).join("");
     const lines = ["“연료는 공짜일세. 장비는 안 그렇지.”", "“드릴이 울면 광맥이 가까운 거야.”", "“깊이 들어갈수록 한 번 더 생각하게 되지.”", "“승강구를 찾으면 목숨이 하나 늘어나는 셈이야.”"];
-    $("#shopLine").textContent = lines[(S.digs || 0) % lines.length];
+    $("#shopLine").textContent = pickShopLine(lines);
+    const rn = $("#shopRelicNote");
+    if (rn) rn.textContent = "각성한 유물 " + D.relicCount() + "/" + D.RELICS.length;
   }
   UI.renderShop = renderShop;
+
+  // 상인 대사 — 깊이·유물·현재 상태에 반응합니다.
+  function pickShopLine(fallback) {
+    const best = S.best || 0;
+    const tier = best >= 500 ? 4 : best >= 300 ? 3 : best >= 180 ? 2 : best >= 80 ? 1 : 0;
+    const sets = [
+      ["“처음이지? 연료는 공짜일세. 장비는 안 그렇지.”", "“드릴이 울면 광맥이 가까운 거야.”", "“올라오는 길도 연료를 먹는다네.”"],
+      ["“100m 아래는 아직 봄날이야. 장비를 튼튼히 해 두게.”", "“은색 광맥을 보면 주저 말고 캐게.”", "“연료가 3분의 1이면 돌아올 때라네.”"],
+      ["“자수정 맥까지 왔다면 제법인걸. 이제 다이너마이트가 필요해질 거야.”", "“깊은 곳에선 욕심이 화물을 삼키지.”", "“승강구를 찾아 두면 목숨이 하나 늘지.”"],
+      ["“용암 지대는 봄날이 아닐세. 장갑을 두르게.”", "“불티가 날리면 열기야. 선체가 익기 전에 나오게.”", "“루비는 값이 좋지. 대신 돌아오는 길이 길어.”"],
+      ["“고대 코어층까지 갔다 왔나? 광부라면 한자리 하겠군.”", "“유물은 팔 수도 있지만, 지니고 있으면 힘이 되지.”", "“태양의 심장은 세 번이야. 세 번 울리면 열린다네.”"]
+    ];
+    let lines = sets[tier].slice();
+    const rn = D.relicCount();
+    if (rn > 0) lines.push("“각성한 유물 " + rn + "개라… 몸에서 힘이 흐르는 게 보이는군.”");
+    if (S.cargo && S.cargo.length) lines.push("“가방이 무겁군. 정산부터 하고 오게.”");
+    if (S.daily) lines.push("“오늘의 시련인가? 지반이 심술궂더군.”");
+    if (S.pod && S.pod.hp < S.pod.maxHp * 0.5) lines.push("“선체가 성한 게 아니야. 조금 쉬다 가지.”");
+    const seed = (S.digs || 0) + (S.trips || 0) * 3 + (S.relics || 0) * 5 + best;
+    if (!lines.length) return (fallback || [""])[0];
+    return lines[Math.abs(seed) % lines.length];
+  }
 
   // ── 도감 ─────────────────────────────────────────────
   function renderCodex(tab) {
@@ -436,6 +489,17 @@ window.DCM = window.DCM || {};
         D.render.drawGem(ctx, o, 20, 20, 32, S.codex.ore[o.id] ? 1 : 0.18);
       });
       void found;
+    } else if (tab === "relic") {
+      const owned = D.relicCount();
+      box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">각성 ' + owned + " / " + D.RELICS.length + ' · 유물 금고를 열면 그 힘이 영구히 남습니다</div>' +
+        '<div class="cx-grid">' + D.RELICS.map(r => {
+        const got = S.relicsOwned && S.relicsOwned[r.id];
+        return '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
+          '<span class="cx-art relic" style="border-color:' + (got ? r.color : "#26464e") + '">' +
+          '<i style="background:' + (got ? r.color : "#26464e") + '"></i></span>' +
+          '<div><div class="cx-name">' + (got ? r.name : "???") + '</div>' +
+          '<div class="cx-desc">' + (got ? r.desc : "고대 코어층의 유물 금고에서 발견할 수 있습니다") + '</div></div></div>';
+      }).join("") + '</div>';
     } else if (tab === "hazard") {
       box.innerHTML = '<div class="cx-grid">' + D.CODEX_HAZARD.map(h => {
         const got = S.codex.hazard && S.codex.hazard[h.id];
@@ -497,6 +561,18 @@ window.DCM = window.DCM || {};
     let best = 0;
     try { best = +(localStorage.getItem("dcm_daily_best_" + D.dailySeed()) || 0); } catch (e) {}
     $("#dailyBest").textContent = best;
+    const rec = D.dailyRecord ? D.dailyRecord() : { depth: best, gold: 0, combo: 1, trips: 0 };
+    if ($("#drDepth")) $("#drDepth").textContent = rec.depth + "m";
+    if ($("#drGold")) $("#drGold").textContent = (rec.gold || 0).toLocaleString("ko-KR") + " G";
+    if ($("#drCombo")) $("#drCombo").textContent = "×" + (rec.combo || 1).toFixed(1);
+    if ($("#dailyTier")) {
+      const line = rec.depth >= 400 ? "오늘의 시련 — 심장부까지 닿았습니다. 대단한 기록입니다."
+        : rec.depth >= 300 ? "오늘의 시련 — 용암층을 뚫었습니다. 조금만 더."
+        : rec.depth >= 200 ? "오늘의 시련 — 자수정 맥까지. 내일은 더 깊이."
+        : rec.depth >= 100 ? "오늘의 시련 — 석회 동굴 돌파. 장비를 올릴 때입니다."
+        : rec.trips ? "오늘의 시련 — 첫 기록을 남겼습니다." : "오늘의 시련 — 아직 기록이 없습니다.";
+      $("#dailyTier").textContent = line;
+    }
   }
 
   // ── 구조/엔딩 ────────────────────────────────────────

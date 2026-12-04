@@ -91,6 +91,23 @@ window.DCM = window.DCM || {};
     lift() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, "triangle", 0.1, 1, null, ctx ? ctx.currentTime + i * 0.07 : 0)); },
     upgrade() { [523, 784, 1046, 1318].forEach((f, i) => tone(f, 0.22, "square", 0.09, 1, null, ctx ? ctx.currentTime + i * 0.08 : 0)); },
     deny() { tone(150, 0.14, "square", 0.11, 0.85); },
+    combo(mult) {
+      const lv = mult >= 2 ? 3 : mult >= 1.5 ? 2 : 1;
+      const base = [523.25, 659.25, 783.99][lv - 1];
+      [0, 1, 2].forEach(i => tone(base * Math.pow(1.26, i), 0.12, "triangle", 0.12, 1.02, null, ctx ? ctx.currentTime + i * 0.055 : 0));
+      tone(base * 2, 0.26, "sine", 0.07, 1.0, A.rev);
+    },
+    relic() {
+      const seq = [392, 523.25, 659.25, 783.99, 1046.5];
+      seq.forEach((f, i) => tone(f, i === seq.length - 1 ? 0.9 : 0.3, "triangle", 0.11, 1, A.rev, ctx ? ctx.currentTime + i * 0.11 : 0));
+      tone(196, 0.8, "sine", 0.08);
+    },
+    coreHit(stage) {
+      const s = stage || 1;
+      noise(0.35 + s * 0.12, 0.24 + s * 0.06, 180 - s * 20, 0.5, "lowpass");
+      tone(120 - s * 12, 0.4 + s * 0.1, "sine", 0.22, 0.5);
+      tone(520 + s * 90, 0.22, "triangle", 0.1, 1.4);
+    },
     click() { tone(520, 0.04, "square", 0.06); },
     warn() { tone(680, 0.12, "square", 0.1); tone(520, 0.14, "square", 0.09, 1, null, ctx ? ctx.currentTime + 0.14 : 0); },
     rescue() { tone(220, 0.7, "sine", 0.14, 0.5); noise(0.8, 0.1, 300, 0.5, "lowpass"); },
