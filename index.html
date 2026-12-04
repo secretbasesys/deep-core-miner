@@ -134,6 +134,21 @@ b,strong{font-weight:700}
 .trip-chip b{font-size:15px;color:#ffd76a}
 .trip-chip span{color:#a9d9b9;font-size:11px}
 @keyframes tripIn{from{opacity:0;transform:translate(-50%,10px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+
+/* 연쇄 콤보 */
+.combo-chip{position:absolute;right:calc(12px + var(--safe-r));bottom:calc(84px + var(--safe-b));
+  display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:5px 9px 4px;border-radius:4px;pointer-events:none;
+  background:linear-gradient(rgba(30,22,8,.93),rgba(13,9,4,.95));border:2px solid #0a1517;
+  box-shadow:inset 0 0 0 1px #7a5a24,0 3px 10px rgba(0,0,0,.45);transition:box-shadow .2s,border-color .2s}
+.combo-chip b{font-size:17px;line-height:1;color:#ffe08a;text-shadow:0 2px 0 #6b3d10}
+.combo-chip span{font-size:9px;color:#e8c98a;letter-spacing:.2px}
+.combo-bar{display:block;width:54px;height:3px;background:#3a2a12;border-radius:2px;overflow:hidden;margin-top:3px}
+.combo-bar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd76a,#ff8a4a);transition:width .12s linear}
+.combo-chip.lv2{box-shadow:inset 0 0 0 1px #b87a24,0 0 14px rgba(255,170,60,.35)}
+.combo-chip.lv3{border-color:#5a2c0a;box-shadow:inset 0 0 0 1px #ff9a4a,0 0 22px rgba(255,120,40,.55)}
+.combo-chip.lv3 b{color:#ffb347}
+.combo-chip.pop{animation:comboPop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes comboPop{0%{transform:scale(.8)}55%{transform:scale(1.16)}100%{transform:scale(1)}}
 .shop-btn{pointer-events:auto;position:absolute;left:calc(10px + var(--safe-l));bottom:calc(160px + var(--safe-b));
   display:flex;align-items:center;gap:7px;padding:9px 13px;font-size:13px;color:#2a1a06;
   background:linear-gradient(#ffcf7a,#e8a244 55%,#c17c26);border:2px solid #0a1517;border-radius:4px;
@@ -237,6 +252,8 @@ b,strong{font-weight:700}
 .cx-desc{font-size:10px;color:#9dbab4;line-height:1.4;margin-top:2px}
 .cx-val{font-size:11px;color:#ffd76a;margin-top:2px}
 .cx-wide{grid-column:1/-1}
+.cx-art.relic i{display:block;width:18px;height:18px;transform:rotate(45deg);border-radius:2px;
+  box-shadow:0 0 10px rgba(255,214,107,.45),inset 0 0 0 2px rgba(0,0,0,.35)}
 .ach-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px dashed #23434a;font-size:12px}
 .ach-row .ach-badge{width:18px;height:18px;border-radius:3px;background:#1c3a41;border:1px solid #2f565e;flex:0 0 18px}
 .ach-row.on .ach-badge{background:linear-gradient(#ffe08a,#c9862c);border-color:#6b4416;box-shadow:0 0 6px rgba(255,207,107,.5)}
@@ -263,6 +280,12 @@ b,strong{font-weight:700}
 .ending:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(8,12,10,.86),rgba(5,8,10,.9) 55%,rgba(4,7,9,.96) 100%),linear-gradient(0deg,rgba(4,7,9,.95),transparent 40%)}
 .ending-glow{position:absolute;left:50%;top:40%;width:120vmax;height:120vmax;transform:translate(-50%,-50%);
   background:radial-gradient(circle,rgba(255,220,130,.28),rgba(255,170,60,.08) 32%,transparent 62%);animation:pulse 5s ease-in-out infinite}
+.ending.on .ending-glow{animation:endBurst 1.8s cubic-bezier(.15,.9,.3,1) both,pulse 5s 1.8s ease-in-out infinite}
+.ending.on .ending-wrap{animation:endRise .9s .2s cubic-bezier(.2,.9,.3,1) both}
+.ending.on h2{animation:endShine 2.6s .5s ease-in-out both}
+@keyframes endBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}45%{opacity:1}100%{opacity:.9;transform:translate(-50%,-50%) scale(1)}}
+@keyframes endRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes endShine{0%{filter:brightness(1.9)}100%{filter:brightness(1)}}
 @keyframes pulse{50%{opacity:.7;transform:translate(-50%,-50%) scale(1.06)}}
 .ending-wrap{position:relative;z-index:2;padding:20px;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .ending-kicker{font-size:11px;letter-spacing:5px;color:#ffcf7a}
@@ -294,6 +317,11 @@ b,strong{font-weight:700}
 .mod-card span{font-size:11px;color:#9fc7c0}
 .daily-note{font-size:11px;color:#9dbab4;margin:0;line-height:1.6}
 .daily-note b{color:#ffe08a}
+.daily-rec{display:flex;gap:8px}
+.daily-rec div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 6px;background:#0d2229;border:1px solid #2a5058;border-radius:4px}
+.daily-rec b{font-size:15px;color:#ffe08a}
+.daily-rec span{font-size:9px;color:#9dbab4}
+.daily-tier{margin:0;font-size:11px;color:#a9d9b9;line-height:1.5;min-height:16px}
 
 /* 타이틀 */
 .title-art{position:absolute;inset:0;background:url("bg_title.webp") center 20%/cover no-repeat;image-rendering:auto;
@@ -331,13 +359,18 @@ b,strong{font-weight:700}
 /* 데스크톱 */
 @media (min-width:900px){
   .pad{display:none}
-  .gauges{width:210px}
-  .depth-chip b{font-size:24px}
+  .gauges{width:240px}
+  .g-track{height:26px}
+  .g-val{font-size:13px;flex:0 0 30px}
+  .depth-chip{margin:0 auto;min-width:124px;padding:6px 16px 4px}
+  .depth-chip b{font-size:30px}
+  .depth-chip em{font-size:10px}
   .actions{bottom:20px;right:20px;gap:10px}
   .act-btn{width:74px;height:70px}
   .act-btn b{font-size:12px}
   .act-btn em{font-size:10px}
   .cargo-chip{bottom:22px;left:50%}
+  .combo-chip{right:20px;bottom:108px}
   .shop-btn{bottom:22px;left:20px}
   .toasts{top:calc(112px + var(--safe-t))}
   .title-wrap{justify-content:flex-end;padding:40px 6vw 56px;max-width:1300px;margin:0 auto}
@@ -360,6 +393,9 @@ b,strong{font-weight:700}
   .gold-chip b{font-size:13px}
   .cargo-chip{font-size:11px;padding:5px 9px;bottom:calc(158px + var(--safe-b));gap:5px}
   .cargo-slots i{width:4px;height:9px}
+  .trip-chip{bottom:calc(206px + var(--safe-b));max-width:calc(100vw - 26px);font-size:10px;padding:6px 10px;gap:6px;white-space:nowrap}
+  .trip-chip b{font-size:13px}
+  .trip-chip span{font-size:10px;overflow:hidden;text-overflow:ellipsis}
   .shop-body{grid-template-columns:1fr}
   .sheet-head h2{font-size:16px}
   .up-card{padding:8px}
@@ -418,6 +454,10 @@ b,strong{font-weight:700}
     </div>
 
     <div class="trip-chip hidden" id="tripChip"></div>
+
+    <div class="combo-chip hidden" id="comboChip" aria-live="polite">
+      <b>×1.2</b><span>연쇄 3</span><i class="combo-bar"><u></u></i>
+    </div>
 
     <button class="shop-btn hidden" id="btnShop"><span class="ico-shop"></span>보급소</button>
 
@@ -479,7 +519,7 @@ b,strong{font-weight:700}
     </div>
     <div class="title-foot">
       <span class="sound-toggle" id="btnSoundTitle">소리 켜짐</span>
-      <span class="ver" id="verLabel">v1.1.0</span>
+      <span class="ver" id="verLabel">v1.2.0</span>
     </div>
   </section>
 
@@ -497,7 +537,7 @@ b,strong{font-weight:700}
       </header>
       <div class="shop-body" id="shopBody"></div>
       <footer class="sheet-foot">
-        <span class="foot-note">지상에 있을 때만 장비를 바꿀 수 있습니다 · 연료와 수리는 무료</span>
+        <span class="foot-note">지상에서만 장비 교체 · 연료·수리 무료 · <b id="shopRelicNote">각성한 유물 0/8</b></span>
         <button class="btn brass" data-close="shop">돌아가기</button>
       </footer>
     </div>
@@ -515,6 +555,7 @@ b,strong{font-weight:700}
       </header>
       <div class="tabs" id="codexTabs">
         <button class="tab on" data-tab="ore">광물</button>
+        <button class="tab" data-tab="relic">유물</button>
         <button class="tab" data-tab="hazard">위험</button>
         <button class="tab" data-tab="biome">지층</button>
         <button class="tab" data-tab="ach">업적</button>
@@ -584,6 +625,12 @@ b,strong{font-weight:700}
       <div class="daily-body">
         <div class="daily-mods" id="dailyMods"></div>
         <p class="daily-note">매일 자정에 새 지반과 조건으로 바뀝니다. 오늘의 최고 깊이 <b id="dailyBest">0</b>m</p>
+        <div class="daily-rec" id="dailyRec">
+          <div><b id="drDepth">0</b><span>최고 깊이</span></div>
+          <div><b id="drGold">0</b><span>최고 정산</span></div>
+          <div><b id="drCombo">×1.0</b><span>최고 연쇄</span></div>
+        </div>
+        <p class="daily-tier" id="dailyTier"></p>
         <button class="btn brass big" id="btnDailyStart">시련 시작</button>
       </div>
     </div>
@@ -619,7 +666,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "1.1.0";
+  D.VER = "1.2.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -662,19 +709,19 @@ window.DCM = window.DCM || {};
     { id: "copper",   name: "구리",       from: 0,   to: 165,  value: 18,  w: 1, hard: 1.0, color: "#d97b3f", light: "#f2a86a", dark: "#8a4420", shape: "nugget" },
     { id: "coal",     name: "석탄",       from: 20,  to: 210, value: 14,  w: 1, hard: 0.9, color: "#4a4a56", light: "#7c7c8c", dark: "#26262e", shape: "lump" },
     { id: "silver",   name: "은",         from: 55,  to: 210, value: 58,  w: 1, hard: 1.1, color: "#c3d2df", light: "#f0f6fb", dark: "#7c8d9c", shape: "crystal" },
-    { id: "emerald",  name: "에메랄드",   from: 105, to: 285, value: 120, w: 1, hard: 1.2, color: "#2fd07a", light: "#8dffc0", dark: "#17774a", shape: "crystal" },
-    { id: "gold",     name: "금",         from: 165, to: 355, value: 195, w: 1, hard: 1.3, color: "#ffcd3c", light: "#fff0a8", dark: "#a8791a", shape: "nugget" },
-    { id: "amethyst", name: "자수정",     from: 205, to: 400, value: 165, w: 1, hard: 1.25, color: "#a874ff", light: "#ddc2ff", dark: "#5d3aa0", shape: "cluster" },
-    { id: "ruby",     name: "루비",       from: 300, to: 455, value: 350, w: 1, hard: 1.5, color: "#ff4a63", light: "#ffa3b0", dark: "#96202f", shape: "crystal" },
-    { id: "titan",    name: "티타늄",     from: 335, to: 480, value: 290, w: 1, hard: 2.1, color: "#a9bccd", light: "#e6f2ff", dark: "#5b6c7c", shape: "lump" },
-    { id: "star",     name: "별빛 수정",  from: 400, to: 498, value: 580, w: 1, hard: 1.7, color: "#7ce8ff", light: "#d6faff", dark: "#2c7f99", shape: "star" },
-    { id: "relic",    name: "고대 유물",  from: 428, to: 500, value: 920, w: 2, hard: 1.9, color: "#ffd06b", light: "#fff3c4", dark: "#a07421", shape: "relic" }
+    { id: "emerald",  name: "에메랄드",   from: 105, to: 285, value: 140, w: 1, hard: 1.2, color: "#2fd07a", light: "#8dffc0", dark: "#17774a", shape: "crystal" },
+    { id: "gold",     name: "금",         from: 165, to: 355, value: 225, w: 1, hard: 1.3, color: "#ffcd3c", light: "#fff0a8", dark: "#a8791a", shape: "nugget" },
+    { id: "amethyst", name: "자수정",     from: 205, to: 400, value: 190, w: 1, hard: 1.25, color: "#a874ff", light: "#ddc2ff", dark: "#5d3aa0", shape: "cluster" },
+    { id: "ruby",     name: "루비",       from: 300, to: 455, value: 310, w: 1, hard: 1.5, color: "#ff4a63", light: "#ffa3b0", dark: "#96202f", shape: "crystal" },
+    { id: "titan",    name: "티타늄",     from: 335, to: 480, value: 250, w: 1, hard: 2.1, color: "#a9bccd", light: "#e6f2ff", dark: "#5b6c7c", shape: "lump" },
+    { id: "star",     name: "별빛 수정",  from: 400, to: 498, value: 460, w: 1, hard: 1.7, color: "#7ce8ff", light: "#d6faff", dark: "#2c7f99", shape: "star" },
+    { id: "relic",    name: "고대 유물",  from: 428, to: 500, value: 700, w: 2, hard: 1.9, color: "#ffd06b", light: "#fff3c4", dark: "#a07421", shape: "relic" }
   ];
 
   D.UPGRADES = [
     {
       id: "drill", name: "드릴 출력", desc: "단단한 암석을 더 빨리 뚫습니다", icon: "drill",
-      cost: [240, 780, 2100, 5400, 12000],
+      cost: [260, 860, 3500, 7800, 23000],
       levels: [
         { label: "출력 1", note: "기본 드릴" },
         { label: "출력 2", note: "굴착 +22%" },
@@ -685,7 +732,7 @@ window.DCM = window.DCM || {};
     },
     {
       id: "jet", name: "제트팩 추력", desc: "상승이 빨라지고 연료를 덜 씁니다", icon: "jet",
-      cost: [200, 640, 1700, 4400, 9800],
+      cost: [220, 700, 2840, 6350, 18600],
       levels: [
         { label: "추력 1", note: "기본 부양" },
         { label: "추력 2", note: "속도 +12%" },
@@ -696,7 +743,7 @@ window.DCM = window.DCM || {};
     },
     {
       id: "fuel", name: "연료 탱크", desc: "더 깊이 내려갔다 돌아올 수 있습니다", icon: "fuel",
-      cost: [260, 820, 2200, 5600, 12500],
+      cost: [290, 900, 3700, 8100, 23800],
       levels: [
         { label: "120 L", note: "기본 탱크" },
         { label: "160 L", note: "연료 +40" },
@@ -707,18 +754,18 @@ window.DCM = window.DCM || {};
     },
     {
       id: "cargo", name: "가방 용량", desc: "한 번에 더 많은 광물을 싣습니다", icon: "cargo",
-      cost: [220, 700, 1900, 4800, 11000],
+      cost: [240, 770, 3240, 7020, 20800],
       levels: [
         { label: "8칸", note: "기본 가방" },
-        { label: "11칸", note: "가방 +3" },
-        { label: "15칸", note: "가방 +7" },
-        { label: "20칸", note: "가방 +12" },
-        { label: "26칸", note: "가방 +18" }
+        { label: "12칸", note: "가방 +4" },
+        { label: "16칸", note: "가방 +8" },
+        { label: "22칸", note: "가방 +14" },
+        { label: "28칸", note: "가방 +20" }
       ]
     },
     {
       id: "hull", name: "선체 장갑", desc: "용암과 낙석을 더 많이 버팁니다", icon: "hull",
-      cost: [230, 720, 1950, 5000, 11500],
+      cost: [250, 800, 3300, 7300, 22000],
       levels: [
         { label: "장갑 1", note: "내구 100" },
         { label: "장갑 2", note: "내구 125" },
@@ -729,7 +776,7 @@ window.DCM = window.DCM || {};
     },
     {
       id: "util", name: "소나 · 다이너마이트", desc: "탐지 범위와 폭약 수량이 늘어납니다", icon: "util",
-      cost: [280, 860, 2300, 5800, 13000],
+      cost: [300, 950, 3850, 8370, 24500],
       levels: [
         { label: "등급 1", note: "소나 6칸 · 폭약 2" },
         { label: "등급 2", note: "소나 8칸 · 폭약 3" },
@@ -763,8 +810,34 @@ window.DCM = window.DCM || {};
     { id: "lift4", name: "승강구 정복", desc: "모든 승강구를 해금했습니다" },
     { id: "deep_trip", name: "장거리 원정", desc: "한 번의 원정에서 300m 아래에서 귀환했습니다" },
     { id: "relic5", name: "유물 수집가", desc: "고대 유물을 5개 캤습니다" },
-    { id: "nohit", name: "무결점 원정", desc: "피해 없이 150m 아래에서 귀환했습니다" }
+    { id: "nohit", name: "무결점 원정", desc: "피해 없이 150m 아래에서 귀환했습니다" },
+    { id: "combo20", name: "연쇄의 달인", desc: "연쇄 채굴 배율 ×2.0을 달성했습니다" },
+    { id: "rich10", name: "황금 광맥", desc: "황금 광맥을 10개 캤습니다" },
+    { id: "relic_all", name: "유물의 주인", desc: "8가지 유물의 힘을 모두 각성했습니다" }
   ];
+
+  // 고대 유물 8종 — 발굴하는 순간 영구 패시브가 각성됩니다.
+  D.RELICS = [
+    { id: "magnet", name: "자석 인장", short: "자석", color: "#7ce8ff",
+      desc: "광물을 캘 때 반경 1.6칸의 광맥이 함께 빨려 들어옵니다" },
+    { id: "lava", name: "화염 수호 부적", short: "화염", color: "#ff8a4a",
+      desc: "용암 피해 60% 감소" },
+    { id: "drill", name: "골렘의 심장", short: "심장", color: "#f0c060",
+      desc: "굴착 속도 +12%" },
+    { id: "fuel", name: "연료 정제기", short: "정제", color: "#8ff0cf",
+      desc: "연료 소모 12% 감소" },
+    { id: "value", name: "풍요의 눈", short: "풍요", color: "#ffe08a",
+      desc: "광물 정산 가치 +15%" },
+    { id: "hull", name: "강철 외골격", short: "외골격", color: "#a9bccd",
+      desc: "선체 최대치 +30" },
+    { id: "beacon", name: "승강구 열쇠", short: "열쇠", color: "#9fd8ff",
+      desc: "긴급 귀환 비콘 +1 · 비콘 화물 손실 30% → 15%" },
+    { id: "sonar", name: "별의 나침반", short: "나침반", color: "#b48ce8",
+      desc: "소나 범위 +3칸 · 소나 연료 10 → 5" }
+  ];
+
+  // 연쇄 채굴 콤보 — 짧은 시간 안에 이어 캘수록 배율이 붙습니다.
+  D.COMBO = { window: 2.6, steps: [{ n: 3, mult: 1.2 }, { n: 6, mult: 1.5 }, { n: 10, mult: 2.0 }] };
 
   D.DAILY_MODS = [
     { id: "rich", name: "풍요의 날", desc: "광물 값 +35%", value: 1.35 },
@@ -791,7 +864,10 @@ window.DCM = window.DCM || {};
     "다이너마이트는 딱정벌레와 단단한 암반에 효과적입니다.",
     "가방이 가득 차면 광물을 더 캘 수 없습니다.",
     "소나는 암벽 너머 광맥을 잠깐 비춰 줍니다.",
-    "깊은 곳의 광물일수록 비싸지만, 그만큼 돌아오기 어렵습니다."
+    "깊은 곳의 광물일수록 비싸지만, 그만큼 돌아오기 어렵습니다.",
+    "3초 안에 광물을 이어 캐면 연쇄 배율이 붙습니다 — 최대 ×2.0.",
+    "금빛으로 반짝이는 황금 광맥은 값이 2.2배, 연쇄도 2칸 올려 줍니다.",
+    "유물 금고를 열면 그 유물의 힘이 영구히 각성합니다."
   ];
 })(window.DCM);
 
@@ -803,7 +879,7 @@ window.DCM = window.DCM || {};
 
   D.K = {
     EMPTY: 0, DIRT: 1, ROCK: 2, ORE: 3, LAVA: 4, GAS: 5,
-    UNSTABLE: 6, BEDROCK: 7, LIFT: 8, VAULT: 9, CORE: 10, RUBBLE: 11
+    UNSTABLE: 6, BEDROCK: 7, LIFT: 8, VAULT: 9, CORE: 10, RUBBLE: 11, RICH: 12
   };
 
   D.rng = function (seed) {
@@ -961,13 +1037,36 @@ window.DCM = window.DCM || {};
       g.liftCol[i] = c;
     });
 
-    // 유물 금고
-    for (let i = 0; i < 6; i++) {
-      const c = 4 + ((rnd() * (W - 8)) | 0);
-      const r = D.rowOfDepth(430) + ((rnd() * 60) | 0);
-      if (r > H - 6) continue;
-      set(c, r, D.K.VAULT, D.ORES.findIndex(o => o.id === "relic"));
+    // 유물 금고 — 유물 종류를 타일 변형값(g.v)에 담습니다.
+    for (let i = 0; i < 8; i++) {
+      for (let tries = 0; tries < 40; tries++) {
+        const c = 4 + ((rnd() * (W - 8)) | 0);
+        const r = D.rowOfDepth(415) + ((rnd() * 80) | 0);
+        if (r > H - 6) continue;
+        if (get(c, r) === D.K.EMPTY || get(c, r) === D.K.BEDROCK || get(c, r) === D.K.LIFT) continue;
+        set(c, r, D.K.VAULT, D.ORES.findIndex(o => o.id === "relic"));
+        g.v[idx(c, r)] = i % D.RELICS.length;
+        break;
+      }
     }
+
+    // 황금 광맥 — 지층마다 2~3줄, 값 2.5배 · 연쇄 가속
+    [[95, 185, 1], [195, 295, 2], [305, 405, 6], [415, 495, 8]].forEach(band => {
+      for (let i = 0; i < 2; i++) {
+        let c = 4 + ((rnd() * (W - 8)) | 0);
+        const rTop = D.rowOfDepth(band[0]), rBot = D.rowOfDepth(band[1]);
+        let r = rTop + ((rnd() * Math.max(1, rBot - rTop)) | 0);
+        const len = 2 + ((rnd() * 3) | 0);
+        for (let s = 0; s < len; s++) {
+          const k = get(c, r);
+          if (k === D.K.DIRT || k === D.K.ROCK || k === D.K.ORE) set(c, r, D.K.RICH, band[2]);
+          if (rnd() < 0.55) c += (rnd() < 0.5 ? -1 : 1);
+          else r += (rnd() < 0.5 ? -1 : 1);
+          c = Math.max(3, Math.min(W - 4, c));
+          r = Math.max(D.SKY + 1, Math.min(H - 4, r));
+        }
+      }
+    });
 
     // 태양의 심장 — 500m 중앙
     const cr = D.rowOfDepth(D.CORE_DEPTH);
@@ -1116,6 +1215,23 @@ window.DCM = window.DCM || {};
     lift() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, "triangle", 0.1, 1, null, ctx ? ctx.currentTime + i * 0.07 : 0)); },
     upgrade() { [523, 784, 1046, 1318].forEach((f, i) => tone(f, 0.22, "square", 0.09, 1, null, ctx ? ctx.currentTime + i * 0.08 : 0)); },
     deny() { tone(150, 0.14, "square", 0.11, 0.85); },
+    combo(mult) {
+      const lv = mult >= 2 ? 3 : mult >= 1.5 ? 2 : 1;
+      const base = [523.25, 659.25, 783.99][lv - 1];
+      [0, 1, 2].forEach(i => tone(base * Math.pow(1.26, i), 0.12, "triangle", 0.12, 1.02, null, ctx ? ctx.currentTime + i * 0.055 : 0));
+      tone(base * 2, 0.26, "sine", 0.07, 1.0, A.rev);
+    },
+    relic() {
+      const seq = [392, 523.25, 659.25, 783.99, 1046.5];
+      seq.forEach((f, i) => tone(f, i === seq.length - 1 ? 0.9 : 0.3, "triangle", 0.11, 1, A.rev, ctx ? ctx.currentTime + i * 0.11 : 0));
+      tone(196, 0.8, "sine", 0.08);
+    },
+    coreHit(stage) {
+      const s = stage || 1;
+      noise(0.35 + s * 0.12, 0.24 + s * 0.06, 180 - s * 20, 0.5, "lowpass");
+      tone(120 - s * 12, 0.4 + s * 0.1, "sine", 0.22, 0.5);
+      tone(520 + s * 90, 0.22, "triangle", 0.1, 1.4);
+    },
     click() { tone(520, 0.04, "square", 0.06); },
     warn() { tone(680, 0.12, "square", 0.1); tone(520, 0.14, "square", 0.09, 1, null, ctx ? ctx.currentTime + 0.14 : 0); },
     rescue() { tone(220, 0.7, "sine", 0.14, 0.5); noise(0.8, 0.1, 300, 0.5, "lowpass"); },
@@ -1269,6 +1385,7 @@ window.DCM = window.DCM || {};
     }
     return glowTex[ore.id];
   }
+  const RICH_GLOW = { id: "richglow", color: "#ffd76a" };
 
   function hash(a, b) {
     let h = (a * 374761393 + b * 668265263) | 0;
@@ -1438,6 +1555,58 @@ window.DCM = window.DCM || {};
     // 다이너마이트는 게임 쪽에서 그림
   };
 
+  // ── 바이옴 분위기 ────────────────────────────────
+  function drawBiomeFx(st) {
+    const biome = D.biomeAt(st.depth);
+    if (biome.id === "lava") {
+      // 열기 아지랑이 — 흔들리는 열선
+      for (let i = 0; i < 11; i++) {
+        const baseY = ((i * 74 + time * 24) % (H + 140)) - 70;
+        const a = 0.06 + 0.045 * Math.sin(time * 1.9 + i * 1.3);
+        g.strokeStyle = "rgba(255,160,70," + Math.max(0.02, a) + ")";
+        g.lineWidth = 2;
+        g.beginPath();
+        for (let x = 0; x <= W; x += 10) {
+          const y = baseY + Math.sin(x * 0.033 + time * 2.2 + i) * 5;
+          if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+      g.fillStyle = "rgba(255,90,24,0.045)";
+      g.fillRect(0, 0, W, H);
+      const vg = g.createLinearGradient(0, H * 0.55, 0, H);
+      vg.addColorStop(0, "rgba(180,40,10,0)");
+      vg.addColorStop(1, "rgba(220,80,18,0.22)");
+      g.fillStyle = vg; g.fillRect(0, H * 0.55, W, H * 0.45);
+    } else if (biome.id === "core") {
+      // 발광 유적 — 패럴럭스로 떼 있는 룬 기둥
+      const par = (st.cam.y * 0.35) % 220;
+      for (let i = 0; i < 7; i++) {
+        const x = ((i * 149 + 50) % (W + 220)) - 70;
+        const y = ((i * 271 + par) % (H + 220)) - 70;
+        const pulse = 0.5 + 0.5 * Math.sin(time * 1.2 + i * 1.7);
+        g.globalAlpha = 0.14 + 0.12 * pulse;
+        g.fillStyle = i % 2 ? "#f0c060" : "#5fe0c0";
+        g.fillRect(x, y, 10, 130);
+        g.globalAlpha = 0.2 + 0.24 * pulse;
+        g.strokeStyle = i % 2 ? "#ffd76a" : "#8ff0d8"; g.lineWidth = 2;
+        g.beginPath(); g.arc(x + 5, y + 28, 12 + pulse * 3, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.moveTo(x + 5, y + 10); g.lineTo(x + 5, y + 46); g.moveTo(x - 7, y + 28); g.lineTo(x + 17, y + 28); g.stroke();
+      }
+      g.globalAlpha = 1;
+      // 아래쪽 심장부의 온기
+      const warm = g.createLinearGradient(0, H * 0.45, 0, H);
+      warm.addColorStop(0, "rgba(255,190,80,0)");
+      warm.addColorStop(1, "rgba(255,170,60,0.14)");
+      g.fillStyle = warm; g.fillRect(0, 0, W, H);
+      const vg = g.createLinearGradient(0, 0, 0, H);
+      vg.addColorStop(0, "rgba(20,80,70,0.14)");
+      vg.addColorStop(0.5, "rgba(0,0,0,0)");
+      vg.addColorStop(1, "rgba(90,60,15,0.18)");
+      g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    }
+  }
+
   // ── 타일 ─────────────────────────────────────────────
   function tileRect(c, r) {
     return [Math.round(c * TS - R.camX), Math.round(r * TS - R.camY), TS, TS];
@@ -1600,6 +1769,35 @@ window.DCM = window.DCM || {};
       const ore = D.ORES[gr.o[i]] || D.ORES[0];
       drawOreTile(x, y, c, r, st, ore);
       drawTileEdges(x, y, c, r, st);
+    } else if (k === K.RICH) {
+      const ore = D.ORES[gr.o[i]] || D.ORES[0];
+      drawDirt(x, y, c, r, B, gr.v[i]);
+      drawTileEdges(x, y, c, r, st, "rgba(255,214,120,0.55)");
+      const pulse = 0.62 + 0.38 * Math.sin(time * 3.2 + (c + r) * 0.9);
+      g.globalAlpha = 0.62 * pulse;
+      g.drawImage(glowFor(RICH_GLOW), x - TS * 0.42, y - TS * 0.42, TS * 1.84, TS * 1.84);
+      g.globalAlpha = 1;
+      // 금빛 광맥 균열
+      g.strokeStyle = "rgba(255,214,107," + (0.45 + 0.4 * pulse) + ")";
+      g.lineWidth = Math.max(1.5, TS * 0.06);
+      g.beginPath();
+      g.moveTo(x + TS * 0.05, y + TS * 0.28);
+      g.lineTo(x + TS * 0.34, y + TS * 0.42);
+      g.lineTo(x + TS * 0.26, y + TS * 0.68);
+      g.lineTo(x + TS * 0.6, y + TS * 0.86);
+      g.moveTo(x + TS * 0.62, y + TS * 0.16);
+      g.lineTo(x + TS * 0.74, y + TS * 0.46);
+      g.stroke();
+      g.save();
+      g.translate(x + TS / 2, y + TS / 2);
+      g.rotate((hash(c * 3, r * 5) - 0.5) * 0.3);
+      drawGem(g, ore, 0, 0, TS * 0.72, 1);
+      g.restore();
+      // 별 반짝임
+      const tw = 0.6 + 0.4 * Math.sin(time * 5 + c * 1.7 + r);
+      g.fillStyle = "rgba(255,248,200," + (0.55 + 0.45 * tw) + ")";
+      g.fillRect(x + TS * 0.16, y + TS * 0.14, 2, 6);
+      g.fillRect(x + TS * 0.13, y + TS * 0.19, 8, 2);
     } else if (k === K.ROCK || k === K.RUBBLE) {
       drawRock(x, y, c, r, st, B, false);
       if (k === K.RUBBLE) {
@@ -1759,6 +1957,24 @@ window.DCM = window.DCM || {};
       g.lineWidth = 2;
       g.beginPath(); g.arc(sx, sy, TS * (1.1 + (1 - pod.magnet) * 2.2), 0, Math.PI * 2); g.stroke();
     }
+
+    // 연쇄 콤보 오라 — 배율이 붙은 동안 포드 주위에 금빛 광륜
+    const cb = st.combo;
+    if (cb && cb.mult > 1 && cb.t > 0) {
+      const lv = cb.mult >= 2 ? 3 : cb.mult >= 1.5 ? 2 : 1;
+      const col = ["#ffd76a", "#ffb347", "#ff8a4a"][lv - 1];
+      g.save();
+      g.translate(sx, sy);
+      g.rotate(time * (0.9 + lv * 0.5));
+      g.globalAlpha = 0.42 + 0.24 * Math.sin(time * 6);
+      g.strokeStyle = col;
+      g.lineWidth = 2 + lv * 0.6;
+      for (let i = 0; i < 3; i++) {
+        g.beginPath(); g.arc(0, 0, TS * (0.9 + i * 0.17), i * 2.1, i * 2.1 + 1.25); g.stroke();
+      }
+      g.restore();
+      g.globalAlpha = 1;
+    }
   }
 
   function drawEnemies(st) {
@@ -1829,9 +2045,11 @@ window.DCM = window.DCM || {};
         g.beginPath(); g.arc(x, y, (1 - a) * p.size, 0, Math.PI * 2); g.stroke();
         g.globalAlpha = 1;
       } else if (p.t === "ember") {
-        g.globalAlpha = a * 0.85;
+        g.globalAlpha = a * 0.35;
         g.fillStyle = p.color;
-        g.fillRect(x, y, 2, 2);
+        g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 6, 6);
+        g.globalAlpha = a * 0.95;
+        g.fillRect(Math.round(x), Math.round(y), 2, 2);
         g.globalAlpha = 1;
       }
     });
@@ -1940,6 +2158,63 @@ window.DCM = window.DCM || {};
     });
   }
 
+  function drawCoreCracks(st) {
+    const n = st.coreCracks || 0;
+    if (!n || !st.grid) return;
+    const core = st.grid.core;
+    const cc = core ? core.c : st.pod.x, cr = core ? core.r : st.pod.y;
+    const x = (cc + 0.5) * TS - R.camX, y = (cr + 0.5) * TS - R.camY;
+    if (x < -TS * 6 || x > W + TS * 6 || y < -TS * 6 || y > H + TS * 6) return;
+    const lvl = n / 3;
+    g.save();
+    g.translate(x, y);
+    g.strokeStyle = "rgba(255,242,195," + (0.5 + 0.4 * lvl) + ")";
+    g.lineWidth = 2 + lvl * 2.4;
+    const arms = 3 + n * 3;
+    for (let i = 0; i < arms; i++) {
+      const a = (i / arms) * Math.PI * 2 + n * 0.23;
+      const len = TS * (1.3 + lvl * 2.8) * (0.7 + hash(i, n) * 0.7);
+      g.beginPath();
+      g.moveTo(0, 0);
+      for (let s = 1; s <= 3; s++) {
+        const d = len * s / 3;
+        g.lineTo(Math.cos(a + (hash(i, s) - 0.5) * 0.55) * d, Math.sin(a + (hash(i, s) - 0.5) * 0.55) * d);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function drawCoreFx(st) {
+    if (!(st.coreFx > 0)) return;
+    const dur = 2.8;
+    const t = Math.min(1, (st.coreFxT || 0) / dur);
+    const p = st.corePos || { x: st.pod.x + 0.5, y: st.pod.y + 0.5 };
+    const x = p.x * TS - R.camX, y = p.y * TS - R.camY;
+    const flash = Math.max(0, 1 - t * 2.4);
+    if (flash > 0) { g.fillStyle = "rgba(255,246,214," + (flash * 0.9) + ")"; g.fillRect(0, 0, W, H); }
+    for (let i = 0; i < 4; i++) {
+      const rt = (t - i * 0.13) / 0.72;
+      if (rt <= 0 || rt >= 1) continue;
+      const rr = rt * Math.max(W, H) * 1.25;
+      g.strokeStyle = "rgba(255,214,107," + ((1 - rt) * 0.85) + ")";
+      g.lineWidth = Math.max(2, 14 * (1 - rt));
+      g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.stroke();
+    }
+    const gl = g.createRadialGradient(x, y, 2, x, y, TS * 14);
+    gl.addColorStop(0, "rgba(255,248,214," + (0.9 * (1 - t)) + ")");
+    gl.addColorStop(0.4, "rgba(255,190,80," + (0.5 * (1 - t)) + ")");
+    gl.addColorStop(1, "rgba(240,120,40,0)");
+    g.fillStyle = gl; g.beginPath(); g.arc(x, y, TS * 14, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 20; i++) {
+      const a = hash(i, 3) * Math.PI * 2;
+      const sp = 60 + hash(i, 7) * 280;
+      const d = sp * t * 1.7;
+      g.fillStyle = i % 3 ? "rgba(255,214,107," + (1 - t) + ")" : "rgba(255,150,60," + (1 - t) + ")";
+      g.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d + t * t * 130, 3, 3);
+    }
+  }
+
   function drawDepthMarks(st) {
     const step = 50;
     const d0 = Math.floor((R.camY / TS - D.SKY + 1) * 5 / step) * step;
@@ -1968,6 +2243,7 @@ window.DCM = window.DCM || {};
     R.camY = st.cam.y;
     g.clearRect(0, 0, W, H);
     R.drawBackground(st);
+    drawBiomeFx(st);
 
     const c0 = Math.max(0, Math.floor(st.cam.x / TS) - 1);
     const c1 = Math.min(st.grid.w, Math.ceil((st.cam.x + W) / TS) + 1);
@@ -1982,6 +2258,7 @@ window.DCM = window.DCM || {};
     }
     drawDepthMarks(st);
     drawLiftHints(st);
+    drawCoreCracks(st);
     drawEnemies(st);
     drawParticles(st);
     drawPod(st);
@@ -1989,6 +2266,7 @@ window.DCM = window.DCM || {};
     drawFog(st);
     drawMotes(st);
     drawSonar(st);
+    drawCoreFx(st);
 
     // 손상 비네트
     if (st.pod.hp / st.pod.maxHp < 0.35) {
@@ -2073,8 +2351,11 @@ window.DCM = window.DCM || {};
     best: 0, totals: {},
     lastSell: 0, selling: null,
     paused: false, muted: false,
-    moves: 0, digs: 0,
+    moves: 0, digs: 0, trips: 0,
     codex: { ore: {}, hazard: {}, biome: {} }, ach: {},
+    relicsOwned: {},
+    combo: { n: 0, t: 0, mult: 1, best: 1, bestN: 0 },
+    coreCracks: 0, coreFx: 0, coreFxT: 0,
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
     moveCd: 0, fallCd: 0,
@@ -2086,19 +2367,23 @@ window.DCM = window.DCM || {};
   const UP = id => D.UPGRADES.find(u => u.id === id);
   D.upLvl = id => S.upgrades[id] || 1;
   D.upMax = id => UP(id).levels.length;
+  D.hasRelic = id => !!(S.relicsOwned && S.relicsOwned[id]);
+  D.relicCount = () => D.RELICS.filter(r => S.relicsOwned && S.relicsOwned[r.id]).length;
 
   D.statsFor = function () {
     const lv = S.upgrades;
     return {
       maxFuel: [120, 160, 205, 260, 320][lv.fuel - 1],
-      maxCargo: [8, 11, 15, 20, 26][lv.cargo - 1],
-      maxHp: [100, 125, 155, 190, 230][lv.hull - 1],
-      drill: 1 + 0.28 * (lv.drill - 1),
+      maxCargo: [8, 12, 16, 22, 28][lv.cargo - 1],
+      maxHp: [100, 125, 155, 190, 230][lv.hull - 1] + (D.hasRelic("hull") ? 30 : 0),
+      drill: (1 + 0.28 * (lv.drill - 1)) * (D.hasRelic("drill") ? 1.12 : 1),
       drillLvl: lv.drill,
       speed: 0.135 - 0.012 * (lv.jet - 1),
-      fuelSave: 0.92 ** (lv.jet - 1),
-      sonar: [6, 8, 10, 12, 15][lv.util - 1] + (S.mods.sonar || 0),
-      dynMax: [2, 3, 4, 5, 6][lv.util - 1]
+      fuelSave: (0.92 ** (lv.jet - 1)) * (D.hasRelic("fuel") ? 0.88 : 1),
+      sonar: [6, 8, 10, 12, 15][lv.util - 1] + (S.mods.sonar || 0) + (D.hasRelic("sonar") ? 3 : 0),
+      dynMax: [2, 3, 4, 5, 6][lv.util - 1],
+      valueBonus: D.hasRelic("value") ? 1.15 : 1,
+      magnet: D.hasRelic("magnet") ? 1.6 : 0
     };
   };
 
@@ -2109,6 +2394,7 @@ window.DCM = window.DCM || {};
         unlocked: S.unlocked, best: S.best, totals: S.totals,
         bugsKilled: S.bugsKilled, dynUsed: S.dynUsed, relics: S.relics,
         codex: S.codex, ach: S.ach, endless: S.endless, endingShown: S.endingShown,
+        relicsOwned: S.relicsOwned,
         muted: D.audio.isMuted(), music: D.audio.isMusicOn()
       }));
     } catch (e) {}
@@ -2129,6 +2415,7 @@ window.DCM = window.DCM || {};
       S.relics = m.relics || 0;
       S.codex = m.codex || { ore: {}, hazard: {}, biome: {} };
       S.ach = m.ach || {};
+      S.relicsOwned = m.relicsOwned || {};
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;
       if (m.muted) D.audio.setMute(true);
@@ -2225,7 +2512,8 @@ window.DCM = window.DCM || {};
     S.maxFuel = Math.round(st.maxFuel * (S.mods.fuel || 1));
     S.fuel = S.maxFuel;
     S.cargo = [];
-    S.beacons = 1;
+    S.beacons = D.hasRelic("beacon") ? 2 : 1;
+    S.beaconMax = D.hasRelic("beacon") ? 2 : 1;
     S.dyn = st.dynMax; S.maxDyn = st.dynMax;
     S.unlocked = Object.assign({}, S.unlocked);
     S.parts = []; S.falls = []; S.damage = {}; S.armed = {};
@@ -2236,6 +2524,8 @@ window.DCM = window.DCM || {};
     S.time = 0; S.deepest = 0; S.depth = 0;
     S.startHint = true;
     S.bugsKilled = 0; S.relics = 0; S.noHitTrip = true;
+    S.combo = { n: 0, t: 0, mult: 1, best: 1, bestN: 0 };
+    S.coreCracks = 0; S.coreFx = 0; S.coreFxT = 0; S._coreEndingShown = false;
     S.endingShown = false;
     S.screen = "game";
     S.lastSell = 0;
@@ -2269,7 +2559,8 @@ window.DCM = window.DCM || {};
       S.fuel = s.fuel; S.maxFuel = Math.round(D.statsFor().maxFuel * (S.mods.fuel || 1));
       S.cargo = s.cargo || [];
       S.dyn = s.dyn; S.maxDyn = D.statsFor().dynMax;
-      S.beacons = s.beacons === undefined ? 1 : s.beacons;
+      S.beaconMax = D.hasRelic("beacon") ? 2 : 1;
+      S.beacons = s.beacons === undefined ? S.beaconMax : s.beacons;
       S.deepest = s.depth || 0;
       S.time = s.time || 0;
       S.bugsKilled = s.bugsKilled || 0;
@@ -2403,11 +2694,12 @@ window.DCM = window.DCM || {};
     const ore = oreAt(tc, tr);
     let hard = 1;
     if (k === K.ORE) hard = ore.hard;
+    else if (k === K.RICH) hard = (ore ? ore.hard : 1.1) * 1.1;
     else if (k === K.ROCK) hard = 2.2;
     else if (k === K.GAS) hard = 0.7;
     else if (k === K.UNSTABLE) hard = 0.8;
     else if (k === K.VAULT) hard = 2.4;
-    else if (k === K.CORE) hard = 3.2;
+    else if (k === K.CORE) hard = 2.4;
     else if (k === K.RUBBLE) hard = 1.6;
     const b = D.biomeAt(D.depthOfRow(tr));
     const bIdx = D.BIOMES.indexOf(b);
@@ -2471,7 +2763,7 @@ window.DCM = window.DCM || {};
       return;
     }
     if (k === K.VAULT || ore) {
-      collect(tc, tr, k === K.VAULT ? D.ORES.findIndex(o => o.id === "relic") : S.grid.o[tr * S.grid.w + tc], k === K.VAULT);
+      collect(tc, tr, k === K.VAULT ? D.ORES.findIndex(o => o.id === "relic") : S.grid.o[tr * S.grid.w + tc], k === K.VAULT, { rich: k === K.RICH });
     }
     // 낙석 예고
     const above = tr - 1;
@@ -2491,9 +2783,58 @@ window.DCM = window.DCM || {};
     updateDepth();
   }
 
-  function collect(tc, tr, oi, vault) {
+  function comboMultFor(n) {
+    let m = 1;
+    D.COMBO.steps.forEach(s => { if (n >= s.n) m = s.mult; });
+    return m;
+  }
+
+  function bumpCombo(tc, tr, rich) {
+    const cb = S.combo;
+    cb.t = D.COMBO.window * (rich ? 1.4 : 1);
+    cb.n += rich ? 2 : 1;
+    const m = comboMultFor(cb.n);
+    if (m > cb.mult) {
+      cb.mult = m;
+      cb.best = Math.max(cb.best, m);
+      cb.bestN = Math.max(cb.bestN, cb.n);
+      D.audio.combo(m);
+      S.shake = Math.max(S.shake, 4);
+      S.hitstop = Math.max(S.hitstop || 0, 0.03);
+      burst(tc, tr, 14, "#ffd76a", "spark", 3.4);
+      floatText(tc, tr - 1.9, "연쇄 ×" + m.toFixed(1), "#ffe08a", 18);
+      if (D.ui && D.ui.comboFlash) D.ui.comboFlash(m);
+      if (m >= 2 && !S.ach.combo20) { S.ach.combo20 = true; D.ui.achieve("combo20"); }
+    }
+    cb.bestN = Math.max(cb.bestN, cb.n);
+    if (D.ui && D.ui.syncCombo) D.ui.syncCombo();
+  }
+
+  function awakenRelic(type) {
+    if (!type || S.relicsOwned[type.id]) return false;
+    S.relicsOwned[type.id] = true;
+    const st = D.statsFor();
+    if (type.id === "hull" && S.pod) {
+      const add = st.maxHp - S.pod.maxHp;
+      S.pod.maxHp = st.maxHp;
+      S.pod.hp = Math.min(st.maxHp, S.pod.hp + Math.max(0, add));
+    }
+    if (type.id === "beacon") { S.beaconMax = 2; S.beacons = Math.min(2, (S.beacons || 0) + 1); }
+    if (type.id === "fuel") { S.maxFuel = Math.round(D.statsFor().maxFuel * (S.mods.fuel || 1)); S.fuel = S.maxFuel; }
+    if (D.relicCount() >= D.RELICS.length && !S.ach.relic_all) { S.ach.relic_all = true; D.ui.achieve("relic_all"); }
+    toast("유물 각성 — " + type.name + " · " + type.desc, "good");
+    D.audio.relic();
+    D.saveMeta();
+    if (D.ui && D.ui.syncAll) D.ui.syncAll();
+    return true;
+  }
+  D.awakenRelic = awakenRelic;
+
+  function collect(tc, tr, oi, vault, opt) {
+    opt = opt || {};
     const ore = D.ORES[oi] || D.ORES[0];
     const st = D.statsFor();
+    const rich = !!opt.rich;
     const room = st.maxCargo - S.cargo.length;
     S.codex.ore[ore.id] = true;
     if (vault) S.codex.hazard.vault = true;
@@ -2513,21 +2854,67 @@ window.DCM = window.DCM || {};
       if (vault) S.cargo.push({ id: ore.id, value: ore.value }); // 금고는 강제 회수(가방 초과 허용)
       return;
     }
-    for (let i = 0; i < ore.w; i++) S.cargo.push({ id: ore.id, value: ore.value });
+    if (!opt.silent) bumpCombo(tc, tr, rich);
+    const mult = opt.silent ? 1 : S.combo.mult;
+    const richMult = rich ? 2.2 : 1;
+    const val = Math.round(ore.value * mult * richMult * st.valueBonus);
+    for (let i = 0; i < ore.w; i++) S.cargo.push({ id: ore.id, value: val });
     const n = S.cargo.length;
     addPart({
       t: "gem", x: tc + 0.5, y: tr + 0.5, ore: ore,
       tx: S.pod.x + 0.5, ty: S.pod.y + 0.5, life: 0.45, max: 0.45, size: D.render.ts() * 0.5
     });
     D.audio.collect(n);
-    floatText(tc, tr, "+" + ore.name, ore.light, 14);
-    S.pod.magnet = 1;
+    if (rich) {
+      S.richCount = (S.richCount || 0) + 1;
+      if (S.richCount >= 10 && !S.ach.rich10) { S.ach.rich10 = true; D.ui.achieve("rich10"); }
+      floatText(tc, tr - 0.6, "황금 광맥 +" + val, "#ffe08a", 16);
+      burst(tc, tr, 12, "#ffd76a", "spark", 3);
+      S.pod.magnet = 1;
+    } else if (mult > 1) {
+      floatText(tc, tr + 0.1, ore.name + " ×" + mult.toFixed(1), "#ffe08a", 14);
+    } else {
+      floatText(tc, tr + 0.1, "+" + ore.name, ore.light, 14);
+    }
+    S.pod.magnet = Math.max(S.pod.magnet || 0, 1);
+    if (vault) {
+      const type = D.RELICS[(S.grid.v[tr * S.grid.w + tc] || 0) % D.RELICS.length];
+      awakenRelic(type);
+    }
     D.ui.syncHud();
+    // 자석 인장 — 주변 광맥을 함께 빨아들입니다.
+    if (!opt.noMagnet && st.magnet > 0) magnetPull(tc, tr, st.magnet);
+  }
+
+  function magnetPull(c, r, radius) {
+    const R2 = radius * radius;
+    const picks = [];
+    for (let dr = -2; dr <= 2 && picks.length < 2; dr++) {
+      for (let dc = -2; dc <= 2 && picks.length < 2; dc++) {
+        if (!dc && !dr) continue;
+        if (dc * dc + dr * dr > R2) continue;
+        const cc = c + dc, rr = r + dr;
+        const k = tileAt(cc, rr);
+        if (k !== K.ORE && k !== K.RICH) continue;
+        picks.push([cc, rr, k]);
+      }
+    }
+    picks.forEach(p => {
+      const i = p[1] * S.grid.w + p[0];
+      setTile(p[0], p[1], K.EMPTY);
+      collect(p[0], p[1], S.grid.o[i], false, { rich: p[2] === K.RICH, silent: true, noMagnet: true });
+      addPart({ t: "ring", x: p[0] + 0.5, y: p[1] + 0.5, size: D.render.ts() * 1.6, color: "#7ce8ff", life: 0.36, max: 0.36, vx: 0, vy: 0 });
+    });
   }
   D.collect = collect;
 
+  // HUD 깊이는 항상 포드 좌표에서 바로 계산합니다 — 좌표 변경 경로가 무엇이든 어긋나지 않도록.
+  D.podDepth = function () {
+    return Math.round(D.depthOfRow(S.pod ? S.pod.y : 0));
+  };
+
   function updateDepth() {
-    const d = Math.round(D.depthOfRow(S.pod.y));
+    const d = D.podDepth();
     const bNow = D.biomeAt(d);
     if (S._biome !== bNow.id) {
       if (S._biome && d > 0) {
@@ -2602,8 +2989,8 @@ window.DCM = window.DCM || {};
         const k = tileAt(cc, rr);
         if (k === K.BEDROCK || k === K.CORE || k === K.LIFT) continue;
         const ore = oreAt(cc, rr);
-        if (k === K.ORE || k === K.VAULT) {
-          collect(cc, rr, k === K.VAULT ? D.ORES.findIndex(o => o.id === "relic") : S.grid.o[rr * S.grid.w + cc], k === K.VAULT);
+        if (k === K.ORE || k === K.RICH || k === K.VAULT) {
+          collect(cc, rr, k === K.VAULT ? D.ORES.findIndex(o => o.id === "relic") : S.grid.o[rr * S.grid.w + cc], k === K.VAULT, { rich: k === K.RICH, noMagnet: true });
         }
         destroySilent(cc, rr);
         destroyed.push([cc, rr]);
@@ -2656,6 +3043,7 @@ window.DCM = window.DCM || {};
     const p = S.pod;
     if (S.screen !== "game" || S.rescueT > 0) return;
     if (S.invT > 0) return;
+    if (src === "용암" && D.hasRelic("lava")) n = n * 0.4;
     S.invT = 0.55;
     p.hp = Math.max(0, p.hp - n);
     p.hurtFlash = 0.35;
@@ -2689,7 +3077,9 @@ window.DCM = window.DCM || {};
     p.hp = p.maxHp; p.hurtFlash = 0;
     S.fuel = S.maxFuel;
     S.rescueT = 0;
+    S.paused = false;
     S.screen = "game";
+    updateDepth();
     D.ui.showScreen("game");
     D.ui.syncAll();
     D.audio.bgm("surface");
@@ -2707,23 +3097,29 @@ window.DCM = window.DCM || {};
   }
 
   // ── 코어 ───────────────────────────────────────────────
-  let coreHp = 0;
   function coreHit(c, r) {
-    coreHp += 1;
-    S.shake = 20;
-    burst(c, r, 20, "#ffe9a8", "spark", 3.5);
-    D.audio.explode();
-    if (coreHp >= 3) {
+    S.coreCracks = Math.min(3, (S.coreCracks || 0) + 1);
+    const stage = S.coreCracks;
+    S.shake = 12 + stage * 6;
+    S.hitstop = Math.max(S.hitstop || 0, 0.06 + stage * 0.02);
+    const col = ["#ffe9a8", "#ffd06b", "#ff9a4a"][stage - 1] || "#ffe9a8";
+    burst(c, r, 18 + stage * 9, col, "spark", 3.2 + stage);
+    addPart({ t: "ring", x: c + 0.5, y: r + 0.5, size: D.render.ts() * (3.4 + stage * 3.6), color: "#ffd06b", life: 0.55, max: 0.55, vx: 0, vy: 0 });
+    D.audio.coreHit(stage);
+    S.corePos = { x: c + 0.5, y: r + 0.5 };
+    if (stage >= 3) {
       setTile(c, r, K.EMPTY);
       S.ach.core = true;
       S.endingShown = true;
       S.endless = true;
       S.best = Math.max(S.best, 500);
-      D.saveMeta();
+      S.coreFx = 2.8; S.coreFxT = 0;
+      S.shake = 30;
       D.audio.ending();
-      D.ui.showEnding();
+      D.saveMeta();
     } else {
-      floatText(c, r, "코어 균열 " + coreHp + "/3", "#ffe9a8", 16);
+      floatText(c, r, "코어 균열 " + stage + "/3", "#ffe9a8", 17);
+      toast("태양의 심장에 균열 " + stage + "/3 — 한 번 더!", "warn");
     }
   }
 
@@ -2768,9 +3164,10 @@ window.DCM = window.DCM || {};
   D.sonar = function () {
     if (S.screen !== "game" || S.paused) return;
     const st = D.statsFor();
-    if (S.fuel < 10) { toast("연료가 부족합니다", "warn"); D.audio.deny(); return; }
+    const cost = D.hasRelic("sonar") ? 5 : 10;
+    if (S.fuel < cost) { toast("연료가 부족합니다", "warn"); D.audio.deny(); return; }
     if (S.sonar.t > 0.4) return;
-    S.fuel -= 10;
+    S.fuel -= cost;
     S.sonar = { t: 1, radius: st.sonar };
     D.audio.sonar();
     S.lightBoost = 1;
@@ -2814,7 +3211,7 @@ window.DCM = window.DCM || {};
       D.audio.deny();
       return;
     }
-    const lossN = Math.ceil(S.cargo.length * 0.3);
+    const lossN = Math.ceil(S.cargo.length * (D.hasRelic("beacon") ? 0.15 : 0.3));
     for (let i = 0; i < lossN; i++) S.cargo.pop();
     S.beacons--;
     D.audio.lift();
@@ -2883,7 +3280,9 @@ window.DCM = window.DCM || {};
           D.ui.syncHud();
         } else {
           S.sellQueue = null;
-          S.tripSummary = { t: 4.6, gold: S.saleTotal || 0, count: S.saleCount || 0, depth: S.deepest };
+          S.tripSummary = { t: 4.6, gold: S.saleTotal || 0, count: S.saleCount || 0, depth: S.deepest, combo: S.combo.best || 1, comboN: S.combo.bestN || 0 };
+          S.trips = (S.trips || 0) + 1;
+          if (S.daily) saveDailyRecord(S.saleTotal || 0);
           D.saveMeta();
           D.ui.syncAll();
         }
@@ -2893,7 +3292,8 @@ window.DCM = window.DCM || {};
     if (S.fuel < S.maxFuel) S.fuel = Math.min(S.maxFuel, S.fuel + 40 * dt);
     if (S.pod.hp < S.pod.maxHp) S.pod.hp = Math.min(S.pod.maxHp, S.pod.hp + 22 * dt);
     if (S.dyn < D.statsFor().dynMax && S.dyn < S.maxDyn) S.dyn = Math.min(S.maxDyn, S.dyn + 0.6 * dt);
-    if (S.beacons < 1) S.beacons = Math.min(1, S.beacons + 0.2 * dt);
+    if (S.beacons < (S.beaconMax || 1)) S.beacons = Math.min(S.beaconMax || 1, S.beacons + 0.2 * dt);
+    if (S.beaconMax === undefined) S.beaconMax = D.hasRelic("beacon") ? 2 : 1;
     if (!S.sellQueue && S.cargo.length === 0 && S.deepest >= 150 && S.noHitTrip && !S.ach.nohit) {
       S.ach.nohit = true; D.ui.achieve("nohit");
     }
@@ -2902,6 +3302,27 @@ window.DCM = window.DCM || {};
     if (S.dyn > S.maxDyn) S.dyn = S.maxDyn;
     S.dynIts = true;
   }
+
+  // 오늘의 시련 기록 — 깊이·정산 골드·연쇄를 날짜별로 남깁니다.
+  function saveDailyRecord(tripGold) {
+    if (!S.daily) return;
+    try {
+      const key = "dcm_daily_rec_" + D.dailySeed();
+      const prev = JSON.parse(localStorage.getItem(key) || "null") || {};
+      const bestDepth = Math.max(prev.depth || 0, S.deepest || 0, +((localStorage.getItem("dcm_daily_best_" + D.dailySeed())) || 0));
+      const bestGold = Math.max(prev.gold || 0, tripGold || 0);
+      const bestCombo = Math.max(prev.combo || 1, S.combo.best || 1);
+      localStorage.setItem(key, JSON.stringify({ depth: bestDepth, gold: bestGold, combo: bestCombo, trips: (prev.trips || 0) + 1 }));
+    } catch (e) {}
+  }
+  D.dailyRecord = function () {
+    try {
+      const seed = D.dailySeed();
+      const rec = JSON.parse(localStorage.getItem("dcm_daily_rec_" + seed) || "null") || {};
+      const legacy = +((localStorage.getItem("dcm_daily_best_" + seed)) || 0);
+      return { depth: Math.max(rec.depth || 0, legacy), gold: rec.gold || 0, combo: rec.combo || 1, trips: rec.trips || 0 };
+    } catch (e) { return { depth: 0, gold: 0, combo: 1, trips: 0 }; }
+  };
 
   // ── 업데이트 ─────────────────────────────────────────
   D.update = function (dt) {
@@ -2923,6 +3344,43 @@ window.DCM = window.DCM || {};
     S.moveCd = Math.max(0, S.moveCd - dt);
     if (S.invT > 0) S.invT -= dt;
     if (S.dynCd > 0) S.dynCd -= dt;
+
+    // 연쇄 콤보 타이머
+    if (S.combo.t > 0) {
+      S.combo.t -= dt;
+      if (S.combo.t <= 0) {
+        S.combo.t = 0; S.combo.n = 0; S.combo.mult = 1;
+        if (D.ui.syncCombo) D.ui.syncCombo();
+      }
+    }
+
+    // 바이옴 분위기 — 용암은 불티, 고대 코어층은 떠오르는 빛가루
+    const bId = D.biomeAt(D.podDepth()).id;
+    if (bId === "lava" || bId === "core") {
+      S._ambT = (S._ambT || 0) - dt;
+      if (S._ambT <= 0) {
+        S._ambT = bId === "lava" ? 0.07 : 0.11;
+        const ts = D.render.ts(), sz = D.render.size();
+        const wx = (S.cam.x + Math.random() * sz.w) / ts;
+        const wy = (S.cam.y + sz.h + Math.random() * ts * 2) / ts;
+        addPart({
+          t: "ember", x: wx, y: wy,
+          vx: (Math.random() - 0.5) * 0.5, vy: -(0.5 + Math.random() * 0.9),
+          color: bId === "lava" ? (Math.random() < 0.5 ? "#ffb347" : "#ff6a2a") : (Math.random() < 0.5 ? "#ffe08a" : "#8ff0d8"),
+          size: 2, life: 1.4 + Math.random(), max: 1.4 + Math.random()
+        });
+      }
+    }
+
+    // 500m 코어 발굴 연출 — 3단 균열 → 충격파 → 엔딩
+    if (S.coreFx > 0) {
+      S.coreFx -= dt;
+      S.coreFxT = (S.coreFxT || 0) + dt;
+      if (S.coreFx <= 0) {
+        S.coreFx = 0;
+        if (!S._coreEndingShown) { S._coreEndingShown = true; D.ui.showEnding(); }
+      }
+    }
 
     // 입력 유지
     if (D.ui && D.ui.heldDir) {
@@ -3261,6 +3719,7 @@ window.DCM = window.DCM || {};
     el.cargoNum = $("#cargoNum"); el.cargoVal = $("#cargoVal"); el.cargoSlots = $("#cargoSlots");
     el.toasts = $("#toasts"); el.objective = $("#objective");
     el.dynCount = $("#dynCount"); el.homeState = $("#homeState");
+    el.comboChip = $("#comboChip");
     el.shopBtn = $("#btnShop");
     el.tripChip = $("#tripChip");
     el.hint = $("#hintFirst");
@@ -3394,7 +3853,7 @@ window.DCM = window.DCM || {};
       if (e.code === "Space") { e.preventDefault(); D.dynamite(); }
       if (e.code === "KeyE") { e.preventDefault(); D.sonar(); }
       if (e.code === "KeyR") { e.preventDefault(); D.returnHome(); }
-      if (e.code === "KeyU") { if (S.pod.y <= D.SKY + 1) { S.paused = true; UI.showScreen("shop"); } }
+      if (e.code === "KeyU") { if (S.pod.y <= D.SKY - 1) { S.paused = true; UI.showScreen("shop"); } }
     });
     window.addEventListener("keyup", e => {
       if (keyMap[e.code]) {
@@ -3428,7 +3887,7 @@ window.DCM = window.DCM || {};
     // 일시정지
     $("#btnResumePause").onclick = () => pauseMenu(false);
     $("#btnPauseResume").onclick = () => pauseMenu(false);
-    $("#btnPauseShop").onclick = () => { if (S.pod.y <= D.SKY + 1) { UI.showScreen("shop"); } else { toast("보급소는 지상에서만 열 수 있습니다", "warn"); D.audio.deny(); } };
+    $("#btnPauseShop").onclick = () => { if (S.pod.y <= D.SKY - 1) { UI.showScreen("shop"); } else { toast("보급소는 지상에서만 열 수 있습니다", "warn"); D.audio.deny(); } };
     $("#btnPauseCodex").onclick = () => { UI.codexFrom = "pause"; UI.showScreen("codex"); };
     $("#btnPauseSound").onclick = () => { D.audio.setMute(!D.audio.isMuted()); syncSoundLabels(); };
     $("#btnPauseMusic").onclick = () => { D.audio.setMusic(!D.audio.isMusicOn()); if (D.audio.isMusicOn()) D.audio.bgm(S.pod.y > D.SKY ? "cave" : "surface"); syncSoundLabels(); };
@@ -3500,7 +3959,9 @@ window.DCM = window.DCM || {};
     el.hullFill.classList.toggle("low", hp < 0.3);
     el.hullVal.textContent = Math.round(S.pod.hp);
     el.gold.textContent = Math.floor(S.gold).toLocaleString("ko-KR");
-    const d = S.depth;
+    // 깊이는 항상 포드 좌표에서 바로 계산 — 어떤 이동 경로든 HUD가 어긋나지 않도록
+    const d = D.podDepth();
+    S.depth = d;
     el.depth.textContent = Math.round(d);
     el.biome.textContent = D.biomeAt(d).name;
     el.railPod.style.top = Math.max(0, Math.min(100, d / 500 * 100)) + "%";
@@ -3510,19 +3971,21 @@ window.DCM = window.DCM || {};
     el.cargoVal.textContent = val.toLocaleString("ko-KR") + " G";
     el.dynCount.textContent = Math.ceil(S.dyn);
     const atLift = S.pod ? D.LIFTS.some(l => S.unlocked[l.depth] && Math.abs(S.pod.x - l.col) <= 1 && Math.abs(S.pod.y - (l.row + 1)) <= 1) : false;
-    el.homeState.textContent = atLift ? "승강구" : (S.beacons >= 1 ? "비콘 1" : "충전 중");
-    el.shopBtn.classList.toggle("hidden", !(S.pod.y <= D.SKY + 1 && S.screen === "game" && !S.paused));
+    el.homeState.textContent = atLift ? "승강구" : (S.beacons >= (S.beaconMax || 1) - 0.01 ? "비콘 " + (S.beaconMax || 1) : "충전 중");
+    el.shopBtn.classList.toggle("hidden", !(S.pod.y <= D.SKY - 1 && S.screen === "game" && !S.paused));
     if (el.tripChip) {
       if (S.tripSummary && S.tripSummary.t > 0) {
         const ts = S.tripSummary;
-        el.tripChip.innerHTML = "<b>+" + ts.gold.toLocaleString("ko-KR") + " G</b><span>광물 " + ts.count + "개 · 최고 " + ts.depth + "m</span>";
+        el.tripChip.innerHTML = "<b>+" + ts.gold.toLocaleString("ko-KR") + " G</b><span>광물 " + ts.count + "개 · " + ts.depth + "m" +
+          (ts.combo > 1 ? " · ×" + ts.combo.toFixed(1) : "") + "</span>";
         el.tripChip.classList.remove("hidden");
       } else {
         el.tripChip.classList.add("hidden");
       }
     }
+    UI.syncCombo();
     if (el.objective) {
-      const surf = S.pod.y <= D.SKY + 1;
+      const surf = S.pod.y <= D.SKY - 1;
       const full = S.cargo.length >= st.maxCargo;
       let txt = "";
       if (surf) txt = S.sellQueue ? "광물 정산 중…" : "지상 기지 · 아래로 파고들어 광물을 캐세요";
@@ -3541,6 +4004,30 @@ window.DCM = window.DCM || {};
   };
 
   UI.syncAll = function () { UI.syncHud(); syncSoundLabels(); };
+
+  UI.syncCombo = function () {
+    if (!el.comboChip) return;
+    const cb = S.combo || {};
+    const on = cb.t > 0 && cb.n > 0 && S.screen === "game";
+    el.comboChip.classList.toggle("hidden", !on);
+    if (!on) return;
+    const lv = cb.mult >= 2 ? 3 : cb.mult >= 1.5 ? 2 : 1;
+    el.comboChip.classList.remove("lv1", "lv2", "lv3");
+    el.comboChip.classList.add("lv" + lv);
+    const b = el.comboChip.querySelector("b");
+    const s = el.comboChip.querySelector("span");
+    const u = el.comboChip.querySelector("u");
+    if (b) b.textContent = "×" + cb.mult.toFixed(1);
+    if (s) s.textContent = "연쇄 " + cb.n;
+    if (u) u.style.width = Math.max(0, Math.min(100, (cb.t / D.COMBO.window) * 100)).toFixed(0) + "%";
+  };
+
+  UI.comboFlash = function () {
+    if (!el.comboChip) return;
+    el.comboChip.classList.remove("pop");
+    void el.comboChip.offsetWidth;
+    el.comboChip.classList.add("pop");
+  };
 
   function syncSoundLabels() {
     const s = D.audio.isMuted() ? "소리 꺼짐" : "소리 켜짐";
@@ -3590,9 +4077,33 @@ window.DCM = window.DCM || {};
         '</div></div>';
     }).join("");
     const lines = ["“연료는 공짜일세. 장비는 안 그렇지.”", "“드릴이 울면 광맥이 가까운 거야.”", "“깊이 들어갈수록 한 번 더 생각하게 되지.”", "“승강구를 찾으면 목숨이 하나 늘어나는 셈이야.”"];
-    $("#shopLine").textContent = lines[(S.digs || 0) % lines.length];
+    $("#shopLine").textContent = pickShopLine(lines);
+    const rn = $("#shopRelicNote");
+    if (rn) rn.textContent = "각성한 유물 " + D.relicCount() + "/" + D.RELICS.length;
   }
   UI.renderShop = renderShop;
+
+  // 상인 대사 — 깊이·유물·현재 상태에 반응합니다.
+  function pickShopLine(fallback) {
+    const best = S.best || 0;
+    const tier = best >= 500 ? 4 : best >= 300 ? 3 : best >= 180 ? 2 : best >= 80 ? 1 : 0;
+    const sets = [
+      ["“처음이지? 연료는 공짜일세. 장비는 안 그렇지.”", "“드릴이 울면 광맥이 가까운 거야.”", "“올라오는 길도 연료를 먹는다네.”"],
+      ["“100m 아래는 아직 봄날이야. 장비를 튼튼히 해 두게.”", "“은색 광맥을 보면 주저 말고 캐게.”", "“연료가 3분의 1이면 돌아올 때라네.”"],
+      ["“자수정 맥까지 왔다면 제법인걸. 이제 다이너마이트가 필요해질 거야.”", "“깊은 곳에선 욕심이 화물을 삼키지.”", "“승강구를 찾아 두면 목숨이 하나 늘지.”"],
+      ["“용암 지대는 봄날이 아닐세. 장갑을 두르게.”", "“불티가 날리면 열기야. 선체가 익기 전에 나오게.”", "“루비는 값이 좋지. 대신 돌아오는 길이 길어.”"],
+      ["“고대 코어층까지 갔다 왔나? 광부라면 한자리 하겠군.”", "“유물은 팔 수도 있지만, 지니고 있으면 힘이 되지.”", "“태양의 심장은 세 번이야. 세 번 울리면 열린다네.”"]
+    ];
+    let lines = sets[tier].slice();
+    const rn = D.relicCount();
+    if (rn > 0) lines.push("“각성한 유물 " + rn + "개라… 몸에서 힘이 흐르는 게 보이는군.”");
+    if (S.cargo && S.cargo.length) lines.push("“가방이 무겁군. 정산부터 하고 오게.”");
+    if (S.daily) lines.push("“오늘의 시련인가? 지반이 심술궂더군.”");
+    if (S.pod && S.pod.hp < S.pod.maxHp * 0.5) lines.push("“선체가 성한 게 아니야. 조금 쉬다 가지.”");
+    const seed = (S.digs || 0) + (S.trips || 0) * 3 + (S.relics || 0) * 5 + best;
+    if (!lines.length) return (fallback || [""])[0];
+    return lines[Math.abs(seed) % lines.length];
+  }
 
   // ── 도감 ─────────────────────────────────────────────
   function renderCodex(tab) {
@@ -3615,6 +4126,17 @@ window.DCM = window.DCM || {};
         D.render.drawGem(ctx, o, 20, 20, 32, S.codex.ore[o.id] ? 1 : 0.18);
       });
       void found;
+    } else if (tab === "relic") {
+      const owned = D.relicCount();
+      box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">각성 ' + owned + " / " + D.RELICS.length + ' · 유물 금고를 열면 그 힘이 영구히 남습니다</div>' +
+        '<div class="cx-grid">' + D.RELICS.map(r => {
+        const got = S.relicsOwned && S.relicsOwned[r.id];
+        return '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
+          '<span class="cx-art relic" style="border-color:' + (got ? r.color : "#26464e") + '">' +
+          '<i style="background:' + (got ? r.color : "#26464e") + '"></i></span>' +
+          '<div><div class="cx-name">' + (got ? r.name : "???") + '</div>' +
+          '<div class="cx-desc">' + (got ? r.desc : "고대 코어층의 유물 금고에서 발견할 수 있습니다") + '</div></div></div>';
+      }).join("") + '</div>';
     } else if (tab === "hazard") {
       box.innerHTML = '<div class="cx-grid">' + D.CODEX_HAZARD.map(h => {
         const got = S.codex.hazard && S.codex.hazard[h.id];
@@ -3676,6 +4198,18 @@ window.DCM = window.DCM || {};
     let best = 0;
     try { best = +(localStorage.getItem("dcm_daily_best_" + D.dailySeed()) || 0); } catch (e) {}
     $("#dailyBest").textContent = best;
+    const rec = D.dailyRecord ? D.dailyRecord() : { depth: best, gold: 0, combo: 1, trips: 0 };
+    if ($("#drDepth")) $("#drDepth").textContent = rec.depth + "m";
+    if ($("#drGold")) $("#drGold").textContent = (rec.gold || 0).toLocaleString("ko-KR") + " G";
+    if ($("#drCombo")) $("#drCombo").textContent = "×" + (rec.combo || 1).toFixed(1);
+    if ($("#dailyTier")) {
+      const line = rec.depth >= 400 ? "오늘의 시련 — 심장부까지 닿았습니다. 대단한 기록입니다."
+        : rec.depth >= 300 ? "오늘의 시련 — 용암층을 뚫었습니다. 조금만 더."
+        : rec.depth >= 200 ? "오늘의 시련 — 자수정 맥까지. 내일은 더 깊이."
+        : rec.depth >= 100 ? "오늘의 시련 — 석회 동굴 돌파. 장비를 올릴 때입니다."
+        : rec.trips ? "오늘의 시련 — 첫 기록을 남겼습니다." : "오늘의 시련 — 아직 기록이 없습니다.";
+      $("#dailyTier").textContent = line;
+    }
   }
 
   // ── 구조/엔딩 ────────────────────────────────────────
