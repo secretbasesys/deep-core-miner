@@ -4008,7 +4008,7 @@ window.DCM = window.DCM || {};
   UI.syncCombo = function () {
     if (!el.comboChip) return;
     const cb = S.combo || {};
-    const on = cb.t > 0 && cb.n > 0 && S.screen === "game";
+    const on = cb.t > 0 && cb.n >= 3 && S.screen === "game";
     el.comboChip.classList.toggle("hidden", !on);
     if (!on) return;
     const lv = cb.mult >= 2 ? 3 : cb.mult >= 1.5 ? 2 : 1;
