@@ -3,3 +3,4 @@ assets_raw/
 __pycache__/
 qa_*.py
 *.pyc
+DELIVERY.md
