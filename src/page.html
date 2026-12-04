@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08120f">
+<title>딥 코어 마이너 · DEEP CORE MINER</title>
+<meta name="description" content="500m 지하, 태양의 심장을 파내는 16비트 픽셀 채굴 게임. 파고, 캐고, 팔고, 업그레이드하세요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b1416'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23f0a83c'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23fff3c4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" aria-label="광산 화면"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="gauges">
+        <div class="gauge" id="gFuel">
+          <span class="g-ico" id="icoFuel"></span>
+          <div class="g-track"><i class="g-fill fuel"></i><span class="g-lbl">연료</span></div><b class="g-val">100</b>
+        </div>
+        <div class="gauge" id="gHull">
+          <span class="g-ico" id="icoHull"></span>
+          <div class="g-track"><i class="g-fill hull"></i><span class="g-lbl">선체</span></div><b class="g-val">100</b>
+        </div>
+      </div>
+
+      <div class="depth-chip">
+        <b id="depthNum">0</b><span>m</span>
+        <em id="biomeName">햇살 토양층</em>
+      </div>
+
+      <div class="right-top">
+        <div class="gold-chip"><span class="coin"></span><b id="goldNum">0</b><span>G</span></div>
+        <button class="ico-btn" id="btnPause" aria-label="메뉴">☰</button>
+      </div>
+    </div>
+
+    <div class="depth-rail" aria-hidden="true">
+        <div class="rail-bands" id="railBands"></div>
+        <div class="rail-marks" id="railMarks"></div>
+        <i class="rail-pod" id="railPod"></i>
+    </div>
+
+    <div class="objective" id="objective">아래로 파고들어 광물을 캐고, 지상으로 돌아오세요</div>
+    <div class="toasts" id="toasts"></div>
+
+    <div class="cargo-chip" id="cargoChip">
+      <span class="bag"></span>
+      <b id="cargoNum">0/8</b>
+      <i class="sep"></i>
+      <span id="cargoVal">0 G</span>
+      <div class="cargo-slots" id="cargoSlots"></div>
+    </div>
+
+    <button class="shop-btn hidden" id="btnShop"><span class="ico-shop"></span>보급소</button>
+
+    <div class="pad" id="pad">
+      <button class="pad-btn up" data-dir="up" aria-label="위">▲</button>
+      <button class="pad-btn left" data-dir="left" aria-label="왼쪽">◀</button>
+      <button class="pad-btn right" data-dir="right" aria-label="오른쪽">▶</button>
+      <button class="pad-btn down" data-dir="down" aria-label="아래">▼</button>
+      <span class="pad-core"></span>
+    </div>
+
+    <div class="actions">
+      <button class="act-btn sonar" id="btnSonar" aria-label="소나">
+        <span class="act-ico sonar"></span><b>소나</b><em>E</em>
+      </button>
+      <button class="act-btn dyn" id="btnDyn" aria-label="다이너마이트">
+        <span class="act-ico dyn"></span><b>폭약</b><em id="dynCount">2</em>
+      </button>
+      <button class="act-btn home" id="btnHome" aria-label="귀환">
+        <span class="act-ico home"></span><b>귀환</b><em id="homeState">비콘 1</em>
+      </button>
+    </div>
+
+    <div class="hint-first" id="hintFirst">
+      <div class="hf-card">
+        <b>이동</b>
+        <p>화면에서 포드 기준 <span>상·하·좌·우</span>를 터치해 누르고 있으면 그 방향으로 이동·굴착합니다.</p>
+        <b>목표</b>
+        <p>광물을 캐 <span>지상(0m)</span>으로 돌아오면 자동으로 정산됩니다. 500m 아래 태양의 심장을 찾으세요.</p>
+        <button id="btnHintOk">알겠습니다</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 타이틀 -->
+  <section class="screen title" id="scrTitle">
+    <div class="title-art"></div>
+    <div class="title-shade"></div>
+    <div class="title-wrap">
+      <div class="logo">
+        <span class="logo-en">DEEP CORE</span>
+        <span class="logo-en two">MINER</span>
+        <h1>딥 코어 마이너</h1>
+        <p>500m 지하, 태양의 심장을 파내라</p>
+      </div>
+      <div class="title-btns">
+        <button class="btn brass big" id="btnResume" hidden>이어서 채굴</button>
+        <button class="btn brass big" id="btnNew">새 채굴 시작</button>
+        <div class="row2">
+          <button class="btn line" id="btnDaily">오늘의 시련</button>
+          <button class="btn line" id="btnCodexTitle">도감</button>
+        </div>
+        <div class="title-meta">
+          <span>최고 깊이 <b id="bestDepth">0</b> m</span>
+          <i></i>
+          <span>누적 <b id="totalGold">0</b> G</span>
+        </div>
+      </div>
+    </div>
+    <div class="title-foot">
+      <span class="sound-toggle" id="btnSoundTitle">소리 켜짐</span>
+      <span class="ver" id="verLabel">v1.0.0</span>
+    </div>
+  </section>
+
+  <!-- 보급소 -->
+  <section class="screen sheet" id="scrShop">
+    <div class="sheet-panel shop-panel">
+      <header class="sheet-head">
+        <div class="npc-wrap"><img id="npcImg" alt="보급소 주인"></div>
+        <div class="head-txt">
+          <h2>광산 보급소</h2>
+          <p id="shopLine">“연료는 공짜일세. 장비는 안 그렇지.”</p>
+        </div>
+        <div class="head-gold"><span class="coin"></span><b id="shopGold">0</b> G</div>
+        <button class="x-btn" data-close="shop" aria-label="닫기">✕</button>
+      </header>
+      <div class="shop-body" id="shopBody"></div>
+      <footer class="sheet-foot">
+        <span class="foot-note">지상에 있을 때만 장비를 바꿀 수 있습니다 · 연료와 수리는 무료</span>
+        <button class="btn brass" data-close="shop">돌아가기</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- 도감 -->
+  <section class="screen sheet" id="scrCodex">
+    <div class="sheet-panel codex-panel">
+      <header class="sheet-head">
+        <div class="head-txt">
+          <h2>광부의 도감</h2>
+          <p>지하에서 만난 것들을 기록합니다</p>
+        </div>
+        <button class="x-btn" data-close="codex" aria-label="닫기">✕</button>
+      </header>
+      <div class="tabs" id="codexTabs">
+        <button class="tab on" data-tab="ore">광물</button>
+        <button class="tab" data-tab="hazard">위험</button>
+        <button class="tab" data-tab="biome">지층</button>
+        <button class="tab" data-tab="ach">업적</button>
+      </div>
+      <div class="codex-body" id="codexBody"></div>
+    </div>
+  </section>
+
+  <!-- 일시정지 -->
+  <section class="screen sheet" id="scrPause">
+    <div class="sheet-panel pause-panel">
+      <header class="sheet-head">
+        <div class="head-txt"><h2>잠시 숨 고르기</h2><p id="pauseDepth">현재 0m</p></div>
+        <button class="x-btn" id="btnResumePause" aria-label="닫기">✕</button>
+      </header>
+      <div class="pause-body">
+        <button class="btn brass big" id="btnPauseResume">계속 채굴</button>
+        <div class="row2">
+          <button class="btn line" id="btnPauseShop">보급소</button>
+          <button class="btn line" id="btnPauseCodex">도감</button>
+        </div>
+        <div class="row2">
+          <button class="btn line" id="btnPauseSound">소리 켜짐</button>
+          <button class="btn line" id="btnPauseMusic">음악 켜짐</button>
+        </div>
+        <button class="btn danger-line" id="btnAbandon">원정 포기하고 기지로</button>
+        <p class="tiny">포기하면 이번 원정의 화물은 정산되지 않습니다. 장비와 골드는 그대로입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 구조 -->
+  <section class="screen sheet dark" id="scrRescue">
+    <div class="sheet-panel rescue-panel">
+      <span class="rescue-ico"></span>
+      <h2>구조대가 끌어올렸습니다</h2>
+      <p id="rescueReason">선체 파손</p>
+      <div class="rescue-loss" id="rescueLoss">화물 0칸 손실</div>
+      <button class="btn brass big" id="btnRevive">기지에서 다시 출발</button>
+    </div>
+  </section>
+
+  <!-- 엔딩 -->
+  <section class="screen ending" id="scrEnding">
+    <div class="ending-glow"></div>
+    <div class="ending-wrap">
+      <span class="ending-kicker">CORE BREACHED</span>
+      <h2>태양의 심장이<br>손안에 들어왔습니다</h2>
+      <p>500m 아래 고대 기계의 심장부. 수백 년 잠들어 있던 코어가 다시 맥동하기 시작합니다.<br>이제 지하의 끝은 정해져 있지 않습니다.</p>
+      <div class="ending-stats">
+        <div><b id="endDepth">500</b><span>최고 깊이</span></div>
+        <div><b id="endGold">0</b><span>누적 골드</span></div>
+        <div><b id="endRelic">0</b><span>유물</span></div>
+      </div>
+      <button class="btn brass big" id="btnEndless">심연으로 더 내려가기</button>
+      <button class="btn line" id="btnEndingTitle">기지로 돌아가기</button>
+    </div>
+  </section>
+
+  <!-- 오늘의 시련 -->
+  <section class="screen sheet" id="scrDaily">
+    <div class="sheet-panel daily-panel">
+      <header class="sheet-head">
+        <div class="head-txt"><h2>오늘의 시련</h2><p id="dailyDate">—</p></div>
+        <button class="x-btn" data-close="daily" aria-label="닫기">✕</button>
+      </header>
+      <div class="daily-body">
+        <div class="daily-mods" id="dailyMods"></div>
+        <p class="daily-note">매일 자정에 새 지반과 조건으로 바뀝니다. 오늘의 최고 깊이 <b id="dailyBest">0</b>m</p>
+        <button class="btn brass big" id="btnDailyStart">시련 시작</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 승강구 -->
+  <section class="screen sheet" id="scrLift">
+    <div class="sheet-panel lift-panel">
+      <header class="sheet-head">
+        <div class="head-txt"><h2>승강구</h2><p id="liftSub">해금한 지점으로 이동합니다</p></div>
+        <button class="x-btn" data-close="lift" aria-label="닫기">✕</button>
+      </header>
+      <div class="lift-body" id="liftBody"></div>
+    </div>
+  </section>
+
+  <div class="rotate-hint" id="rotateHint">가로 화면에서도 즐길 수 있습니다</div>
+</div>
+<script src="src/data.js"></script>
+<script src="src/gen.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/render.js"></script>
+<script src="src/game.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>

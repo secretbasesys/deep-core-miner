@@ -1,0 +1,130 @@
+/* 딥 코어 마이너 — WebAudio 칩튠 */
+window.DCM = window.DCM || {};
+(function (D) {
+  "use strict";
+  let ctx = null, master = null, sfx = null, mus = null;
+  let muted = false, musicOn = true;
+  try { muted = localStorage.getItem("dcm_mute") === "1"; musicOn = localStorage.getItem("dcm_music") !== "0"; } catch (e) {}
+
+  function ensure() {
+    if (ctx) return ctx;
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      ctx = new C();
+      master = ctx.createGain(); master.gain.value = muted ? 0 : 0.85; master.connect(ctx.destination);
+      sfx = ctx.createGain(); sfx.gain.value = 0.55; sfx.connect(master);
+      mus = ctx.createGain(); mus.gain.value = musicOn ? 0.115 : 0; mus.connect(master);
+      // 잔향
+      const dl = ctx.createDelay(0.4); dl.delayTime.value = 0.17;
+      const fb = ctx.createGain(); fb.gain.value = 0.22;
+      const wet = ctx.createGain(); wet.gain.value = 0.22;
+      dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(master);
+      A.rev = dl;
+    } catch (e) { ctx = null; }
+    return ctx;
+  }
+
+  function tone(freq, dur, type, vol, slide, dest, when) {
+    const c = ensure(); if (!c) return;
+    if (c.state === "suspended") c.resume();
+    const t0 = when || c.currentTime;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || "triangle";
+    o.frequency.setValueAtTime(Math.max(20, freq), t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.18, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(dest || sfx);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+
+  function noise(dur, vol, freq, q, type) {
+    const c = ensure(); if (!c) return;
+    const len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.6);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = type || "bandpass";
+    f.frequency.value = freq || 900; f.Q.value = q || 0.8;
+    const g = c.createGain(); g.gain.value = vol || 0.2;
+    src.connect(f); f.connect(g); g.connect(sfx);
+    src.start();
+  }
+
+  const PENTA = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.7, 1318.5, 1567.98, 1760];
+
+  const A = D.audio = {
+    unlock() {
+      ensure();
+      if (ctx && ctx.state === "suspended") ctx.resume();
+      if (A._pending) { const m = A._pending; A._pending = null; A._mood = null; A.bgm(m); }
+    },
+    isMuted() { return muted; },
+    isMusicOn() { return musicOn; },
+    setMute(m) { muted = m; try { localStorage.setItem("dcm_mute", m ? "1" : "0"); } catch (e) {} if (master) master.gain.value = m ? 0 : 0.85; },
+    setMusic(m) { musicOn = m; try { localStorage.setItem("dcm_music", m ? "1" : "0"); } catch (e) {} if (mus) mus.gain.value = m ? 0.115 : 0; },
+
+    tick(step) { tone(150 + (step % 3) * 20, 0.05, "square", 0.05, 0.7); },
+    dig(tough) { noise(0.09, tough ? 0.16 : 0.11, tough ? 420 : 760, 0.9); },
+    breakRock() { noise(0.18, 0.2, 520, 0.6); tone(120, 0.12, "square", 0.07, 0.6); },
+    collect(i) {
+      const f = PENTA[Math.min(PENTA.length - 1, 3 + (i % 11))];
+      tone(f, 0.13, "triangle", 0.13, 1.0);
+      tone(f * 2, 0.16, "sine", 0.06, 1.0, A.rev);
+    },
+    sell(i) {
+      const f = PENTA[Math.min(PENTA.length - 1, 5 + (i % 8))];
+      tone(f, 0.1, "square", 0.1);
+      tone(f * 1.5, 0.14, "triangle", 0.08);
+    },
+    coin() { tone(880, 0.07, "square", 0.1); tone(1320, 0.12, "square", 0.08); },
+    hurt() { tone(330, 0.22, "sawtooth", 0.18, 0.4); noise(0.18, 0.16, 320, 0.7); },
+    lava() { noise(0.3, 0.13, 240, 0.5, "lowpass"); tone(90, 0.3, "sawtooth", 0.09, 0.7); },
+    explode() { noise(0.55, 0.34, 170, 0.4, "lowpass"); tone(70, 0.5, "sine", 0.28, 0.4); },
+    sonar() {
+      tone(1240, 0.5, "sine", 0.11, 0.55, A.rev);
+      tone(620, 0.6, "sine", 0.05, 0.55, A.rev);
+    },
+    lift() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, "triangle", 0.1, 1, null, ctx ? ctx.currentTime + i * 0.07 : 0)); },
+    upgrade() { [523, 784, 1046, 1318].forEach((f, i) => tone(f, 0.22, "square", 0.09, 1, null, ctx ? ctx.currentTime + i * 0.08 : 0)); },
+    deny() { tone(150, 0.14, "square", 0.11, 0.85); },
+    click() { tone(520, 0.04, "square", 0.06); },
+    warn() { tone(680, 0.12, "square", 0.1); tone(520, 0.14, "square", 0.09, 1, null, ctx ? ctx.currentTime + 0.14 : 0); },
+    rescue() { tone(220, 0.7, "sine", 0.14, 0.5); noise(0.8, 0.1, 300, 0.5, "lowpass"); },
+    ending() {
+      const seq = [523, 659, 784, 1046, 1318, 1046, 1318, 1568];
+      seq.forEach((f, i) => tone(f, i === seq.length - 1 ? 1.1 : 0.28, "triangle", 0.13, 1, null, ctx ? ctx.currentTime + i * 0.15 : 0));
+    },
+
+    // ── BGM ──────────────────────────────────────────────
+    bgm(mood) {
+      if (A._mood === mood) return;
+      A._mood = mood;
+      A.stopBgm();
+      if (!musicOn) return;
+      if (!ctx) { A._pending = mood; return; }
+      const c = ctx;
+      if (c.state === "suspended") c.resume();
+      A._step = 0;
+      const bassSurf = [98, 98, 130.81, 130.81, 110, 110, 146.83, 146.83];
+      const arpSurf = [392, 523.25, 659.25, 523.25, 440, 587.33, 698.46, 587.33];
+      const bassDeep = [65.41, 65.41, 77.78, 77.78, 58.27, 58.27, 87.31, 87.31];
+      const arpDeep = [261.63, 311.13, 392, 311.13, 233.08, 293.66, 349.23, 293.66];
+      A._timer = setInterval(() => {
+        if (!musicOn) return;
+        const s = A._step++;
+        const surf = mood === "surface";
+        const bass = (surf ? bassSurf : bassDeep)[s % 8];
+        const arp = (surf ? arpSurf : arpDeep)[s % 8];
+        if (s % 2 === 0) tone(bass, 0.34, "triangle", 0.09, 1, mus);
+        if (s % 2 === 1) tone(arp, 0.2, "square", 0.035, 1, mus);
+        if (s % 8 === 4) tone(arp * 2, 0.3, "sine", 0.03, 1, mus);
+        if (!surf && s % 4 === 0) noise(0.3, 0.02, 200, 0.4, "lowpass");
+      }, 250);
+    },
+    stopBgm() { if (A._timer) { clearInterval(A._timer); A._timer = null; } }
+  };
+})(window.DCM);

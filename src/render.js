@@ -1,0 +1,829 @@
+/* 딥 코어 마이너 — 캔버스 렌더러 */
+window.DCM = window.DCM || {};
+(function (D) {
+  "use strict";
+  const K = D.K;
+  const R = D.render = {};
+  let cv, g, lightCv, lg, TS = 34, dpr = 1;
+  let W = 0, H = 0;
+  let time = 0;
+
+  R.init = function (canvas) {
+    cv = canvas;
+    g = cv.getContext("2d");
+    lightCv = document.createElement("canvas");
+    lg = lightCv.getContext("2d");
+  };
+
+  R.resize = function (tile) {
+    TS = tile;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    lightCv.width = cv.width; lightCv.height = cv.height;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.imageSmoothingEnabled = false;
+  };
+  R.ts = () => TS;
+  R.size = () => ({ w: W, h: H });
+
+  const img = {};
+  R.images = img;
+
+  function drawCover(ctx, im, x, y, w, h, alpha) {
+    if (!im) return;
+    const s = Math.max(w / im.width, h / im.height);
+    const iw = im.width * s, ih = im.height * s;
+    ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    ctx.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+    ctx.globalAlpha = 1;
+  }
+
+  function hash(a, b) {
+    let h = (a * 374761393 + b * 668265263) | 0;
+    h = (h ^ (h >>> 13)) * 1274126177 | 0;
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
+  // ── 타일 색 유틸 ─────────────────────────────────────
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = (n >> 16) & 255, gg = (n >> 8) & 255, b = n & 255;
+    r = Math.max(0, Math.min(255, r + amt));
+    gg = Math.max(0, Math.min(255, gg + amt));
+    b = Math.max(0, Math.min(255, b + amt));
+    return "rgb(" + r + "," + gg + "," + b + ")";
+  }
+
+  function rgba(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+
+  // ── 광물 그리기 ──────────────────────────────────────
+  function drawGem(ctx, ore, cx, cy, size, a) {
+    const s = size;
+    ctx.save();
+    ctx.globalAlpha = a === undefined ? 1 : a;
+    ctx.translate(Math.round(cx), Math.round(cy));
+    const lw = Math.max(1, s * 0.08);
+    ctx.lineJoin = "miter";
+    if (ore.shape === "cluster") {
+      const spots = [[-0.2, 0.12, 0.5], [0.16, 0.2, 0.44], [0.0, -0.2, 0.6]];
+      spots.forEach((sp, si) => {
+        ctx.save();
+        ctx.translate(sp[0] * s, sp[1] * s);
+        ctx.rotate((si - 1) * 0.22);
+        const ss = sp[2] * s;
+        const poly = [[0, -0.5], [0.3, -0.16], [0.22, 0.4], [0, 0.5], [-0.22, 0.4], [-0.3, -0.16]];
+        ctx.beginPath();
+        poly.forEach((p, i) => (i ? ctx.lineTo(p[0] * ss, p[1] * ss) : ctx.moveTo(p[0] * ss, p[1] * ss)));
+        ctx.closePath();
+        ctx.fillStyle = si === 2 ? ore.light : ore.color; ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(0, -0.5 * ss); ctx.lineTo(-0.3 * ss, -0.16 * ss); ctx.lineTo(-0.22 * ss, 0.4 * ss); ctx.lineTo(0, 0.5 * ss);
+        ctx.closePath(); ctx.fillStyle = ore.dark; ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+        ctx.fillRect(-ss * 0.06, -ss * 0.4, Math.max(1, ss * 0.08), Math.max(1, ss * 0.18));
+        ctx.strokeStyle = "rgba(6,10,12,0.85)"; ctx.lineWidth = lw; ctx.stroke();
+        ctx.restore();
+      });
+    } else if (ore.shape === "star") {
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        const rr = (i % 2 === 0 ? 0.5 : 0.22) * s;
+        pts.push([Math.cos(a) * rr, Math.sin(a) * rr]);
+      }
+      ctx.beginPath();
+      pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+      ctx.closePath();
+      const gr = ctx.createRadialGradient(0, 0, 1, 0, 0, s * 0.5);
+      gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.45, ore.light); gr.addColorStop(1, ore.color);
+      ctx.fillStyle = gr; ctx.fill();
+      ctx.strokeStyle = "rgba(6,10,12,0.8)"; ctx.lineWidth = lw; ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(-s * 0.04, -s * 0.16, Math.max(1, s * 0.08), Math.max(2, s * 0.32));
+    } else if (ore.shape === "crystal") {
+      const poly = [[0, -0.52], [0.3, -0.2], [0.24, 0.34], [0.08, 0.5], [-0.1, 0.5], [-0.26, 0.32], [-0.3, -0.2]];
+      // 어두운 받침
+      ctx.fillStyle = "rgba(6,10,12,0.55)";
+      ctx.beginPath();
+      poly.forEach((p, i) => (i ? ctx.lineTo(p[0] * s * 1.1, p[1] * s * 1.1 + 2) : ctx.moveTo(p[0] * s * 1.1, p[1] * s * 1.1 + 2)));
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      poly.forEach((p, i) => (i ? ctx.lineTo(p[0] * s, p[1] * s) : ctx.moveTo(p[0] * s, p[1] * s)));
+      ctx.closePath();
+      ctx.fillStyle = ore.color; ctx.fill();
+      // 왼쪽 어두운 면
+      ctx.beginPath();
+      ctx.moveTo(0, -0.52 * s); ctx.lineTo(-0.3 * s, -0.2 * s); ctx.lineTo(-0.26 * s, 0.32 * s); ctx.lineTo(-0.1 * s, 0.5 * s); ctx.lineTo(0, 0.5 * s);
+      ctx.closePath(); ctx.fillStyle = ore.dark; ctx.fill();
+      // 위 밝은 면
+      ctx.beginPath();
+      ctx.moveTo(0, -0.52 * s); ctx.lineTo(0.3 * s, -0.2 * s); ctx.lineTo(0.08 * s, 0.06 * s); ctx.lineTo(-0.14 * s, 0.02 * s); ctx.lineTo(-0.3 * s, -0.2 * s);
+      ctx.closePath(); ctx.fillStyle = ore.light; ctx.fill();
+      // 중앙 하이라이트
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.fillRect(-0.06 * s, -0.4 * s, Math.max(1, s * 0.07), Math.max(2, s * 0.16));
+      ctx.strokeStyle = "rgba(6,10,12,0.85)"; ctx.lineWidth = lw; ctx.stroke();
+    } else if (ore.shape === "relic") {
+      ctx.fillStyle = "rgba(6,10,12,0.5)";
+      ctx.fillRect(-0.4 * s, -0.38 * s + 2, 0.8 * s, 0.76 * s);
+      ctx.fillStyle = ore.dark; ctx.fillRect(-0.36 * s, -0.36 * s, 0.72 * s, 0.72 * s);
+      ctx.fillStyle = ore.color; ctx.fillRect(-0.28 * s, -0.28 * s, 0.56 * s, 0.56 * s);
+      ctx.fillStyle = ore.light; ctx.fillRect(-0.16 * s, -0.16 * s, 0.3 * s, 0.3 * s);
+      ctx.fillStyle = "#1a1204";
+      ctx.fillRect(-0.05 * s, -0.36 * s, 0.1 * s, 0.72 * s);
+      ctx.fillRect(-0.36 * s, -0.05 * s, 0.72 * s, 0.1 * s);
+      ctx.strokeStyle = "rgba(6,10,12,0.9)"; ctx.lineWidth = lw;
+      ctx.strokeRect(-0.36 * s, -0.36 * s, 0.72 * s, 0.72 * s);
+    } else {
+      // 너겟: 불규칙한 덩어리
+      const pts = [[-0.34, 0.02], [-0.26, -0.26], [-0.05, -0.36], [0.2, -0.3], [0.34, -0.08], [0.3, 0.2], [0.12, 0.34], [-0.14, 0.32], [-0.3, 0.2]];
+      ctx.fillStyle = "rgba(6,10,12,0.5)";
+      ctx.beginPath();
+      pts.forEach((p, i) => (i ? ctx.lineTo(p[0] * s * 1.08, p[1] * s * 1.08 + 2) : ctx.moveTo(p[0] * s * 1.08, p[1] * s * 1.08 + 2)));
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      pts.forEach((p, i) => (i ? ctx.lineTo(p[0] * s, p[1] * s) : ctx.moveTo(p[0] * s, p[1] * s)));
+      ctx.closePath();
+      ctx.fillStyle = ore.color; ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-0.3 * s, 0.12 * s); ctx.lineTo(-0.22 * s, -0.2 * s); ctx.lineTo(0, 0.02 * s); ctx.lineTo(0.14 * s, 0.26 * s);
+      ctx.closePath(); ctx.fillStyle = ore.dark; ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-0.24 * s, -0.24 * s); ctx.lineTo(-0.02 * s, -0.32 * s); ctx.lineTo(0.04 * s, -0.1 * s); ctx.lineTo(-0.16 * s, 0.0 * s);
+      ctx.closePath(); ctx.fillStyle = ore.light; ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.fillRect(-0.16 * s, -0.26 * s, Math.max(1, s * 0.09), Math.max(1, s * 0.09));
+      ctx.strokeStyle = "rgba(6,10,12,0.85)"; ctx.lineWidth = lw; ctx.stroke();
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+  R.drawGem = drawGem;
+
+  // ── 배경 ─────────────────────────────────────────────
+  R.drawBackground = function (st) {
+    const pod = st.pod;
+    const depth = st.depth;
+    const biome = D.biomeAt(depth);
+    const groundScreenY = (D.SKY * TS) - st.cam.y;
+
+    // 지하 배경
+    const bg = img[biome.bg];
+    if (bg) {
+      const par = (st.cam.y * 0.12) % 60;
+      drawCover(g, bg, 0, -par - 30, W, H + 90, 0.95);
+    } else {
+      g.fillStyle = biome.dirt[2]; g.fillRect(0, 0, W, H);
+    }
+    g.fillStyle = biome.fog; g.fillRect(0, 0, W, H);
+
+    // 지상 하늘
+    if (groundScreenY > -20) {
+      const sky = img.bg_surface;
+      const skyH = Math.max(120, groundScreenY + TS * 0.6);
+      const grad = g.createLinearGradient(0, 0, 0, skyH);
+      grad.addColorStop(0, "#f6c46a");
+      grad.addColorStop(0.55, "#e79a54");
+      grad.addColorStop(1, "#a86a43");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, W, skyH);
+      if (sky) {
+        const s = Math.max(W / sky.width, skyH / (sky.height * 0.78));
+        const iw = sky.width * s, ih = sky.height * s;
+        g.drawImage(sky, (W - iw) / 2, skyH - ih + TS * 0.2, iw, ih);
+      }
+      // 지평선 안개
+      const hz = g.createLinearGradient(0, skyH - 40, 0, skyH);
+      hz.addColorStop(0, "rgba(240,180,110,0)");
+      hz.addColorStop(1, "rgba(240,180,110,0.35)");
+      g.fillStyle = hz; g.fillRect(0, skyH - 40, W, 40);
+    }
+
+    // 다이너마이트는 게임 쪽에서 그림
+  };
+
+  // ── 타일 ─────────────────────────────────────────────
+  function tileRect(c, r) {
+    return [Math.round(c * TS - R.camX), Math.round(r * TS - R.camY), TS, TS];
+  }
+
+  function drawDirt(x, y, c, r, biome, tileSeed) {
+    g.fillStyle = biome.dirt[0];
+    g.fillRect(x, y, TS, TS);
+    const tone = hash(c * 37 + 5, r * 41 + 7);
+    g.fillStyle = tone > 0.5 ? "rgba(255,235,200,0.05)" : "rgba(0,0,0,0.06)";
+    g.fillRect(x, y, TS, TS);
+    // 유기적인 흙 얼룩 — 타일 경계를 넘어 이어지도록 원형으로
+    for (let i = 0; i < 3; i++) {
+      const hx = hash(c * 7 + i * 13, r * 11 + i * 5);
+      const hy = hash(c * 17 + i * 3, r * 23 + i * 7);
+      g.fillStyle = rgba(i % 2 ? biome.dirt[1] : biome.dirt[2], 0.26);
+      g.beginPath();
+      g.ellipse(x + hx * TS, y + hy * TS, TS * (0.35 + hx * 0.25), TS * (0.28 + hy * 0.22), hx * 3, 0, Math.PI * 2);
+      g.fill();
+    }
+    // 바이옴별 디테일
+    if (biome.id === "soil") {
+      const h = hash(c * 11, r * 5);
+      if (h > 0.88) {
+        g.fillStyle = "rgba(40,24,12,0.6)";
+        const rx = x + 3 + h * (TS - 8);
+        g.fillRect(rx, y + 1, 2, TS * 0.45);
+        g.fillRect(rx + 2, y + TS * 0.3, 5, 2);
+      }
+    } else if (biome.id === "lime") {
+      const h = hash(c * 17, r * 3);
+      if (h > 0.82) {
+        g.fillStyle = "rgba(200,222,230,0.28)";
+        g.fillRect(x + 3 + h * (TS - 8), y + 2, 2, TS * 0.38);
+      }
+    } else if (biome.id === "amethyst") {
+      const h = hash(c * 5, r * 19);
+      if (h > 0.85) {
+        g.fillStyle = "rgba(190,150,240,0.55)";
+        g.fillRect(x + 4 + h * (TS - 10), y + 4 + h * 8, 3, 3);
+        g.fillStyle = "rgba(240,225,255,0.8)";
+        g.fillRect(x + 4 + h * (TS - 10), y + 4 + h * 8, 1, 1);
+      }
+    } else if (biome.id === "lava") {
+      const h = hash(c * 23, r * 7);
+      if (h > 0.9) {
+        g.fillStyle = "rgba(226,102,44,0.42)";
+        g.fillRect(x + 2, y + h * TS * 0.7, TS - 4, 1);
+        g.fillRect(x + 3 + h * 6, y + h * TS * 0.7, 1, 3);
+      }
+    } else {
+      const h = hash(c * 31, r * 11);
+      if (h > 0.88) {
+        g.fillStyle = "rgba(240,192,96,0.4)";
+        g.fillRect(x + 3, y + 4 + h * 6, TS - 6, 1);
+        g.fillRect(x + 3 + h * 10, y + 4 + h * 6, 1, 5);
+      }
+    }
+    // 텍스처 점
+    for (let i = 0; i < 4; i++) {
+      const hx = hash(c * 13 + i, r * 17 + i * 3);
+      const hy = hash(c * 29 + i * 5, r * 11 + i);
+      const sz = 1 + Math.floor(hx * 2.2);
+      g.fillStyle = hx > 0.5 ? "rgba(255,240,210,0.10)" : "rgba(0,0,0,0.14)";
+      g.fillRect(x + Math.floor(hx * (TS - sz - 2)) + 1, y + Math.floor(hy * (TS - sz - 2)) + 1, sz, sz);
+    }
+    // 자갈
+    const v = hash(c * 3 + 1, r * 7 + 2);
+    if (v > 0.7) {
+      const px = x + 3 + v * (TS - 10), py = y + 3 + hash(c, r * 3) * (TS - 9);
+      g.fillStyle = "rgba(0,0,0,0.22)";
+      g.fillRect(px, py + 1, 4, 3);
+      g.fillStyle = shade(biome.dirt[0], 26);
+      g.fillRect(px, py, 4, 2);
+    }
+    // 이음매(아주 옅게)
+    g.fillStyle = "rgba(0,0,0,0.07)";
+    g.fillRect(x, y + TS - 1, TS, 1);
+  }
+
+  function drawTileEdges(x, y, c, r, st, colTop) {
+    const gr = st.grid;
+    const emptyAt = (cc, rr) => {
+      if (cc < 0 || cc >= gr.w || rr < 0 || rr >= gr.h) return false;
+      const k = gr.k[rr * gr.w + cc];
+      return k === K.EMPTY || k === K.LIFT || k === K.LAVA;
+    };
+    const rim = Math.max(2, Math.round(TS * 0.08));
+    const soft = Math.max(4, Math.round(TS * 0.16));
+    if (emptyAt(c, r - 1)) {
+      g.fillStyle = colTop || "rgba(255,240,205,0.30)";
+      g.fillRect(x, y, TS, rim);
+      g.fillStyle = "rgba(255,235,190,0.10)";
+      g.fillRect(x, y + rim, TS, rim);
+    }
+    if (emptyAt(c, r + 1)) {
+      g.fillStyle = "rgba(0,0,0,0.45)";
+      g.fillRect(x, y + TS - soft, TS, soft);
+    }
+    if (emptyAt(c - 1, r)) {
+      g.fillStyle = "rgba(255,240,205,0.12)";
+      g.fillRect(x, y, rim, TS);
+      g.fillStyle = "rgba(0,0,0,0.16)";
+      g.fillRect(x + rim, y, rim, TS);
+    }
+    if (emptyAt(c + 1, r)) {
+      g.fillStyle = "rgba(0,0,0,0.34)";
+      g.fillRect(x + TS - soft, y, soft, TS);
+    }
+  }
+
+  function drawOreTile(x, y, c, r, st, ore) {
+    const B = D.biomeAt(D.depthOfRow(r));
+    drawDirt(x, y, c, r, B, 1);
+    const pulse = 0.82 + 0.18 * Math.sin(time * 2.2 + (c + r) * 0.7);
+    // 광맥 빛무리
+    const grd = g.createRadialGradient(x + TS / 2, y + TS / 2, 1, x + TS / 2, y + TS / 2, TS * 0.72);
+    grd.addColorStop(0, ore.color + "55");
+    grd.addColorStop(1, ore.color + "00");
+    g.globalAlpha = 0.9 * pulse;
+    g.fillStyle = grd;
+    g.fillRect(x - TS * 0.3, y - TS * 0.3, TS * 1.6, TS * 1.6);
+    g.globalAlpha = 1;
+    const gs = TS * (0.6 + hash(c * 7, r * 3) * 0.12);
+    g.save();
+    g.translate(x + TS / 2, y + TS / 2);
+    g.rotate((hash(c * 3, r * 5) - 0.5) * 0.36);
+    drawGem(g, ore, 0, 0, gs, 1);
+    g.restore();
+    // 반짝임
+    if (Math.sin(time * 3 + c * 2.1 + r) > 0.93) {
+      g.fillStyle = "rgba(255,255,255,0.9)";
+      g.fillRect(x + TS * 0.62, y + TS * 0.24, 2, 2);
+      g.fillRect(x + TS * 0.66, y + TS * 0.2, 1, 5);
+    }
+  }
+
+  function drawRock(x, y, c, r, st, biome, tough) {
+    const base = biome.id === "lava" ? "#2e2a2b" : biome.id === "amethyst" ? "#3a3550" : biome.id === "core" ? "#24413e" : biome.id === "lime" ? "#414f57" : "#4a4038";
+    g.fillStyle = base;
+    g.fillRect(x, y, TS, TS);
+    // 각진 암석 면
+    g.fillStyle = shade(base, 18);
+    g.beginPath();
+    g.moveTo(x + 1, y + 2); g.lineTo(x + TS * 0.68, y + 1); g.lineTo(x + TS * 0.56, y + TS * 0.46); g.lineTo(x + TS * 0.1, y + TS * 0.62);
+    g.closePath(); g.fill();
+    g.fillStyle = shade(base, -16);
+    g.beginPath();
+    g.moveTo(x + TS * 0.62, y + TS * 0.3); g.lineTo(x + TS - 1, y + TS * 0.16); g.lineTo(x + TS - 1, y + TS - 1); g.lineTo(x + TS * 0.3, y + TS - 1); g.lineTo(x + TS * 0.36, y + TS * 0.6);
+    g.closePath(); g.fill();
+    // 결정/광택
+    g.fillStyle = "rgba(255,255,255,0.09)";
+    g.fillRect(x + 4, y + 3, Math.round(TS * 0.3), 2);
+    g.fillStyle = "rgba(0,0,0,0.22)";
+    g.fillRect(x + TS * 0.56, y + TS * 0.5, 1, TS * 0.4);
+    const v = hash(c * 9 + 3, r * 5 + 1);
+    if (v > 0.6) {
+      g.fillStyle = shade(base, 30);
+      g.fillRect(x + 5 + v * (TS - 12), y + TS * 0.3, 3, 3);
+    }
+    g.strokeStyle = "rgba(0,0,0,0.4)"; g.lineWidth = 1;
+    g.strokeRect(x + 0.5, y + 0.5, TS - 1, TS - 1);
+    const dmg = st.damage && st.damage[c + "," + r];
+    if (dmg) {
+      g.strokeStyle = "rgba(10,8,6,0.8)"; g.lineWidth = Math.max(2, TS * 0.07);
+      g.beginPath();
+      g.moveTo(x + TS * 0.3, y + TS * 0.12);
+      g.lineTo(x + TS * 0.48, y + TS * 0.45);
+      g.lineTo(x + TS * 0.34, y + TS * 0.72);
+      if (dmg > 0.45) { g.moveTo(x + TS * 0.74, y + TS * 0.22); g.lineTo(x + TS * 0.6, y + TS * 0.52); g.lineTo(x + TS * 0.8, y + TS * 0.78); }
+      if (dmg > 0.8) { g.moveTo(x + TS * 0.18, y + TS * 0.5); g.lineTo(x + TS * 0.52, y + TS * 0.4); }
+      g.stroke();
+    }
+  }
+
+  function drawTile(x, y, c, r, st) {
+    const gr = st.grid;
+    const i = r * gr.w + c;
+    const k = gr.k[i];
+    const B = D.biomeAt(D.depthOfRow(r));
+    if (k === K.EMPTY) {
+      if (r < D.SKY) return;
+      const v2 = hash(c * 4 + 1, r * 9 + 3);
+      g.fillStyle = "rgba(4,8,9,0.46)";
+      g.fillRect(x, y, TS, TS);
+      g.fillStyle = rgba(B.dirt[1], 0.2);
+      g.fillRect(x, y, TS, TS);
+      // 굴착된 공간의 희미한 바닥 얼룩
+      const ev = hash(c * 6 + 2, r * 8 + 5);
+      if (ev > 0.55) {
+        g.fillStyle = rgba(B.dirt[1], 0.16);
+        g.fillRect(x + 2 + ev * (TS - 10), y + TS * 0.55, TS * 0.35, 3);
+      }
+      g.fillStyle = rgba("#000000", 0.26);
+      g.fillRect(x, y, TS, 2);
+      if (v2 > 0.72) {
+        g.fillStyle = rgba(B.dirt[2], 0.5);
+        g.fillRect(x + 4 + v2 * (TS - 12), y + TS - 7, 5, 3);
+        g.fillRect(x + 9 + v2 * (TS - 18), y + TS - 10, 3, 2);
+      }
+      const belowK = (r + 1 < gr.h) ? gr.k[(r + 1) * gr.w + c] : K.BEDROCK;
+      if (belowK !== K.EMPTY) {
+        g.fillStyle = rgba("#000000", 0.26);
+        g.fillRect(x, y + TS - 4, TS, 4);
+        g.fillStyle = rgba(B.dirt[2], 0.5);
+        g.fillRect(x + 4, y + TS - 5, 3, 2);
+        g.fillRect(x + TS * 0.55, y + TS - 7, 4, 2);
+      }
+      return;
+    }
+    if (k === K.DIRT) {
+      drawDirt(x, y, c, r, B, gr.v[i]);
+      drawTileEdges(x, y, c, r, st);
+    } else if (k === K.ORE) {
+      const ore = D.ORES[gr.o[i]] || D.ORES[0];
+      drawOreTile(x, y, c, r, st, ore);
+      drawTileEdges(x, y, c, r, st);
+    } else if (k === K.ROCK || k === K.RUBBLE) {
+      drawRock(x, y, c, r, st, B, false);
+      if (k === K.RUBBLE) {
+        g.fillStyle = "rgba(0,0,0,0.25)";
+        for (let q = 0; q < 3; q++) g.fillRect(x + 4 + q * TS * 0.3, y + TS * 0.6 - q * 3, TS * 0.22, TS * 0.18);
+      }
+      drawTileEdges(x, y, c, r, st);
+    } else if (k === K.GAS) {
+      drawDirt(x, y, c, r, B, 2);
+      drawTileEdges(x, y, c, r, st);
+      const p = 0.5 + 0.5 * Math.sin(time * 3 + c * 1.7 + r * 2.3);
+      g.fillStyle = "rgba(120,230,150," + (0.35 + p * 0.4) + ")";
+      for (let q = 0; q < 4; q++) {
+        const hx = hash(c * 5 + q, r * 9 + q);
+        g.beginPath();
+        g.arc(x + 5 + hx * (TS - 12), y + 6 + hash(c + q, r * 3) * (TS - 14), 2 + p * 2.6, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.strokeStyle = "rgba(90,200,120,0.5)"; g.lineWidth = 1;
+      g.strokeRect(x + 1, y + 1, TS - 2, TS - 2);
+    } else if (k === K.LAVA) {
+      const grad = g.createLinearGradient(x, y, x, y + TS);
+      grad.addColorStop(0, "#ff8a2a");
+      grad.addColorStop(0.45, "#e8401c");
+      grad.addColorStop(1, "#8f1508");
+      g.fillStyle = grad; g.fillRect(x, y, TS, TS);
+      g.fillStyle = "rgba(255,220,120,0.7)";
+      for (let q = 0; q < 3; q++) {
+        const ox = Math.sin(time * 1.6 + c + q * 2 + r) * 5;
+        g.fillRect(x + 4 + q * (TS / 3) + ox, y + TS * 0.35 + q * 2, TS * 0.22, 2);
+      }
+      g.fillStyle = "rgba(30,4,2,0.55)";
+      g.fillRect(x, y, TS, 4);
+    } else if (k === K.UNSTABLE) {
+      drawDirt(x, y, c, r, B, 2);
+      const armed = st.armed && st.armed[c + "," + r];
+      if (armed) {
+        const sh = Math.sin(time * 26 + c) * 1.6;
+        g.globalAlpha = 0.5;
+        g.fillStyle = "#ffcf6b"; g.fillRect(x + 2 + sh, y, TS - 4, 3);
+        g.globalAlpha = 1;
+      }
+      g.strokeStyle = "rgba(20,14,10,0.7)"; g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(x + TS * 0.25, y + TS * 0.2); g.lineTo(x + TS * 0.5, y + TS * 0.5); g.lineTo(x + TS * 0.35, y + TS * 0.8);
+      g.moveTo(x + TS * 0.7, y + TS * 0.3); g.lineTo(x + TS * 0.6, y + TS * 0.6);
+      g.stroke();
+      g.fillStyle = "rgba(255,210,120,0.25)";
+      g.fillRect(x + 3, y + 3, 2, 2); g.fillRect(x + TS - 6, y + TS - 7, 2, 2);
+      drawTileEdges(x, y, c, r, st);
+    } else if (k === K.BEDROCK) {
+      g.fillStyle = "#141b1e"; g.fillRect(x, y, TS, TS);
+      g.fillStyle = "#20302f"; g.fillRect(x + 2, y + 2, TS - 4, TS - 4);
+      g.fillStyle = "#2b403c"; g.fillRect(x + 3, y + 3, TS - 6, 3);
+      g.fillStyle = "rgba(0,0,0,0.4)"; g.fillRect(x + TS - 4, y + 3, 2, TS - 6);
+      g.fillStyle = "#0c1112";
+      g.fillRect(x + 5, y + 5, 3, 3); g.fillRect(x + TS - 8, y + TS - 8, 3, 3);
+    } else if (k === K.LIFT) {
+      g.fillStyle = "#2a3a3a"; g.fillRect(x, y, TS, TS);
+      g.fillStyle = "#c98a3c"; g.fillRect(x + 2, y + TS * 0.55, TS - 4, 4);
+      g.fillStyle = "#f0c060"; g.fillRect(x + 3, y + TS * 0.55, TS - 6, 2);
+      g.fillStyle = "rgba(255,205,90," + (0.25 + 0.15 * Math.sin(time * 3)) + ")";
+      g.fillRect(x + 3, y, TS - 6, TS * 0.55);
+      g.strokeStyle = "#8a5a24"; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x + 4, y + 4); g.lineTo(x + 4, y + TS * 0.55); g.moveTo(x + TS - 4, y + 4); g.lineTo(x + TS - 4, y + TS * 0.55); g.stroke();
+    } else if (k === K.VAULT) {
+      g.fillStyle = "#243331"; g.fillRect(x, y, TS, TS);
+      g.fillStyle = "#314643"; g.fillRect(x + 3, y + 3, TS - 6, TS - 6);
+      g.fillStyle = "#1c2a28";
+      g.fillRect(x + 3, y + 3, TS * 0.3, TS * 0.28);
+      g.fillRect(x + TS * 0.62, y + TS * 0.5, TS * 0.3, TS * 0.36);
+      const p = 0.55 + 0.45 * Math.sin(time * 2 + c);
+      g.fillStyle = "rgba(255,205,90," + (0.5 + 0.4 * p) + ")";
+      g.fillRect(x + TS * 0.45, y + TS * 0.38, TS * 0.1, TS * 0.24);
+      g.beginPath(); g.arc(x + TS / 2, y + TS * 0.34, TS * 0.1, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(255,210,110,0.45)"; g.lineWidth = 1; g.strokeRect(x + 2.5, y + 2.5, TS - 5, TS - 5);
+    } else if (k === K.CORE) {
+      // 3칸 코어 — 개별 타일 위에 큰 발광
+      g.fillStyle = "#0a1414"; g.fillRect(x, y, TS, TS);
+      const cx = x + TS / 2, cy = y + TS / 2;
+      const grd = g.createRadialGradient(cx, cy, 1, cx, cy, TS * 1.1);
+      grd.addColorStop(0, "rgba(255,245,190,1)");
+      grd.addColorStop(0.35, "rgba(255,200,90,0.95)");
+      grd.addColorStop(0.7, "rgba(240,120,40,0.6)");
+      grd.addColorStop(1, "rgba(240,120,40,0)");
+      g.fillStyle = grd;
+      g.fillRect(x - TS * 0.2, y - TS * 0.2, TS * 1.4, TS * 1.4);
+      g.fillStyle = "#fff6cf";
+      g.beginPath(); g.arc(cx, cy, TS * 0.3, 0, Math.PI * 2); g.fill();
+    }
+  }
+
+  // ── 엔티티 ────────────────────────────────────────────
+  function drawPod(st) {
+    const pod = st.pod;
+    const sx = Math.round(((pod.x + 0.5) * TS) - R.camX + (pod.ox || 0));
+    const sy = Math.round(((pod.y + 0.5) * TS) - R.camY + (pod.oy || 0));
+    const im = img.pod;
+    const size = TS * 1.66;
+    // 제트 불꽃
+    if (pod.thrust > 0.02) {
+      const len = TS * (0.55 + pod.thrust * 0.8) * (0.85 + Math.random() * 0.3);
+      const fx = sx, fy = sy + TS * 0.5;
+      const grad = g.createLinearGradient(fx, fy, fx, fy + len);
+      grad.addColorStop(0, "rgba(255,245,180,0.95)");
+      grad.addColorStop(0.4, "rgba(255,170,60,0.8)");
+      grad.addColorStop(1, "rgba(240,90,30,0)");
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(fx - TS * 0.22, fy);
+      g.lineTo(fx + TS * 0.22, fy);
+      g.lineTo(fx + Math.sin(time * 30) * 3, fy + len);
+      g.closePath(); g.fill();
+    }
+    // 조명
+    const lamp = g.createRadialGradient(sx, sy, 2, sx, sy, TS * 5.2);
+    lamp.addColorStop(0, "rgba(255,235,170,0.22)");
+    lamp.addColorStop(1, "rgba(255,235,170,0)");
+    g.fillStyle = lamp;
+    g.beginPath(); g.arc(sx, sy, TS * 5.2, 0, Math.PI * 2); g.fill();
+
+    g.save();
+    g.translate(sx, sy);
+    if (pod.face === "left") g.scale(-1, 1);
+    let rot = 0;
+    if (pod.face === "down") rot = Math.PI / 2;
+    if (pod.face === "up") rot = -0.18;
+    const bob = pod.moving ? Math.sin(time * 22) * 0.02 : Math.sin(time * 2) * 0.012;
+    g.rotate(rot + (pod.tilt || 0) + bob);
+    if (pod.hurtFlash > 0) g.globalAlpha = 0.55 + 0.45 * Math.sin(time * 40);
+    if (im) {
+      g.drawImage(im, -size * 0.52, -size * 0.4, size, size * 0.8);
+    } else {
+      g.fillStyle = "#c98a3c"; g.beginPath(); g.arc(0, 0, size * 0.3, 0, Math.PI * 2); g.fill();
+    }
+    if (pod.drilling) {
+      // 드릴 회전 불꽃
+      g.fillStyle = "rgba(255,240,180," + (0.5 + Math.random() * 0.4) + ")";
+      for (let i = 0; i < 3; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const rr = size * (0.28 + Math.random() * 0.2);
+        g.fillRect(Math.cos(a) * rr + size * 0.28, Math.sin(a) * rr * 0.5, 2, 2);
+      }
+    }
+    g.globalAlpha = 1;
+    g.restore();
+
+    // 피격 표시
+    if (pod.hurtFlash > 0) {
+      g.strokeStyle = "rgba(255,80,60,0.8)"; g.lineWidth = 3;
+      g.beginPath(); g.arc(sx, sy, TS * 0.8, 0, Math.PI * 2); g.stroke();
+    }
+
+    // 자기장 링 (가방 여유)
+    if (pod.magnet > 0) {
+      g.strokeStyle = "rgba(120,230,255," + (0.25 * pod.magnet) + ")";
+      g.lineWidth = 2;
+      g.beginPath(); g.arc(sx, sy, TS * (1.1 + (1 - pod.magnet) * 2.2), 0, Math.PI * 2); g.stroke();
+    }
+  }
+
+  function drawEnemies(st) {
+    st.bugs.forEach(b => {
+      const x = (b.x + 0.5) * TS - R.camX, y = (b.y + 0.5) * TS - R.camY;
+      if (x < -TS || x > W + TS || y < -TS || y > H + TS) return;
+      const im = img.beetle;
+      const s = TS * 0.92;
+      g.save();
+      g.translate(Math.round(x), Math.round(y + Math.sin(time * 8 + b.x) * 1.5));
+      if (b.face < 0) g.scale(-1, 1);
+      if (im) g.drawImage(im, -s / 2, -s * 0.4, s, s * 0.72);
+      else { g.fillStyle = "#3fd07a"; g.fillRect(-s / 2, -s / 4, s, s / 2); }
+      if (b.hp < b.max) {
+        g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(-s * 0.32, -s * 0.52, s * 0.64, 3);
+        g.fillStyle = "#ff5a5a"; g.fillRect(-s * 0.32, -s * 0.52, s * 0.64 * (b.hp / b.max), 3);
+      }
+      g.restore();
+    });
+    st.golems.forEach(b => {
+      const x = (b.x + 0.5) * TS - R.camX, y = (b.y + 0.5) * TS - R.camY;
+      if (x < -TS * 2 || x > W + TS * 2 || y < -TS * 2 || y > H + TS * 2) return;
+      const im = img.golem;
+      const s = TS * 1.7;
+      g.save();
+      g.translate(Math.round(x), Math.round(y + Math.sin(time * 2.4) * 2));
+      if (b.face < 0) g.scale(-1, 1);
+      g.globalAlpha = 0.18;
+      g.fillStyle = "#ffd06b";
+      g.fillRect(-s * 0.3, -s * 0.3, s * 0.6, s * 0.6);
+      g.globalAlpha = 1;
+      if (im) g.drawImage(im, -s / 2, -s * 0.58, s, s * 0.95);
+      g.fillStyle = "rgba(0,0,0,0.65)"; g.fillRect(-s * 0.3, -s * 0.62, s * 0.6, 3);
+      g.fillStyle = "#ffb347"; g.fillRect(-s * 0.3, -s * 0.62, s * 0.6 * (b.hp / b.max), 3);
+      g.restore();
+    });
+  }
+
+  function drawParticles(st) {
+    st.parts.forEach(p => {
+      const x = p.x * TS - R.camX, y = p.y * TS - R.camY;
+      if (x < -40 || x > W + 40 || y < -40 || y > H + 40) return;
+      const a = Math.max(0, p.life / p.max);
+      if (p.t === "gem") {
+        drawGem(g, p.ore, x, y, p.size || TS * 0.42, Math.min(1, a * 2));
+      } else if (p.t === "text") {
+        g.globalAlpha = Math.min(1, a * 1.6);
+        g.font = "700 " + Math.round(p.size || 15) + "px Galmuri11, monospace";
+        g.textAlign = "center";
+        g.fillStyle = "rgba(10,12,16,0.7)";
+        g.fillText(p.txt, x + 1, y + 13);
+        g.fillStyle = p.color || "#ffe9a8";
+        g.fillText(p.txt, x, y + 12);
+        g.globalAlpha = 1;
+      } else if (p.t === "spark") {
+        g.globalAlpha = a;
+        g.fillStyle = p.color;
+        g.fillRect(x, y, p.size, p.size);
+        g.globalAlpha = 1;
+      } else if (p.t === "smoke") {
+        g.globalAlpha = a * 0.4;
+        g.fillStyle = p.color;
+        g.beginPath(); g.arc(x, y, p.size * (2 - a), 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 1;
+      } else if (p.t === "ring") {
+        g.globalAlpha = a * 0.8;
+        g.strokeStyle = p.color; g.lineWidth = 2;
+        g.beginPath(); g.arc(x, y, (1 - a) * p.size, 0, Math.PI * 2); g.stroke();
+        g.globalAlpha = 1;
+      } else if (p.t === "ember") {
+        g.globalAlpha = a * 0.85;
+        g.fillStyle = p.color;
+        g.fillRect(x, y, 2, 2);
+        g.globalAlpha = 1;
+      }
+    });
+  }
+
+  function drawFog(st) {
+    // 어둠 + 포드 주변 광원
+    lg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lg.globalCompositeOperation = "source-over";
+    lg.clearRect(0, 0, W, H);
+    lg.fillStyle = "rgba(4,7,10,0.76)";
+    lg.fillRect(0, 0, W, H);
+    lg.globalCompositeOperation = "destination-out";
+    const px = (st.pod.x + 0.5) * TS - R.camX;
+    const py = (st.pod.y + 0.5) * TS - R.camY;
+    const rad = TS * (st.depth < 20 ? 13 : 9.6) * (st.lightBoost || 1);
+    let grd = lg.createRadialGradient(px, py, rad * 0.18, px, py, rad);
+    grd.addColorStop(0, "rgba(0,0,0,1)");
+    grd.addColorStop(0.55, "rgba(0,0,0,0.92)");
+    grd.addColorStop(1, "rgba(0,0,0,0)");
+    lg.fillStyle = grd;
+    lg.beginPath(); lg.arc(px, py, rad, 0, Math.PI * 2); lg.fill();
+    // 드릴 방향 부채꼴
+    lg.save();
+    lg.translate(px, py);
+    const ang = { right: 0, left: Math.PI, down: Math.PI / 2, up: -Math.PI / 2 }[st.pod.face] || 0;
+    lg.rotate(ang);
+    const cone = lg.createRadialGradient(0, 0, rad * 0.3, 0, 0, rad * 1.5);
+    cone.addColorStop(0, "rgba(0,0,0,0.5)");
+    cone.addColorStop(1, "rgba(0,0,0,0)");
+    lg.fillStyle = cone;
+    lg.beginPath(); lg.moveTo(0, 0); lg.arc(0, 0, rad * 1.5, -0.5, 0.5); lg.closePath(); lg.fill();
+    lg.restore();
+    // 승강구 불빛
+    st.grid && D.LIFTS.forEach(l => {
+      if (!st.unlocked[l.depth]) return;
+      const lx = (l.col + 0.5) * TS - R.camX, ly = (l.row + 1.5) * TS - R.camY;
+      if (lx < -80 || lx > W + 80 || ly < -80 || ly > H + 80) return;
+      const g2 = lg.createRadialGradient(lx, ly, 2, lx, ly, TS * 3.2);
+      g2.addColorStop(0, "rgba(0,0,0,0.85)");
+      g2.addColorStop(1, "rgba(0,0,0,0)");
+      lg.fillStyle = g2; lg.beginPath(); lg.arc(lx, ly, TS * 3.2, 0, Math.PI * 2); lg.fill();
+    });
+    lg.globalCompositeOperation = "source-over";
+    g.globalAlpha = 1;
+    g.drawImage(lightCv, 0, 0, W, H);
+    g.globalAlpha = 1;
+  }
+
+  function drawSonar(st) {
+    if (!st.sonar || st.sonar.t <= 0) return;
+    const px = (st.pod.x + 0.5) * TS - R.camX;
+    const py = (st.pod.y + 0.5) * TS - R.camY;
+    const t = st.sonar.t;
+    const maxR = st.sonar.radius * TS;
+    const ring = (1 - t) * maxR;
+    g.strokeStyle = "rgba(120,232,255," + (0.5 * t) + ")";
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(px, py, ring, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = "rgba(120,232,255," + (0.2 * t) + ")";
+    g.beginPath(); g.arc(px, py, ring * 0.7, 0, Math.PI * 2); g.stroke();
+
+    // 스캔된 광물/유물 표시
+    const c0 = Math.floor(R.camX / TS), c1 = Math.ceil((R.camX + W) / TS);
+    const r0 = Math.floor(R.camY / TS), r1 = Math.ceil((R.camY + H) / TS);
+    for (let r = Math.max(0, r0); r < Math.min(st.grid.h, r1); r++) {
+      for (let c = Math.max(0, c0); c < Math.min(st.grid.w, c1); c++) {
+        const k = st.grid.k[r * st.grid.w + c];
+        if (k !== K.ORE && k !== K.VAULT) continue;
+        const dx = c - st.pod.x, dy = r - st.pod.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > st.sonar.radius + 0.5) continue;
+        if (dist > ring / TS + 0.6) continue;
+        const x = c * TS - R.camX, y = r * TS - R.camY;
+        const pulse = 0.6 + 0.4 * Math.sin(time * 7 + c + r);
+        g.globalAlpha = Math.min(1, t * 2) * pulse;
+        const col = k === K.VAULT ? "#ffd06b" : "#8ff0ff";
+        g.strokeStyle = col; g.lineWidth = 2;
+        g.strokeRect(x + 2.5, y + 2.5, TS - 5, TS - 5);
+        g.fillStyle = col;
+        g.fillRect(x + TS / 2 - 1, y + 2, 2, 4);
+        g.fillRect(x + TS / 2 - 1, y + TS - 6, 2, 4);
+        if (k === K.VAULT) {
+          g.fillRect(x + 2, y + TS / 2 - 1, 4, 2);
+          g.fillRect(x + TS - 6, y + TS / 2 - 1, 4, 2);
+        } else {
+          const ore = D.ORES[st.grid.o[r * st.grid.w + c]] || D.ORES[0];
+          drawGem(g, ore, x + TS / 2, y + TS / 2, TS * 0.44, 1);
+        }
+        g.globalAlpha = 1;
+      }
+    }
+  }
+
+  function drawLiftHints(st) {
+    D.LIFTS.forEach(l => {
+      if (st.unlocked[l.depth]) return;
+      const x = (l.col + 0.5) * TS - R.camX;
+      const y = (l.row + 1.5) * TS - R.camY;
+      if (x < -60 || x > W + 60 || y < -60 || y > H + 60) return;
+      const pulse = 0.5 + 0.5 * Math.sin(time * 3);
+      g.globalAlpha = 0.25 + pulse * 0.25;
+      g.fillStyle = "#ffd06b";
+      g.beginPath(); g.arc(x, y, TS * 0.9, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1;
+    });
+  }
+
+  function drawDepthMarks(st) {
+    const step = 50;
+    const d0 = Math.floor((R.camY / TS - D.SKY + 1) * 5 / step) * step;
+    for (let d = d0; d <= d0 + 500; d += step) {
+      if (d < 0 || d > D.CORE_DEPTH) continue;
+      const y = (D.rowOfDepth(d) * TS) - R.camY;
+      if (y < -20 || y > H + 20) continue;
+      g.globalAlpha = 0.16;
+      g.strokeStyle = "#cfe8e4";
+      g.setLineDash([4, 8]);
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+      g.setLineDash([]);
+      g.globalAlpha = 0.5;
+      g.fillStyle = "#dff3ef";
+      g.font = "700 11px Galmuri11, monospace";
+      g.textAlign = "left";
+      g.fillText(d + "m", 8, y - 4);
+      g.globalAlpha = 1;
+    }
+  }
+
+  R.frame = function (st, dt) {
+    time = st.time;
+    R.camX = st.cam.x;
+    R.camY = st.cam.y;
+    g.clearRect(0, 0, W, H);
+    R.drawBackground(st);
+
+    const c0 = Math.max(0, Math.floor(st.cam.x / TS) - 1);
+    const c1 = Math.min(st.grid.w, Math.ceil((st.cam.x + W) / TS) + 1);
+    const r0 = Math.max(0, Math.floor(st.cam.y / TS) - 1);
+    const r1 = Math.min(st.grid.h, Math.ceil((st.cam.y + H) / TS) + 1);
+    for (let r = r0; r < r1; r++) {
+      for (let c = c0; c < c1; c++) {
+        const x = Math.round(c * TS - st.cam.x);
+        const y = Math.round(r * TS - st.cam.y);
+        drawTile(x, y, c, r, st);
+      }
+    }
+    drawDepthMarks(st);
+    drawLiftHints(st);
+    drawEnemies(st);
+    drawParticles(st);
+    drawPod(st);
+    drawFog(st);
+    drawSonar(st);
+
+    // 손상 비네트
+    if (st.pod.hp / st.pod.maxHp < 0.35) {
+      const p = 1 - st.pod.hp / st.pod.maxHp;
+      const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.72);
+      vg.addColorStop(0, "rgba(180,20,20,0)");
+      vg.addColorStop(1, "rgba(180,20,20," + (0.16 + p * 0.32) + ")");
+      g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    }
+  };
+
+  R.screenToWorld = function (sx, sy) {
+    return { x: (sx + R.camX) / TS, y: (sy + R.camY) / TS };
+  };
+  R.camX = 0; R.camY = 0;
+})(window.DCM);

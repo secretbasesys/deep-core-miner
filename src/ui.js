@@ -1,0 +1,521 @@
+/* 딥 코어 마이너 — UI/입력 */
+window.DCM = window.DCM || {};
+(function (D) {
+  "use strict";
+  const S = D.S;
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const el = {};
+  const UI = D.ui = { heldDir: null };
+
+  const ICONS = {
+    drill: '<svg viewBox="0 0 24 24" fill="none"><path d="M3 8h9l3 4-3 4H3z" fill="#d8b483" stroke="#0a1517" stroke-width="2"/><path d="M15 12l6-3v6z" fill="#ffd98a" stroke="#0a1517" stroke-width="2"/><path d="M6 10h4" stroke="#7a5a34" stroke-width="2"/></svg>',
+    jet: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l5 7h-3v5H10v-5H7z" fill="#9fe6d2" stroke="#0a1517" stroke-width="2"/><path d="M9 17h6l-3 5z" fill="#ffb347" stroke="#0a1517" stroke-width="2"/></svg>',
+    fuel: '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="17" rx="2" fill="#c9944a" stroke="#0a1517" stroke-width="2"/><rect x="8" y="7" width="8" height="9" fill="#3a2a12"/><path d="M8 18h8" stroke="#ffd98a" stroke-width="2"/><path d="M9 2h6" stroke="#0a1517" stroke-width="2"/></svg>',
+    cargo: '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="18" height="13" rx="2" fill="#c98a3c" stroke="#0a1517" stroke-width="2"/><path d="M8 7V5a4 4 0 018 0v2" stroke="#0a1517" stroke-width="2"/><path d="M3 12h18" stroke="#7a4a18" stroke-width="2"/></svg>',
+    hull: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z" fill="#5fd8bd" stroke="#0a1517" stroke-width="2"/><path d="M9 12l2 2 4-5" stroke="#0a1517" stroke-width="2"/></svg>',
+    util: '<svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="12" r="3" stroke="#7fe3ff" stroke-width="2"/><path d="M12 12c3 0 3-5 7-5M12 12c3 0 3 5 7 5" stroke="#7fe3ff" stroke-width="2"/><path d="M4 6h3M4 18h3" stroke="#ffd98a" stroke-width="2"/></svg>'
+  };
+
+  UI.init = function () {
+    el.cv = $("#cv");
+    el.hud = $("#hud");
+    cache();
+    D.loadMeta();
+    if (!S.codex) S.codex = { ore: {}, hazard: {}, biome: {} };
+    if (!S.ach) S.ach = {};
+
+    // 이미지
+    const A = window.DCM_ASSETS || {};
+    const pick = (k, p) => A[k] || p;
+    D.render.init(el.cv);
+    const imgs = {
+      pod: pick("pod", "assets/pod.webp"),
+      beetle: pick("beetle", "assets/beetle.webp"),
+      golem: pick("golem", "assets/golem.webp"),
+      npc: pick("npc", "assets/npc.webp"),
+      key_title: pick("key_title", "assets/key_title.webp"),
+      bg_surface: pick("bg_surface", "assets/bg_surface.webp"),
+      bg_soil: pick("bg_soil", "assets/bg_soil.webp"),
+      bg_lime: pick("bg_lime", "assets/bg_lime.webp"),
+      bg_amethyst: pick("bg_amethyst", "assets/bg_amethyst.webp"),
+      bg_lava: pick("bg_lava", "assets/bg_lava.webp"),
+      bg_core: pick("bg_core", "assets/bg_core.webp")
+    };
+    Object.keys(imgs).forEach(k => {
+      const im = new Image();
+      im.onload = () => { D.render.images[k] = im; };
+      im.src = imgs[k];
+    });
+    $(".title-art").style.backgroundImage = "url('" + imgs.key_title + "')";
+    $("#npcImg").src = imgs.npc;
+
+    buildRail();
+    bind();
+    resize();
+    window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", () => setTimeout(resize, 180));
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+
+    $("#verLabel").textContent = "v" + D.VER;
+    $("#btnResume").hidden = !D.hasSavedRun();
+    refreshTitle();
+    UI.showScreen("title");
+    D.audio.setMute(D.audio.isMuted());
+    syncSoundLabels();
+    loop(0);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && S.screen === "game") { S.paused = true; pauseMenu(true); }
+      if (!document.hidden && S.screen === "game") { /* 수동 재개 */ }
+    });
+  };
+
+  function cache() {
+    el.fuelFill = $("#gFuel .g-fill"); el.fuelVal = $("#gFuel .g-val");
+    el.hullFill = $("#gHull .g-fill"); el.hullVal = $("#gHull .g-val");
+    el.gold = $("#goldNum"); el.depth = $("#depthNum"); el.biome = $("#biomeName");
+    el.railPod = $("#railPod"); el.railMarks = $("#railMarks");
+    el.cargoNum = $("#cargoNum"); el.cargoVal = $("#cargoVal"); el.cargoSlots = $("#cargoSlots");
+    el.toasts = $("#toasts"); el.objective = $("#objective");
+    el.dynCount = $("#dynCount"); el.homeState = $("#homeState");
+    el.shopBtn = $("#btnShop");
+    el.hint = $("#hintFirst");
+  }
+
+  function buildRail() {
+    const bands = $("#railBands");
+    bands.innerHTML = D.BIOMES.slice(0, 5).map(b => {
+      const h = (Math.min(b.to, 500) - b.from) / 500 * 100;
+      return '<i style="height:' + h + '%;background:' + (b.id === "soil" ? "#6b4327" : b.id === "lime" ? "#46555e" : b.id === "amethyst" ? "#473a60" : b.id === "lava" ? "#3d2f31" : "#274845") + '"></i>';
+    }).join("");
+    el.railMarks.innerHTML = D.LIFTS.map(l => '<u style="bottom:' + (l.depth / 500 * 100) + '%"></u>').join("");
+  }
+
+  function resize() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const ts = Math.max(26, Math.min(42, Math.round(Math.min(vw / 10.6, vh / 17))));
+    D.render.resize(ts);
+    if (S.pod) {
+      // 카메라 즉시 재클램프
+      S.cam.x = Math.max(0, Math.min(S.grid.w * ts - el.cv.clientWidth, (S.pod.x + 0.5) * ts - el.cv.clientWidth / 2));
+    }
+  }
+
+  // ── 화면 전환 ────────────────────────────────────────
+  const SCREENS = { title: "#scrTitle", shop: "#scrShop", codex: "#scrCodex", pause: "#scrPause", rescue: "#scrRescue", ending: "#scrEnding", daily: "#scrDaily", lift: "#scrLift" };
+  UI.showScreen = function (name) {
+    Object.keys(SCREENS).forEach(k => $(SCREENS[k]).classList.toggle("on", k === name));
+    el.hud.classList.toggle("hidden", !(name === "game" || name === "shop" || name === "pause" || name === "codex" || name === "daily"));
+    if (name === "title") {
+      refreshTitle();
+      $("#btnResume").hidden = !D.hasSavedRun();
+      D.audio.bgm("surface");
+    }
+    if (name === "shop") renderShop();
+    if (name === "codex") renderCodex(UI.codexTab || "ore");
+    if (name === "daily") renderDaily();
+    if (name === "lift") renderLift(UI.liftAt);
+    UI.screen = name;
+  };
+
+  function refreshTitle() {
+    $("#bestDepth").textContent = (S.best || 0).toLocaleString("ko-KR");
+    $("#totalGold").textContent = (S.totalGold || 0).toLocaleString("ko-KR");
+    $("#btnResume").hidden = !D.hasSavedRun();
+    $("#verLabel").textContent = "v" + D.VER;
+  }
+
+  // ── 이벤트 ───────────────────────────────────────────
+  function stop(e) { e.preventDefault(); e.stopPropagation(); }
+
+  function bind() {
+    // 타이틀
+    $("#btnNew").onclick = () => { D.audio.unlock(); D.audio.click(); startNew(false); };
+    $("#btnResume").onclick = () => { D.audio.unlock(); D.audio.click(); if (!D.resumeGame()) startNew(false); };
+    $("#btnDaily").onclick = () => { D.audio.click(); UI.showScreen("daily"); };
+    $("#btnCodexTitle").onclick = () => { D.audio.click(); UI.codexFrom = "title"; UI.showScreen("codex"); };
+    $("#btnSoundTitle").onclick = () => { D.audio.setMute(!D.audio.isMuted()); syncSoundLabels(); };
+    $("#btnHintOk").onclick = () => { el.hint.classList.add("hidden"); S.paused = false; D.audio.click(); };
+
+    // HUD
+    $("#btnPause").onclick = () => { pauseMenu(true); };
+    el.shopBtn.onclick = () => { D.audio.click(); S.paused = true; UI.showScreen("shop"); };
+    $("#btnSonar").onpointerdown = e => { stop(e); D.audio.unlock(); D.sonar(); };
+    $("#btnDyn").onpointerdown = e => { stop(e); D.audio.unlock(); D.dynamite(); };
+    $("#btnHome").onpointerdown = e => { stop(e); D.audio.unlock(); D.returnHome(); };
+
+    // 패드
+    $$(".pad-btn").forEach(b => {
+      const dir = b.dataset.dir;
+      b.addEventListener("pointerdown", e => {
+        stop(e); D.audio.unlock();
+        UI.heldDir = dir; UI.padDir = dir;
+        b.classList.add("on");
+        b.setPointerCapture && b.setPointerCapture(e.pointerId);
+      });
+      const up = e => { if (UI.padDir === dir) { UI.heldDir = UI.touchDir || null; UI.padDir = null; b.classList.remove("on"); } };
+      b.addEventListener("pointerup", up);
+      b.addEventListener("pointercancel", up);
+      b.addEventListener("pointerleave", up);
+    });
+
+    // 화면 4분면 터치 이동
+    el.cv.addEventListener("pointerdown", e => {
+      if (S.screen !== "game" || S.paused) return;
+      D.audio.unlock();
+      const r = el.cv.getBoundingClientRect();
+      const px = e.clientX - r.left, py = e.clientY - r.top;
+      const ts = D.render.ts();
+      const podX = (S.pod.x + 0.5) * ts - S.cam.x;
+      const podY = (S.pod.y + 0.5) * ts - S.cam.y;
+      const dx = px - podX, dy = py - podY;
+      let dir;
+      if (Math.abs(dx) > Math.abs(dy)) dir = dx > 0 ? "right" : "left";
+      else dir = dy > 0 ? "down" : "up";
+      UI.heldDir = dir; UI.touchDir = dir;
+      UI.touchId = e.pointerId;
+    });
+    const clearTouch = e => {
+      if (UI.touchId === e.pointerId) {
+        UI.touchId = null; UI.touchDir = null;
+        if (!UI.padDir) UI.heldDir = null;
+      }
+    };
+    el.cv.addEventListener("pointerup", clearTouch);
+    el.cv.addEventListener("pointercancel", clearTouch);
+    el.cv.addEventListener("pointerleave", clearTouch);
+
+    // 키보드
+    const keyMap = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+    const keys = new Set();
+    window.addEventListener("keydown", e => {
+      if (e.code === "Escape") {
+        if (S.screen === "game") pauseMenu(!S.paused);
+        else if (S.screen === "shop" || S.screen === "codex" || S.screen === "daily") { S.paused = false; UI.showScreen("game"); }
+        return;
+      }
+      if (S.screen !== "game") return;
+      if (keyMap[e.code]) {
+        e.preventDefault();
+        keys.add(e.code);
+        UI.heldDir = keyMap[e.code];
+        return;
+      }
+      if (e.code === "Space") { e.preventDefault(); D.dynamite(); }
+      if (e.code === "KeyE") { e.preventDefault(); D.sonar(); }
+      if (e.code === "KeyR") { e.preventDefault(); D.returnHome(); }
+      if (e.code === "KeyU") { if (S.pod.y <= D.SKY + 1) { S.paused = true; UI.showScreen("shop"); } }
+    });
+    window.addEventListener("keyup", e => {
+      if (keyMap[e.code]) {
+        keys.delete(e.code);
+        if (keys.size) {
+          const last = Array.from(keys).pop();
+          UI.heldDir = keyMap[last];
+        } else if (!UI.touchDir && !UI.padDir) UI.heldDir = null;
+      }
+    });
+    window.addEventListener("blur", () => { UI.heldDir = null; keys.clear(); });
+
+    // 닫기 버튼
+    $$("[data-close]").forEach(b => {
+      b.onclick = () => {
+        D.audio.click();
+        const which = b.dataset.close;
+        if (which === "codex" && UI.codexFrom === "title") { UI.showScreen("title"); return; }
+        S.paused = false;
+        UI.showScreen("game");
+      };
+    });
+
+    // 상점/업그레이드
+    $("#shopBody").addEventListener("click", e => {
+      const b = e.target.closest("[data-up]");
+      if (!b) return;
+      D.buyUpgrade(b.dataset.up);
+    });
+
+    // 일시정지
+    $("#btnResumePause").onclick = () => pauseMenu(false);
+    $("#btnPauseResume").onclick = () => pauseMenu(false);
+    $("#btnPauseShop").onclick = () => { if (S.pod.y <= D.SKY + 1) { UI.showScreen("shop"); } else { toast("보급소는 지상에서만 열 수 있습니다", "warn"); D.audio.deny(); } };
+    $("#btnPauseCodex").onclick = () => { UI.codexFrom = "pause"; UI.showScreen("codex"); };
+    $("#btnPauseSound").onclick = () => { D.audio.setMute(!D.audio.isMuted()); syncSoundLabels(); };
+    $("#btnPauseMusic").onclick = () => { D.audio.setMusic(!D.audio.isMusicOn()); if (D.audio.isMusicOn()) D.audio.bgm(S.pod.y > D.SKY ? "cave" : "surface"); syncSoundLabels(); };
+    $("#btnAbandon").onclick = () => {
+      D.clearSavedRun();
+      S.paused = false;
+      S.screen = "title";
+      S.grid = null; S.lifts = null;
+      D.saveMeta();
+      refreshTitle();
+      UI.showScreen("title");
+    };
+
+    // 구조
+    $("#btnRevive").onclick = () => { D.audio.click(); D.reviveAtSurface(); };
+
+    // 도감 탭
+    $("#codexTabs").addEventListener("click", e => {
+      const t = e.target.closest(".tab");
+      if (!t) return;
+      D.audio.click();
+      UI.codexTab = t.dataset.tab;
+      $$("#codexTabs .tab").forEach(x => x.classList.toggle("on", x === t));
+      renderCodex(UI.codexTab);
+    });
+
+    // 엔딩
+    $("#btnEndless").onclick = () => { D.audio.click(); S.screen = "game"; S.paused = false; UI.showScreen("game"); D.audio.bgm("cave"); toast("심연 모드 — 끝없이 내려가세요", "good"); };
+    $("#btnEndingTitle").onclick = () => { D.audio.click(); S.screen = "title"; D.clearSavedRun(); refreshTitle(); UI.showScreen("title"); };
+
+    // 오늘의 시련
+    $("#btnDailyStart").onclick = () => { D.audio.unlock(); D.audio.click(); startNew(true); };
+  }
+
+  function pauseMenu(on) {
+    S.paused = on;
+    if (on) { D.saveRun(); $("#pauseDepth").textContent = "현재 " + Math.round(D.depthOfRow(S.pod.y)) + "m · 최고 " + S.best + "m"; UI.showScreen("pause"); }
+    else UI.showScreen("game");
+  }
+
+  function startNew(daily) {
+    let mods = null, seed = null;
+    if (daily) {
+      mods = D.dailyMods();
+      seed = D.dailySeed();
+    }
+    D.newGame({ daily: daily ? new Date().toISOString().slice(0, 10) : null, mods: mods, seed: seed });
+    UI.syncAll();
+    if (!localStorage.getItem("dcm_hint")) {
+      el.hint.classList.remove("hidden");
+      S.paused = true;
+      try { localStorage.setItem("dcm_hint", "1"); } catch (e) {}
+    }
+  }
+
+  // ── HUD ──────────────────────────────────────────────
+  let lastHud = {};
+  UI.syncHud = function () {
+    if (!S.pod) return;
+    const st = D.statsFor();
+    const fp = Math.max(0, S.fuel / S.maxFuel);
+    el.fuelFill.style.width = (fp * 100).toFixed(1) + "%";
+    el.fuelFill.classList.toggle("low", fp < 0.25);
+    el.fuelVal.textContent = Math.round(S.fuel);
+    const hp = Math.max(0, S.pod.hp / S.pod.maxHp);
+    el.hullFill.style.width = (hp * 100).toFixed(1) + "%";
+    el.hullFill.classList.toggle("low", hp < 0.3);
+    el.hullVal.textContent = Math.round(S.pod.hp);
+    el.gold.textContent = Math.floor(S.gold).toLocaleString("ko-KR");
+    const d = S.depth;
+    el.depth.textContent = Math.round(d);
+    el.biome.textContent = D.biomeAt(d).name;
+    el.railPod.style.top = Math.max(0, Math.min(100, d / 500 * 100)) + "%";
+    el.cargoNum.textContent = S.cargo.length + "/" + st.maxCargo;
+    let val = 0;
+    S.cargo.forEach(c => val += Math.round(c.value * (S.mods.value || 1)));
+    el.cargoVal.textContent = val.toLocaleString("ko-KR") + " G";
+    el.dynCount.textContent = Math.ceil(S.dyn);
+    const atLift = S.pod ? D.LIFTS.some(l => S.unlocked[l.depth] && Math.abs(S.pod.x - l.col) <= 1 && Math.abs(S.pod.y - (l.row + 1)) <= 1) : false;
+    el.homeState.textContent = atLift ? "승강구" : "비콘 " + Math.max(0, Math.ceil(S.beacons));
+    el.shopBtn.classList.toggle("hidden", !(S.pod.y <= D.SKY + 1 && S.screen === "game" && !S.paused));
+    if (el.objective) {
+      const surf = S.pod.y <= D.SKY + 1;
+      const full = S.cargo.length >= st.maxCargo;
+      let txt = "";
+      if (surf) txt = S.sellQueue ? "광물 정산 중…" : "지상 기지 · 아래로 파고들어 광물을 캐세요";
+      else if (full) txt = "가방이 가득 찼습니다 — 지상으로 귀환하세요";
+      else if (S.fuel / S.maxFuel < 0.25) txt = "연료가 얼마 남지 않았습니다 — 귀환을 준비하세요";
+      el.objective.textContent = txt;
+      el.objective.classList.toggle("gone", !txt || (!surf && !full && S.time > 26));
+    }
+    // 가방 슬롯
+    if (el.cargoSlots.children.length !== st.maxCargo) {
+      el.cargoSlots.innerHTML = Array.from({ length: st.maxCargo }).map(() => "<i></i>").join("");
+    }
+    for (let i = 0; i < el.cargoSlots.children.length; i++) {
+      el.cargoSlots.children[i].className = i < S.cargo.length ? "on" : "";
+    }
+  };
+
+  UI.syncAll = function () { UI.syncHud(); syncSoundLabels(); };
+
+  function syncSoundLabels() {
+    const s = D.audio.isMuted() ? "소리 꺼짐" : "소리 켜짐";
+    const m = D.audio.isMusicOn() ? "음악 켜짐" : "음악 꺼짐";
+    $("#btnSoundTitle").textContent = s;
+    $("#btnPauseSound").textContent = s;
+    $("#btnPauseMusic").textContent = m;
+  }
+
+  UI.toast = function (text, kind) {
+    const d = document.createElement("div");
+    d.className = "toast " + (kind || "");
+    d.textContent = text;
+    el.toasts.appendChild(d);
+    setTimeout(() => { d.style.opacity = "0"; d.style.transition = "opacity .4s"; }, 1900);
+    setTimeout(() => d.remove(), 2400);
+    while (el.toasts.children.length > 3) el.toasts.firstChild.remove();
+  };
+
+  UI.achieve = function (id) {
+    const a = D.ACHIEVEMENTS.find(x => x.id === id);
+    if (!a) return;
+    UI.toast("업적 달성 — " + a.name, "good");
+    D.audio.upgrade();
+    D.saveMeta();
+  };
+
+  // ── 상점 렌더 ────────────────────────────────────────
+  function renderShop() {
+    $("#shopGold").textContent = Math.floor(S.gold).toLocaleString("ko-KR");
+    const box = $("#shopBody");
+    box.innerHTML = D.UPGRADES.map(u => {
+      const lvl = D.upLvl(u.id);
+      const maxed = lvl >= u.levels.length;
+      const cost = maxed ? 0 : u.cost[lvl - 1];
+      const can = !maxed && S.gold >= cost;
+      const pips = u.levels.map((_, i) => '<i class="' + (i < lvl ? "on" : "") + '"></i>').join("");
+      return '<div class="up-card ' + (maxed ? "max" : "") + '">' +
+        '<span class="up-ico">' + ICONS[u.icon] + '</span>' +
+        '<div class="up-main">' +
+          '<div class="up-name">' + u.name + '</div>' +
+          '<div class="up-pips">' + pips + '</div>' +
+          '<div class="up-eff">' + (maxed ? u.levels[lvl - 1].note + " · 최대" : u.levels[lvl].note) + '</div>' +
+        '</div>' +
+        '<div class="up-buy">' + (maxed ? '<span class="maxed">최대</span>' :
+          '<button data-up="' + u.id + '" ' + (can ? "" : "disabled") + '><span class="coin" style="width:11px;height:11px"></span><span class="cost">' + cost.toLocaleString("ko-KR") + '</span></button>') +
+        '</div></div>';
+    }).join("");
+    const lines = ["“연료는 공짜일세. 장비는 안 그렇지.”", "“드릴이 울면 광맥이 가까운 거야.”", "“깊이 들어갈수록 한 번 더 생각하게 되지.”", "“승강구를 찾으면 목숨이 하나 늘어나는 셈이야.”"];
+    $("#shopLine").textContent = lines[(S.digs || 0) % lines.length];
+  }
+  UI.renderShop = renderShop;
+
+  // ── 도감 ─────────────────────────────────────────────
+  function renderCodex(tab) {
+    const box = $("#codexBody");
+    $$("#codexTabs .tab").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
+    const found = Object.keys(S.codex.ore || {}).length;
+    if (tab === "ore") {
+      box.innerHTML = '<div class="cx-grid">' + D.ORES.map(o => {
+        const got = S.codex.ore && S.codex.ore[o.id];
+        return '<div class="cx-card ' + (got ? "" : "locked") + '">' +
+          '<span class="cx-art"><canvas width="40" height="40" data-gem="' + o.id + '"></canvas></span>' +
+          '<div><div class="cx-name">' + (got ? o.name : "???") + '</div>' +
+          '<div class="cx-desc">' + (got ? o.from + "~" + o.to + "m" : "아직 캐지 못했습니다") + '</div>' +
+          '<div class="cx-val">' + (got ? o.value.toLocaleString("ko-KR") + " G" : "") + '</div></div></div>';
+      }).join("") + '</div>';
+      box.querySelectorAll("canvas[data-gem]").forEach(cv => {
+        const o = D.ORES.find(x => x.id === cv.dataset.gem);
+        const ctx = cv.getContext("2d");
+        ctx.clearRect(0, 0, 40, 40);
+        D.render.drawGem(ctx, o, 20, 20, 32, S.codex.ore[o.id] ? 1 : 0.18);
+      });
+      void found;
+    } else if (tab === "hazard") {
+      box.innerHTML = '<div class="cx-grid">' + D.CODEX_HAZARD.map(h => {
+        const got = S.codex.hazard && S.codex.hazard[h.id];
+        return '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
+          '<span class="cx-art" style="font-size:18px;color:#ffcf6b">' + (got ? "!" : "?") + '</span>' +
+          '<div><div class="cx-name">' + (got ? h.name : "미확인 위험") + '</div>' +
+          '<div class="cx-desc">' + (got ? h.desc : "더 깊이 내려가면 마주칩니다") + '</div></div></div>';
+      }).join("") + '</div>';
+    } else if (tab === "biome") {
+      box.innerHTML = '<div class="cx-grid">' + D.BIOMES.slice(0, 5).map(b => {
+        const got = S.codex.biome && S.codex.biome[b.id];
+        return '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
+          '<span class="cx-art" style="background:' + b.dirt[1] + '"></span>' +
+          '<div><div class="cx-name">' + b.from + "~" + b.to + "m · " + (got ? b.name : "미탐사 지층") + '</div>' +
+          '<div class="cx-desc">' + (got ? b.name + " — 이곳의 광맥을 기록했습니다." : "아직 도달하지 못했습니다") + '</div></div></div>';
+      }).join("") + '</div>';
+    } else {
+      const got = D.ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
+      box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">달성 ' + got + " / " + D.ACHIEVEMENTS.length + '</div>' +
+        D.ACHIEVEMENTS.map(a => '<div class="ach-row ' + (S.ach[a.id] ? "on" : "") + '"><i class="ach-badge"></i><div>' + a.name +
+          '<div style="font-size:10px;color:#9dbab4">' + a.desc + '</div></div><span>' + (S.ach[a.id] ? "달성" : "") + '</span></div>').join("");
+    }
+  }
+  UI.renderCodex = renderCodex;
+
+  UI.openLift = function (depth) {
+    UI.liftAt = depth;
+    S.paused = true;
+    UI.showScreen("lift");
+  };
+
+  function renderLift(cur) {
+    $("#liftSub").textContent = cur ? "현재 " + cur + "m · 해금한 지점으로 이동" : "";
+    const box = $("#liftBody");
+    const rows = [];
+    rows.push('<button class="lift-row surface" data-go="0"><span><span class="lr-depth">지상 기지</span> <span class="lr-tag">0m · 정산·보급</span></span><span>▲</span></button>');
+    D.LIFTS.forEach(l => {
+      if (!S.unlocked[l.depth]) return;
+      rows.push('<button class="lift-row ' + (l.depth === cur ? "cur" : "") + '" data-go="' + l.depth + '"><span><span class="lr-depth">' + l.depth + 'm</span> <span class="lr-tag">' + D.biomeAt(l.depth).name + '</span></span><span>' + (l.depth === cur ? "현재" : "이동") + '</span></button>');
+    });
+    box.innerHTML = rows.join("");
+    box.querySelectorAll("[data-go]").forEach(b => {
+      b.onclick = () => {
+        const d = +b.dataset.go;
+        D.audio.click();
+        S.paused = false;
+        UI.showScreen("game");
+        D.liftTravel(d);
+      };
+    });
+  }
+
+  // ── 오늘의 시련 ──────────────────────────────────────
+  function renderDaily() {
+    const mods = D.dailyMods();
+    const d = new Date();
+    $("#dailyDate").textContent = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 · 매일 바뀝니다";
+    $("#dailyMods").innerHTML = mods.list.map(m => '<div class="mod-card"><b>' + m.name + '</b><span>' + m.desc + '</span></div>').join("");
+    let best = 0;
+    try { best = +(localStorage.getItem("dcm_daily_best_" + D.dailySeed()) || 0); } catch (e) {}
+    $("#dailyBest").textContent = best;
+  }
+
+  // ── 구조/엔딩 ────────────────────────────────────────
+  UI.showRescue = function (reason, lost) {
+    $("#rescueReason").textContent = reason + " — 자동 구조 장치가 작동했습니다";
+    $("#rescueLoss").textContent = lost > 0 ? "화물 " + lost + "칸 손실" : "화물 손실 없음";
+    S.paused = true;
+    UI.showScreen("rescue");
+  };
+
+  UI.showEnding = function () {
+    S.paused = true;
+    $("#endDepth").textContent = (S.best || 500) + "m";
+    $("#endGold").textContent = (S.totalGold || 0).toLocaleString("ko-KR");
+    $("#endRelic").textContent = S.relics || 0;
+    UI.showScreen("ending");
+  };
+
+  // ── 루프 ─────────────────────────────────────────────
+  let last = 0, acc = 0;
+  function loop(t) {
+    const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+    last = t;
+    if (S.screen === "game") {
+      D.update(dt);
+      if (S.grid) {
+        const ts = D.render.ts();
+        const shake = S.shake || 0;
+        const cam = {
+          x: S.cam.x + (shake ? (Math.random() - 0.5) * shake : 0),
+          y: S.cam.y + (shake ? (Math.random() - 0.5) * shake : 0)
+        };
+        const st = Object.assign({}, S, { cam: cam, time: S.time });
+        D.render.frame(st, dt);
+      }
+    }
+    acc += dt;
+    if (acc > 0.12) { acc = 0; if (S.screen === "game") UI.syncHud(); }
+    requestAnimationFrame(loop);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", UI.init);
+  else UI.init();
+})(window.DCM);

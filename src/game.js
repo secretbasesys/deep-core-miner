@@ -1,0 +1,1092 @@
+/* 딥 코어 마이너 — 게임 로직 */
+window.DCM = window.DCM || {};
+(function (D) {
+  "use strict";
+  const K = D.K;
+
+  const S = D.S = {
+    screen: "title",
+    grid: null, seed: 1,
+    pod: null,
+    fuel: 100, maxFuel: 100,
+    cargo: [],
+    gold: 0, totalGold: 0,
+    upgrades: { drill: 1, jet: 1, fuel: 1, cargo: 1, hull: 1, util: 1 },
+    dyn: 2, maxDyn: 2, dynUsed: 0,
+    unlocked: {}, beacons: 1,
+    cam: { x: 0, y: 0 },
+    parts: [], bugs: [], golems: [], falls: [],
+    damage: {}, armed: {},
+    sonar: { t: 0, radius: 0 },
+    time: 0, depth: 0, deepest: 0, deepestEver: 0,
+    lightBoost: 1,
+    bugsKilled: 0, relics: 0, noHitTrip: true,
+    daily: null, mods: {}, endless: false, endingShown: false,
+    savedRun: null,
+    best: 0, totals: {},
+    lastSell: 0, selling: null,
+    paused: false, muted: false,
+    moves: 0, digs: 0,
+    codex: { ore: {}, hazard: {}, biome: {} }, ach: {},
+    _dt: 0.016,
+    digT: 0, digTarget: null, digTotal: 0.3,
+    moveCd: 0, fallCd: 0,
+    shake: 0, hurt: 0,
+    liftFx: 0,
+    msg: null
+  };
+
+  const UP = id => D.UPGRADES.find(u => u.id === id);
+  D.upLvl = id => S.upgrades[id] || 1;
+  D.upMax = id => UP(id).levels.length;
+
+  D.statsFor = function () {
+    const lv = S.upgrades;
+    return {
+      maxFuel: [120, 160, 205, 260, 320][lv.fuel - 1],
+      maxCargo: [8, 11, 15, 20, 26][lv.cargo - 1],
+      maxHp: [100, 125, 155, 190, 230][lv.hull - 1],
+      drill: 1 + 0.28 * (lv.drill - 1),
+      drillLvl: lv.drill,
+      speed: 0.135 - 0.012 * (lv.jet - 1),
+      fuelSave: 0.92 ** (lv.jet - 1),
+      sonar: [6, 8, 10, 12, 15][lv.util - 1] + (S.mods.sonar || 0),
+      dynMax: [2, 3, 4, 5, 6][lv.util - 1]
+    };
+  };
+
+  D.saveMeta = function () {
+    try {
+      localStorage.setItem("dcm_meta", JSON.stringify({
+        gold: S.gold, totalGold: S.totalGold, upgrades: S.upgrades,
+        unlocked: S.unlocked, best: S.best, totals: S.totals,
+        bugsKilled: S.bugsKilled, dynUsed: S.dynUsed, relics: S.relics,
+        codex: S.codex, ach: S.ach, endless: S.endless, endingShown: S.endingShown,
+        muted: D.audio.isMuted(), music: D.audio.isMusicOn()
+      }));
+    } catch (e) {}
+  };
+  D.loadMeta = function () {
+    try {
+      const raw = localStorage.getItem("dcm_meta");
+      if (!raw) return;
+      const m = JSON.parse(raw);
+      if (typeof m.gold === "number") S.gold = m.gold;
+      S.totalGold = m.totalGold || 0;
+      if (m.upgrades) Object.assign(S.upgrades, m.upgrades);
+      S.unlocked = m.unlocked || {};
+      S.best = m.best || 0;
+      S.totals = m.totals || {};
+      S.bugsKilled = m.bugsKilled || 0;
+      S.dynUsed = m.dynUsed || 0;
+      S.relics = m.relics || 0;
+      S.codex = m.codex || { ore: {}, hazard: {}, biome: {} };
+      S.ach = m.ach || {};
+      S.endless = !!m.endless;
+      S.endingShown = !!S.endless;
+      if (m.muted) D.audio.setMute(true);
+      if (m.music === false) D.audio.setMusic(false);
+    } catch (e) {}
+  };
+
+  D.saveRun = function () {
+    if (!S.grid || S.screen !== "game") return;
+    try {
+      localStorage.setItem("dcm_run", JSON.stringify({
+        grid: D.gridToSave(S.grid),
+        pod: { x: S.pod.x, y: S.pod.y, hp: S.pod.hp },
+        fuel: S.fuel, cargo: S.cargo, dyn: S.dyn, depth: S.deepest,
+        unlocked: S.unlocked, daily: S.daily, mods: S.mods, endless: S.endless,
+        beacons: S.beacons, time: S.time, bugsKilled: S.bugsKilled,
+        relicCount: S.relics, noHitTrip: S.noHitTrip, seed: S.seed
+      }));
+    } catch (e) {}
+  };
+
+  D.hasSavedRun = function () {
+    try { return !!localStorage.getItem("dcm_run"); } catch (e) { return false; }
+  };
+  D.clearSavedRun = function () {
+    try { localStorage.removeItem("dcm_run"); } catch (e) {}
+  };
+
+  function tileAt(c, r) {
+    if (!S.grid || c < 0 || c >= S.grid.w || r < 0 || r >= S.grid.h) return K.BEDROCK;
+    return S.grid.k[r * S.grid.w + c];
+  }
+  D.tileAt = tileAt;
+  function oreAt(c, r) {
+    if (!S.grid) return null;
+    return D.ORES[S.grid.o[r * S.grid.w + c]];
+  }
+  D.oreAt = oreAt;
+
+  function setTile(c, r, k, ore) {
+    const i = r * S.grid.w + c;
+    S.grid.k[i] = k;
+    S.grid.o[i] = ore === undefined ? 255 : ore;
+    delete S.damage[c + "," + r];
+    delete S.armed[c + "," + r];
+  }
+
+  function addPart(p) {
+    S.parts.push(p);
+    if (S.parts.length > 460) S.parts.splice(0, S.parts.length - 460);
+  }
+  D.addPart = addPart;
+
+  function toast(text, kind) {
+    S.toast = { text: text, kind: kind || "info", t: 2.6 };
+    if (D.ui) D.ui.toast(text, kind);
+  }
+  D.toast = toast;
+
+  function floatText(c, r, txt, color, size) {
+    addPart({ t: "text", x: c + 0.5, y: r, txt: txt, color: color || "#ffe9a8", size: size || 15, life: 1.1, max: 1.1, vy: -0.7 });
+  }
+  D.floatText = floatText;
+
+  function burst(c, r, n, color, kind, spd) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = (0.5 + Math.random()) * (spd || 2.4);
+      addPart({
+        t: kind || "spark", x: c + 0.5, y: r + 0.5,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.6,
+        color: color, size: kind === "smoke" ? 2 + Math.random() * 2.5 : 1 + Math.random() * 2,
+        life: 0.5 + Math.random() * 0.5, max: 1
+      });
+    }
+  }
+  D.burst = burst;
+
+  // ── 시작 ──────────────────────────────────────────────
+  D.newGame = function (opts) {
+    opts = opts || {};
+    S.grid = D.makeGrid(opts.seed || (Date.now() & 0x7fffffff), opts.mods);
+    S.seed = S.grid.seed;
+    S.daily = opts.daily || null;
+    S.mods = opts.mods || {};
+    S.endless = false;
+    S.pod = {
+      x: Math.floor(D.W / 2), y: D.SKY - 1,
+      ox: 0, oy: 0, face: "down", thrust: 0, moving: false, drilling: false,
+      hp: 100, maxHp: 100, hurtFlash: 0, tilt: 0, magnet: 0
+    };
+    const st = D.statsFor();
+    S.pod.hp = st.maxHp; S.pod.maxHp = st.maxHp;
+    S.maxFuel = Math.round(st.maxFuel * (S.mods.fuel || 1));
+    S.fuel = S.maxFuel;
+    S.cargo = [];
+    S.beacons = 1;
+    S.dyn = st.dynMax; S.maxDyn = st.dynMax;
+    S.unlocked = Object.assign({}, S.unlocked);
+    S.parts = []; S.falls = []; S.damage = {}; S.armed = {};
+    S.sonar = { t: 0, radius: 0 };
+    S.bugs = []; S.golems = [];
+    S.time = 0; S.deepest = 0; S.depth = 0;
+    S.bugsKilled = 0; S.relics = 0; S.noHitTrip = true;
+    S.endingShown = false;
+    S.screen = "game";
+    S.lastSell = 0;
+    S.cam.x = S.pod.x * 34 - 200;
+    S.cam.y = 0;
+    spawnEnemies();
+    D.audio.bgm("surface");
+    D.ui.showScreen("game");
+    D.ui.syncAll();
+    toast(S.daily ? "오늘의 시련 시작 — " + (S.mods.name || "") : "지상 기지 — 아래로 파고들어 광물을 캐세요", "info");
+    D.saveMeta();
+  };
+
+  D.resumeGame = function () {
+    let raw;
+    try { raw = localStorage.getItem("dcm_run"); } catch (e) { return false; }
+    if (!raw) return false;
+    try {
+      const s = JSON.parse(raw);
+      S.grid = D.gridFromSave(s.grid);
+      S.seed = s.seed;
+      S.daily = s.daily || null;
+      S.mods = s.mods || {};
+      S.endless = !!s.endless;
+      S.unlocked = s.unlocked || {};
+      S.pod = {
+        x: s.pod.x, y: s.pod.y, ox: 0, oy: 0, face: "down", thrust: 0,
+        moving: false, drilling: false, hp: s.pod.hp, maxHp: D.statsFor().maxHp,
+        hurtFlash: 0, tilt: 0, magnet: 0
+      };
+      S.fuel = s.fuel; S.maxFuel = Math.round(D.statsFor().maxFuel * (S.mods.fuel || 1));
+      S.cargo = s.cargo || [];
+      S.dyn = s.dyn; S.maxDyn = D.statsFor().dynMax;
+      S.beacons = s.beacons === undefined ? 1 : s.beacons;
+      S.deepest = s.depth || 0;
+      S.time = s.time || 0;
+      S.bugsKilled = s.bugsKilled || 0;
+      S.relics = s.relicCount || 0;
+      S.noHitTrip = s.noHitTrip !== false;
+      S.parts = []; S.falls = []; S.damage = {}; S.armed = {};
+      S.sonar = { t: 0, radius: 0 };
+      S.bugs = []; S.golems = [];
+      spawnEnemies();
+      S.screen = "game";
+      D.audio.bgm("cave");
+      D.ui.showScreen("game");
+      D.ui.syncAll();
+      toast("이어서 채굴합니다 · " + Math.round(D.depthOfRow(S.pod.y)) + "m", "info");
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  function spawnEnemies() {
+    const rnd = D.rng(S.seed ^ 0x9e3779b9);
+    const bugCount = Math.round(14 * (S.mods.bugs || 1));
+    for (let i = 0; i < bugCount; i++) {
+      for (let tries = 0; tries < 60; tries++) {
+        const c = 3 + ((rnd() * (D.W - 6)) | 0);
+        const r = D.SKY + 8 + ((rnd() * (D.MAX_ROW - 20)) | 0);
+        if (tileAt(c, r) === K.EMPTY) {
+          S.bugs.push({ x: c, y: r, hp: 3, max: 3, cd: 0, face: 1, home: { x: c, y: r } });
+          break;
+        }
+      }
+    }
+    for (let i = 0; i < 2; i++) {
+      for (let tries = 0; tries < 80; tries++) {
+        const c = 4 + ((rnd() * (D.W - 8)) | 0);
+        const r = D.rowOfDepth(440) + ((rnd() * 60) | 0);
+        if (r < S.grid.h - 4 && tileAt(c, r) === K.EMPTY) {
+          S.golems.push({ x: c, y: r, hp: 9, max: 9, cd: 0, face: 1 });
+          break;
+        }
+      }
+    }
+  }
+
+  // ── 이동/굴착 ─────────────────────────────────────────
+  const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+  function fuelCost(base) {
+    return base * D.statsFor().fuelSave;
+  }
+
+  D.tryInput = function (dir) {
+    if (S.screen !== "game" || S.paused) return;
+    const p = S.pod;
+    if (!p || S.selling) return;
+    S.pod.face = dir;
+    const d = DIRS[dir];
+    const tc = p.x + d[0], tr = p.y + d[1];
+    const k = tileAt(tc, tr);
+    const bug = S.bugs.find(b => b.x === tc && b.y === tr);
+    const golem = S.golems.find(b => b.x === tc && b.y === tr);
+    if (bug) {
+      if (S.moveCd > 0) return;
+      bug.hp -= 2;
+      S.moveCd = 0.45;
+      S.pod.drilling = true;
+      burst(tc, tr, 5, "#8dffc0", "spark", 2);
+      D.audio.dig(true);
+      S.shake = Math.max(S.shake, 3);
+      if (bug.hp <= 0) killBug(bug);
+      return;
+    }
+    if (golem) {
+      if (S.moveCd > 0) return;
+      S.moveCd = 0.7;
+      damage(24, "고대 골렘");
+      return;
+    }
+    if (k === K.EMPTY || k === K.LIFT) {
+      moveTo(tc, tr);
+    } else if (k === K.BEDROCK) {
+      S.digT = 0; S.pod.drilling = false;
+      if (S.moveCd <= 0) { D.audio.deny(); S.moveCd = 0.3; S.shake = Math.max(S.shake, 2); }
+    } else if (k === K.LAVA) {
+      if (S.moveCd <= 0) {
+        S.codex.hazard.lava = true;
+        damage(9, "용암");
+        D.audio.lava();
+        S.moveCd = 0.6;
+      }
+    } else {
+      // 굴착
+      drill(tc, tr, k);
+    }
+  };
+
+  function moveTo(tc, tr) {
+    const p = S.pod;
+    if (S.moveCd > 0) return;
+    const dx = tc - p.x, dy = tr - p.y;
+    const dir = dy < 0 ? "up" : dy > 0 ? "down" : (dx < 0 ? "left" : "right");
+    if (dir === "up" && tr < D.SKY - 1) return;
+    const st = D.statsFor();
+    let cost = dir === "up" ? 1.7 : (dir === "down" ? 0.9 : 1.15);
+    cost = fuelCost(cost);
+    if (S.fuel <= 0 && dir !== "down") {
+      toast("연료가 없습니다 — 아래로 미끄러지거나 구조를 기다리세요", "warn");
+      D.audio.deny();
+      S.moveCd = 1.2;
+      return;
+    }
+    S.fuel = Math.max(0, S.fuel - cost);
+    p.x = tc; p.y = tr;
+    p.ox -= dx * D.render.ts(); p.oy -= dy * D.render.ts();
+    p.moving = true; p.thrust = dir === "up" ? 1 : (dir === "down" ? 0.15 : 0.45);
+    S.moveCd = st.speed;
+    S.moves++;
+    if (dir === "up" && Math.random() < 0.5) {
+      addPart({ t: "smoke", x: tc + 0.5, y: tr + 0.9, vx: (Math.random() - 0.5) * 0.4, vy: 0.8, color: "#9aa7a3", size: 2, life: 0.5, max: 0.7 });
+    }
+    updateDepth();
+  }
+
+  function drill(tc, tr, k) {
+    const p = S.pod;
+    const ore = oreAt(tc, tr);
+    let hard = 1;
+    if (k === K.ORE) hard = ore.hard;
+    else if (k === K.ROCK) hard = 2.2;
+    else if (k === K.GAS) hard = 0.7;
+    else if (k === K.UNSTABLE) hard = 0.8;
+    else if (k === K.VAULT) hard = 2.4;
+    else if (k === K.CORE) hard = 3.2;
+    else if (k === K.RUBBLE) hard = 1.6;
+    const b = D.biomeAt(D.depthOfRow(tr));
+    const bIdx = D.BIOMES.indexOf(b);
+    hard *= [1, 1.16, 1.3, 1.48, 1.62, 1.9][bIdx] || 1;
+    hard *= S.mods.dig || 1;
+    // 티타늄은 드릴 3 이상
+    if (ore && ore.id === "titan" && D.upLvl("drill") < 3) {
+      if (S.moveCd <= 0) { toast("티타늄은 드릴 3 이상 필요", "warn"); D.audio.deny(); S.moveCd = 0.6; }
+      return;
+    }
+    const st = D.statsFor();
+    const total = 0.62 * hard / st.drill;
+    const key = tc + "," + tr;
+    if (S.digTarget !== key) { S.digTarget = key; S.digT = 0; S.digTotal = total; }
+    S.digTotal = total;
+    S.digT += Math.min(0.05, S._dt || 0.016);
+    p.drilling = true;
+    p.face = tr > p.y ? "down" : tr < p.y ? "up" : (tc < p.x ? "left" : "right");
+    S.damage[key] = Math.min(1, S.digT / total);
+    // 드릴 연출
+    D.audio.dig(hard > 1.8);
+    const ang = DIRS[p.face] || [0, 1];
+    for (let i = 0; i < 2; i++) {
+      addPart({
+        t: "spark", x: tc + 0.5 + (Math.random() - 0.5) * 0.5, y: tr + 0.5 + (Math.random() - 0.5) * 0.5,
+        vx: ang[0] * (1 + Math.random()) + (Math.random() - 0.5) * 2,
+        vy: ang[1] * (1 + Math.random()) + (Math.random() - 0.5) * 2 - 0.4,
+        color: Math.random() < 0.4 ? "#ffe9a8" : "#c9a06a", size: 1 + Math.random() * 2,
+        life: 0.25 + Math.random() * 0.3, max: 0.5
+      });
+    }
+
+    if (S.digT >= total) {
+      finishDig(tc, tr, k, ore);
+    }
+  }
+
+  function finishDig(tc, tr, k, ore) {
+    const p = S.pod;
+    const st = D.statsFor();
+    const dir = tr > p.y ? "down" : tr < p.y ? "up" : "side";
+    const dc = (0.55 + 0.4 * (k === K.ROCK ? 2.2 : (ore ? ore.hard : 1))) * (dir === "up" ? 1.7 : dir === "side" ? 1.1 : 1);
+    S.fuel = Math.max(0, S.fuel - fuelCost(dc));
+    S.digT = 0; S.digTarget = null;
+    S.digs++;
+    if (k === K.GAS) {
+      setTile(tc, tr, K.EMPTY);
+      S.codex.hazard.gas = true;
+      burst(tc, tr, 16, "#8fe8a0", "smoke", 2.6);
+      setTimeout(() => {
+        if (S.screen !== "game") return;
+        explodeAt(tc, tr, 1.7, { gas: true, dmg: 26, silent: false });
+      }, 260);
+      D.audio.hurt();
+      return;
+    }
+    if (k === K.CORE) {
+      coreHit(tc, tr);
+      return;
+    }
+    if (k === K.VAULT || ore) {
+      collect(tc, tr, k === K.VAULT ? D.ORES.findIndex(o => o.id === "relic") : S.grid.o[tr * S.grid.w + tc], k === K.VAULT);
+    }
+    // 낙석 예고
+    const above = tr - 1;
+    if (tileAt(tc, above) === K.UNSTABLE) {
+      setTile(tc, above, K.UNSTABLE);
+      armRock(tc, above);
+    }
+    setTile(tc, tr, K.EMPTY);
+    burst(tc, tr, k === K.ROCK ? 9 : 6, k === K.ROCK ? "#aab6bb" : "#b48a58", "spark", 2.2);
+    D.audio.breakRock();
+    if (S.mods.rocks && Math.random() < 0.12 * S.mods.rocks) {
+      // 균열 지대: 추가 낙석
+      if (tileAt(tc, tr - 2) === K.DIRT) armRock(tc, tr - 2);
+    }
+    moveTo(tc, tr);
+    S.moveCd = Math.max(S.moveCd, 0.05);
+    updateDepth();
+  }
+
+  function collect(tc, tr, oi, vault) {
+    const ore = D.ORES[oi] || D.ORES[0];
+    const st = D.statsFor();
+    const room = st.maxCargo - S.cargo.length;
+    S.codex.ore[ore.id] = true;
+    if (vault) S.codex.hazard.vault = true;
+    if (ore.id === "relic") {
+      S.relics++;
+      if (S.relics >= 5 && !S.ach.relic5) { S.ach.relic5 = true; D.ui.achieve("relic5"); }
+    }
+    if (S.daily) {
+      try {
+        const k = "dcm_daily_best_" + D.dailySeed();
+        if (S.deepest > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, S.deepest);
+      } catch (e) {}
+    }
+    if (room < ore.w) {
+      floatText(tc, tr, "가방 가득", "#ff8a6a", 13);
+      D.audio.deny();
+      if (vault) S.cargo.push({ id: ore.id, value: ore.value }); // 금고는 강제 회수(가방 초과 허용)
+      return;
+    }
+    for (let i = 0; i < ore.w; i++) S.cargo.push({ id: ore.id, value: ore.value });
+    const n = S.cargo.length;
+    addPart({
+      t: "gem", x: tc + 0.5, y: tr + 0.5, ore: ore,
+      tx: S.pod.x + 0.5, ty: S.pod.y + 0.5, life: 0.45, max: 0.45, size: D.render.ts() * 0.5
+    });
+    D.audio.collect(n);
+    floatText(tc, tr, "+" + ore.name, ore.light, 14);
+    S.pod.magnet = 1;
+    D.ui.syncHud();
+  }
+  D.collect = collect;
+
+  function updateDepth() {
+    const d = Math.round(D.depthOfRow(S.pod.y));
+    S.depth = d;
+    if (d > S.deepest) {
+      S.deepest = d;
+      if (d > (S.best || 0)) S.best = d;
+      checkDepthAch(d);
+    }
+    if (S.pod.y > D.SKY + 1) {
+      const b = D.biomeAt(d);
+      S.codex.biome[b.id] = true;
+    }
+    if (d < S.deepest) { /* descending back */ }
+    D.ui.syncHud();
+    // 승강구 해금
+    D.LIFTS.forEach(l => {
+      if (!S.unlocked[l.depth] && Math.abs(S.pod.x - l.col) <= 1 && Math.abs(S.pod.y - (l.row + 1)) <= 1) {
+        S.unlocked[l.depth] = true;
+        toast(l.name + " 해금 — 여기서 지상으로 바로 오를 수 있습니다", "good");
+        D.audio.lift();
+        D.ui.syncHud();
+        D.saveMeta();
+      }
+    });
+    // 심연 확장
+    if (S.endless && S.pod.y > S.grid.h - 10) extendGrid();
+  }
+
+  function checkDepthAch(d) {
+    const unlock = (id) => { if (!S.ach[id]) { S.ach[id] = true; D.ui.achieve(id); } };
+    if (d >= 100) unlock("d100");
+    if (d >= 200) unlock("d200");
+    if (d >= 300) unlock("d300");
+    if (d >= 400) unlock("d400");
+    if (Object.keys(S.unlocked).filter(k => S.unlocked[k]).length >= 4) unlock("lift4");
+    if (Object.keys(S.codex.ore).length >= D.ORES.length) unlock("ore_all");
+    D.saveMeta();
+  }
+
+  function armRock(c, r) {
+    const key = c + "," + r;
+    if (S.armed[key]) return;
+    S.armed[key] = { t: 0.9 };
+    if (!S._rockToast || S.time - S._rockToast > 4) {
+      toast("낙석이 흔들립니다 — 물러나세요", "warn");
+      S._rockToast = S.time;
+    }
+    D.audio.warn();
+  }
+
+  function explodeAt(c, r, radius, opt) {
+    opt = opt || {};
+    const R2 = radius * radius;
+    const destroyed = [];
+    for (let dr = -3; dr <= 3; dr++) {
+      for (let dc = -3; dc <= 3; dc++) {
+        if (dc * dc + dr * dr > R2 + 0.6) continue;
+        const cc = c + dc, rr = r + dr;
+        if (cc < 2 || cc >= S.grid.w - 2 || rr < D.SKY || rr >= S.grid.h - 1) continue;
+        const k = tileAt(cc, rr);
+        if (k === K.BEDROCK || k === K.CORE || k === K.LIFT) continue;
+        const ore = oreAt(cc, rr);
+        if (k === K.ORE || k === K.VAULT) {
+          collect(cc, rr, k === K.VAULT ? D.ORES.findIndex(o => o.id === "relic") : S.grid.o[rr * S.grid.w + cc], k === K.VAULT);
+        }
+        destroySilent(cc, rr);
+        destroyed.push([cc, rr]);
+      }
+    }
+    // 연출
+    S.shake = 14;
+    for (let i = 0; i < 26; i++) {
+      const a = Math.random() * Math.PI * 2, v = Math.random() * 5 + 1;
+      addPart({
+        t: "spark", x: c + 0.5, y: r + 0.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        color: opt.gas ? "#a8ffb8" : (Math.random() < 0.5 ? "#ffd06b" : "#ff7a3a"),
+        size: 2 + Math.random() * 3, life: 0.4 + Math.random() * 0.5, max: 0.9
+      });
+    }
+    for (let i = 0; i < 10; i++) {
+      addPart({ t: "smoke", x: c + 0.5, y: r + 0.5, vx: (Math.random() - 0.5) * 3, vy: -Math.random() * 2, color: "#5a5750", size: 4 + Math.random() * 5, life: 0.8 + Math.random() * 0.6, max: 1.4 });
+    }
+    addPart({ t: "ring", x: c + 0.5, y: r + 0.5, size: radius * 2.4 * D.render.ts(), color: "#ffd06b", life: 0.45, max: 0.45, vx: 0, vy: 0 });
+    D.audio.explode();
+    // 피해
+    const dist = Math.sqrt((S.pod.x - c) ** 2 + (S.pod.y - r) ** 2);
+    if (dist < radius + 0.8) damage(opt.dmg || 18, opt.gas ? "가스 폭발" : "폭발");
+    S.bugs.forEach(b => {
+      const bd = Math.sqrt((b.x - c) ** 2 + (b.y - r) ** 2);
+      if (bd < radius + 0.8) {
+        b.hp -= 4;
+        if (b.hp <= 0) killBug(b);
+      }
+    });
+    S.golems.forEach(b => {
+      const bd = Math.sqrt((b.x - c) ** 2 + (b.y - r) ** 2);
+      if (bd < radius + 0.8) b.hp -= 4;
+    });
+    // 낙석 유발
+    destroyed.forEach(([cc, rr]) => {
+      if (tileAt(cc, rr - 1) === K.UNSTABLE) armRock(cc, rr - 1);
+      if (tileAt(cc, rr - 1) === K.ROCK && Math.random() < 0.3) armRock(cc, rr - 1);
+    });
+  }
+  D.explodeAt = explodeAt;
+
+  function destroySilent(c, r) {
+    setTile(c, r, K.EMPTY);
+  }
+
+  function damage(n, src) {
+    if (n <= 0) return;
+    const p = S.pod;
+    if (S.screen !== "game" || S.rescueT > 0) return;
+    if (S.invT > 0) return;
+    S.invT = 0.55;
+    p.hp = Math.max(0, p.hp - n);
+    p.hurtFlash = 0.35;
+    S.noHitTrip = false;
+    S.shake = Math.max(S.shake, 8);
+    D.audio.hurt();
+    floatText(p.x, p.y - 0.3, "-" + Math.round(n), "#ff6a5a", 16);
+    D.ui.syncHud();
+    if (p.hp <= 0) rescue(src || "선체 파손");
+  }
+  D.damage = damage;
+
+  function rescue(reason) {
+    if (S.rescueT > 0) return;
+    S.rescueT = 1;
+    D.audio.rescue();
+    D.saveMeta();
+    const lost = Math.ceil(S.cargo.length * 0.4);
+    for (let i = 0; i < lost; i++) S.cargo.pop();
+    // 화면 흔들림 + 암전
+    D.ui.showRescue(reason, lost);
+    S.pod.hp = Math.max(1, Math.round(S.pod.maxHp * 0.5));
+    S.fuel = Math.max(0, Math.round(S.maxFuel * 0.4));
+    S.bugs.forEach(b => { b.cd = Math.max(b.cd, 4); });
+  }
+  D.rescue = rescue;
+
+  D.reviveAtSurface = function () {
+    const p = S.pod;
+    p.x = Math.floor(D.W / 2); p.y = D.SKY - 1;
+    p.hp = p.maxHp; p.hurtFlash = 0;
+    S.fuel = S.maxFuel;
+    S.rescueT = 0;
+    S.screen = "game";
+    D.ui.showScreen("game");
+    D.ui.syncAll();
+    D.audio.bgm("surface");
+  };
+
+  function killBug(b) {
+    S.bugs = S.bugs.filter(x => x !== b);
+    S.bugsKilled++;
+    S.totalGold += 40; S.gold += 40;
+    floatText(b.x, b.y, "+40", "#8dffc0", 14);
+    burst(b.x, b.y, 8, "#3fd07a", "spark", 2);
+    D.audio.coin();
+    if (S.bugsKilled >= 10 && !S.ach.bug10) { S.ach.bug10 = true; D.ui.achieve("bug10"); }
+    D.ui.syncHud();
+  }
+
+  // ── 코어 ───────────────────────────────────────────────
+  let coreHp = 0;
+  function coreHit(c, r) {
+    coreHp += 1;
+    S.shake = 20;
+    burst(c, r, 20, "#ffe9a8", "spark", 3.5);
+    D.audio.explode();
+    if (coreHp >= 3) {
+      setTile(c, r, K.EMPTY);
+      S.ach.core = true;
+      S.endingShown = true;
+      S.endless = true;
+      S.best = Math.max(S.best, 500);
+      D.saveMeta();
+      D.audio.ending();
+      D.ui.showEnding();
+    } else {
+      floatText(c, r, "코어 균열 " + coreHp + "/3", "#ffe9a8", 16);
+    }
+  }
+
+  function extendGrid() {
+    const add = 60;
+    const W = S.grid.w, H = S.grid.h;
+    const nk = new Uint8Array(W * (H + add));
+    const no = new Uint8Array(W * (H + add)).fill(255);
+    const nv = new Uint8Array(W * (H + add));
+    nk.set(S.grid.k); no.set(S.grid.o); nv.set(S.grid.v);
+    const rnd = D.rng((S.grid.seed ^ (H * 7919)) >>> 0);
+    for (let r = H; r < H + add; r++) {
+      for (let c = 0; c < W; c++) {
+        const i = r * W + c;
+        let k = K.DIRT;
+        if (c < 2 || c >= W - 2) k = K.BEDROCK;
+        else if (r === H + add - 1) k = K.BEDROCK;
+        else {
+          const rr = rnd();
+          if (rr < 0.1) k = K.EMPTY;
+          else if (rr < 0.2) k = K.ROCK;
+          else if (rr < 0.24) k = K.LAVA;
+          else if (rr < 0.27) k = K.GAS;
+          else if (rr < 0.31) k = K.UNSTABLE;
+        }
+        nk[i] = k;
+        nv[i] = (rnd() * 4) | 0;
+        if (k === K.DIRT || k === K.ROCK) {
+          if (rnd() < 0.1) {
+            const deep = H + add - r;
+            const oi = deep < 20 ? 8 : 9;
+            nk[i] = K.ORE; no[i] = oi;
+          }
+        }
+      }
+    }
+    S.grid.k = nk; S.grid.o = no; S.grid.v = nv; S.grid.h = H + add;
+    toast("심연이 더 깊어집니다 — " + ((S.grid.h - D.SKY) * 5) + "m", "info");
+  }
+
+  // ── 소나/폭약/귀환 ───────────────────────────────────
+  D.sonar = function () {
+    if (S.screen !== "game" || S.paused) return;
+    const st = D.statsFor();
+    if (S.fuel < 10) { toast("연료가 부족합니다", "warn"); D.audio.deny(); return; }
+    if (S.sonar.t > 0.4) return;
+    S.fuel -= 10;
+    S.sonar = { t: 1, radius: st.sonar };
+    D.audio.sonar();
+    S.lightBoost = 1;
+    D.ui.syncHud();
+  };
+
+  D.dynamite = function () {
+    if (S.screen !== "game" || S.paused) return;
+    if (S.dyn <= 0) { toast("다이너마이트가 없습니다 — 지상에서 보급하세요", "warn"); D.audio.deny(); return; }
+    const p = S.pod;
+    S.dyn--;
+    S.dynUsed++;
+    if (S.dynUsed >= 10 && !S.ach.dyn10) { S.ach.dyn10 = true; D.ui.achieve("dyn10"); }
+    addPart({ t: "spark", x: p.x + 0.5, y: p.y + 0.5, vx: 0, vy: 0, color: "#ffcf6b", size: 3, life: 1.1, max: 1.1 });
+    floatText(p.x, p.y - 0.4, "3", "#ffcf6b", 16);
+    const c = p.x, r = p.y;
+    S.fuse = { c: c, r: r, t: 1.15 };
+    D.audio.tick(1);
+    S.dynCd = 1.3;
+    D.ui.syncHud();
+  };
+
+  D.returnHome = function () {
+    if (S.screen !== "game" || S.paused) return;
+    const p = S.pod;
+    // 승강구 위인가?
+    let atLift = 0;
+    D.LIFTS.forEach(l => {
+      if (S.unlocked[l.depth] && Math.abs(p.x - l.col) <= 1 && Math.abs(p.y - (l.row + 1)) <= 1) atLift = l.depth;
+    });
+    if (atLift) {
+      S.liftFx = 1;
+      D.audio.lift();
+      S.paused = true;
+      D.ui.openLift(atLift);
+      return;
+    }
+    if (S.beacons <= 0) {
+      toast("비콘을 이미 사용했습니다 — 승강구를 찾거나 직접 올라오세요", "warn");
+      D.audio.deny();
+      return;
+    }
+    const lossN = Math.ceil(S.cargo.length * 0.3);
+    for (let i = 0; i < lossN; i++) S.cargo.pop();
+    S.beacons--;
+    D.audio.lift();
+    teleportHome("긴급 귀환" + (lossN ? " · 화물 " + lossN + "칸 손실" : ""));
+  };
+
+  D.liftTravel = function (depth) {
+    const p = S.pod;
+    if (!depth) {
+      p.x = Math.floor(D.W / 2); p.y = D.SKY - 1;
+    } else {
+      const l = D.LIFTS.find(x => x.depth === depth);
+      if (!l || !S.unlocked[depth]) return;
+      p.x = l.col; p.y = l.row + 1;
+    }
+    p.ox = 0; p.oy = 0;
+    S.parts.push({ t: "ring", x: p.x + 0.5, y: p.y + 0.5, size: 300, color: "#fff3c0", life: 0.7, max: 0.7, vx: 0, vy: 0 });
+    if (!depth) { S.fuel = S.maxFuel; D.audio.bgm("surface"); }
+    updateDepth();
+    D.ui.syncAll();
+    toast(depth ? "승강구 " + depth + "m로 이동" : "지상 기지로 복귀", "good");
+  };
+
+  function teleportHome(label) {
+    const p = S.pod;
+    p.x = Math.floor(D.W / 2); p.y = D.SKY - 1;
+    p.ox = 0; p.oy = 0; p.face = "down";
+    S.fuel = S.maxFuel;
+    S.parts.push({ t: "ring", x: p.x + 0.5, y: p.y + 1, size: 400, color: "#fff3c0", life: 0.7, max: 0.7, vx: 0, vy: 0 });
+    toast(label, "good");
+    D.audio.bgm("surface");
+    updateDepth();
+    D.ui.syncAll();
+  }
+
+  // ── 정산/상점 ─────────────────────────────────────────
+  function surfaceTick(dt) {
+    const p = S.pod;
+    const atSurface = p.y <= D.SKY - 1;
+    if (!atSurface) return;
+    if (S.cargo.length && !S.sellQueue) {
+      S.sellQueue = S.cargo.slice();
+      S.cargo = [];
+      S.sellIdx = 0;
+      S.sellTimer = 0.15;
+      D.ui.syncHud();
+    }
+    if (S.sellQueue) {
+      S.sellTimer -= dt;
+      if (S.sellTimer <= 0) {
+        if (S.sellIdx < S.sellQueue.length) {
+          const ore = D.ORES.find(o => o.id === S.sellQueue[S.sellIdx].id) || { value: 20, name: "광물", light: "#ffe9a8" };
+          const val = Math.round(S.sellQueue[S.sellIdx].value * (S.mods.value || 1));
+          S.gold += val; S.totalGold += val;
+          D.audio.sell(S.sellIdx);
+          D.audio.coin();
+          addPart({ t: "text", x: p.x + 0.5, y: p.y - 0.2 - (S.sellIdx % 3) * 0.1, txt: "+" + val + "G", color: "#ffd76a", size: 16, life: 1.1, max: 1.1, vy: -0.9 });
+          addPart({ t: "spark", x: p.x + 0.5, y: p.y, vx: (Math.random() - 0.5) * 3, vy: -Math.random() * 2, color: "#ffd76a", size: 2, life: 0.6, max: 0.6 });
+          S.sellIdx++;
+          S.sellTimer = 0.16;
+          if (S.sellIdx === 1 && !S.ach.first_sale) { S.ach.first_sale = true; D.ui.achieve("first_sale"); }
+          if (S.totalGold >= 10000 && !S.ach.gold10k) { S.ach.gold10k = true; D.ui.achieve("gold10k"); }
+          if (S.totalGold >= 50000 && !S.ach.gold50k) { S.ach.gold50k = true; D.ui.achieve("gold50k"); }
+          D.ui.syncHud();
+        } else {
+          S.sellQueue = null;
+          D.saveMeta();
+          D.ui.syncAll();
+        }
+      }
+    }
+    // 보급/수리
+    if (S.fuel < S.maxFuel) S.fuel = Math.min(S.maxFuel, S.fuel + 40 * dt);
+    if (S.pod.hp < S.pod.maxHp) S.pod.hp = Math.min(S.pod.maxHp, S.pod.hp + 22 * dt);
+    if (S.dyn < D.statsFor().dynMax && S.dyn < S.maxDyn) S.dyn = Math.min(S.maxDyn, S.dyn + 0.6 * dt);
+    if (S.beacons < 1) S.beacons = Math.min(1, S.beacons + 0.2 * dt);
+    if (!S.sellQueue && S.cargo.length === 0 && S.deepest >= 150 && S.noHitTrip && !S.ach.nohit) {
+      S.ach.nohit = true; D.ui.achieve("nohit");
+    }
+    if (S.deepest >= 300 && !S.ach.deep_trip) { S.ach.deep_trip = true; D.ui.achieve("deep_trip"); }
+    S.dyn = Math.round(S.dyn * 10) / 10;
+    if (S.dyn > S.maxDyn) S.dyn = S.maxDyn;
+    S.dynIts = true;
+  }
+
+  // ── 업데이트 ─────────────────────────────────────────
+  D.update = function (dt) {
+    if (S.screen !== "game") return;
+    if (S.paused) return;
+    S.time += dt;
+    S._dt = dt;
+    const p = S.pod;
+    if (!p) return;
+
+    // 트윈/연출
+    p.ox *= Math.max(0, 1 - dt * 26);
+    p.oy *= Math.max(0, 1 - dt * 26);
+    p.moving = Math.abs(p.ox) + Math.abs(p.oy) > 1.2;
+    p.thrust = Math.max(0, p.thrust - dt * 3.2);
+    p.hurtFlash = Math.max(0, p.hurtFlash - dt);
+    S.shake = Math.max(0, S.shake - dt * 26);
+    p.magnet = Math.max(0, p.magnet - dt * 2.6);
+    S.moveCd = Math.max(0, S.moveCd - dt);
+    if (S.invT > 0) S.invT -= dt;
+    if (S.dynCd > 0) S.dynCd -= dt;
+
+    // 입력 유지
+    if (D.ui && D.ui.heldDir) {
+      if (p.drilling) {
+        // 같은 방향 유지 시 계속 굴착
+        D.tryInput(D.ui.heldDir);
+      } else {
+        D.tryInput(D.ui.heldDir);
+      }
+    } else {
+      p.drilling = false;
+      if (S.digTarget) { S.digT = 0; S.digTarget = null; }
+    }
+
+    // 자동 낙하
+    if (!D.ui.heldDir && !S.selling) {
+      S.fallCd -= dt;
+      if (S.fallCd <= 0 && p.y > D.SKY - 1) {
+        const bk = tileAt(p.x, p.y + 1);
+        if (bk === K.EMPTY) {
+          S.fuel = Math.max(0, S.fuel - fuelCost(0.18));
+          p.y += 1; p.oy -= D.render.ts(); p.face = "down";
+          S.fallCd = 0.14;
+          updateDepth();
+        } else {
+          S.fallCd = 0.1;
+        }
+      }
+    }
+
+    // 연료 소진
+    if (S.fuel <= 0.01) {
+      S.fuel = 0;
+      S.emptyT = (S.emptyT || 0) + dt;
+      if (S.emptyT > 2.4) damage(6 * dt * 3, "연료 고갈");
+      if (S.emptyT > 0.05 && !S.fuelWarned) { S.fuelWarned = true; toast("연료 고갈 — 선체가 손상됩니다", "warn"); D.audio.warn(); }
+    } else {
+      S.emptyT = 0; S.fuelWarned = false;
+    }
+
+    // 낙석
+    for (const key in S.armed) {
+      const a = S.armed[key];
+      a.t -= dt;
+      if (a.t <= 0) {
+        const [c, r] = key.split(",").map(Number);
+        if (tileAt(c, r) === K.UNSTABLE) {
+          setTile(c, r, K.EMPTY);
+          S.falls.push({ c: c, r: r, y: r, vy: 0 });
+          D.audio.breakRock();
+        }
+        delete S.armed[key];
+      }
+    }
+    S.falls.forEach(f => {
+      f.vy += dt * 22;
+      f.y += f.vy * dt;
+      const below = Math.floor(f.y + 1);
+      if (below >= S.grid.h || tileAt(f.c, below) !== K.EMPTY) {
+        f.done = true;
+        if (tileAt(f.c, below) !== K.BEDROCK) setTile(f.c, below, K.RUBBLE);
+        if (Math.abs(S.pod.x - f.c) <= 0 && Math.abs(S.pod.y - below) <= 1) damage(14, "낙석");
+        burst(f.c, below, 8, "#9a8a7a", "spark", 2);
+        S.shake = Math.max(S.shake, 6);
+      }
+    });
+    S.falls = S.falls.filter(f => !f.done);
+
+    // 폭약
+    if (S.fuse) {
+      S.fuse.t -= dt;
+      if (S.fuse.t <= 0) {
+        const f = S.fuse; S.fuse = null;
+        explodeAt(f.c, f.r, 2.15, { dmg: 12 });
+      }
+    }
+
+    // 딱정벌레
+    S.bugs.forEach(b => {
+      const dist = Math.max(Math.abs(b.x - p.x), Math.abs(b.y - p.y));
+      if (dist > 6) return;
+      S.codex.hazard.bug = true;
+      b.cd -= dt;
+      if (b.cd > 0) return;
+      b.cd = 0.95;
+      const dx = p.x - b.x, dy = p.y - b.y;
+      if (Math.abs(dx) + Math.abs(dy) <= 1) {
+        damage(7, "딱정벌레");
+        return;
+      }
+      let mx = 0, my = 0;
+      if (Math.abs(dx) > Math.abs(dy)) mx = Math.sign(dx); else my = Math.sign(dy);
+      if (tileAt(b.x + mx, b.y + my) === K.EMPTY) { b.x += mx; b.y += my; b.face = mx || b.face; }
+      else {
+        const alt = Math.random() < 0.5;
+        const ax = alt ? Math.sign(dx) : 0, ay = alt ? 0 : Math.sign(dy);
+        if ((ax || ay) && tileAt(b.x + ax, b.y + ay) === K.EMPTY) { b.x += ax; b.y += ay; b.face = ax || b.face; }
+      }
+    });
+
+    // 골렘
+    S.golems.forEach(b => {
+      const dist = Math.max(Math.abs(b.x - p.x), Math.abs(b.y - p.y));
+      if (dist > 7) return;
+      S.codex.hazard.golem = true;
+      if (b.hp <= 0) { b.dead = true; return; }
+      b.cd -= dt;
+      if (b.cd > 0) return;
+      b.cd = 1.9;
+      const dx = p.x - b.x, dy = p.y - b.y;
+      if (Math.abs(dx) + Math.abs(dy) <= 1) {
+        damage(20, "고대 골렘");
+        return;
+      }
+      const mx = Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0;
+      const my = mx === 0 ? Math.sign(dy) : 0;
+      if (tileAt(b.x + mx, b.y + my) === K.EMPTY) { b.x += mx; b.y += my; b.face = mx || b.face; }
+    });
+    S.golems.forEach(b => {
+      if (b.hp <= 0 && !b.dead) {
+        b.dead = true;
+        S.totalGold += 300; S.gold += 300;
+        floatText(b.x, b.y, "+300", "#ffd76a", 18);
+        burst(b.x, b.y, 18, "#f0c060", "spark", 3);
+        if (!S.ach.golem1) { S.ach.golem1 = true; D.ui.achieve("golem1"); }
+        D.audio.coin();
+      }
+    });
+    S.golems = S.golems.filter(b => !b.dead);
+
+    // 드릴 중 대상 확인
+    if (S.digTarget) {
+      const [c, r] = S.digTarget.split(",").map(Number);
+      const k = tileAt(c, r);
+      if (k === K.EMPTY) { S.digTarget = null; S.digT = 0; p.drilling = false; }
+    }
+
+    // 파티클
+    S.parts.forEach(q => {
+      q.life -= dt;
+      if (q.t === "gem") {
+        const t = 1 - Math.max(0, q.life / q.max);
+        const ease = t * t;
+        q.x = q.x + ((S.pod.x + 0.5) - q.x) * Math.min(1, dt * 14);
+        q.y = q.y + ((S.pod.y + 0.5) - q.y) * Math.min(1, dt * 14);
+        q.size = D.render.ts() * 0.5 * (1 - ease * 0.5);
+      } else if (q.t === "ring") {
+        // 크기만
+      } else if (q.t === "text") {
+        q.y += q.vy * dt;
+      } else {
+        q.x += (q.vx || 0) * dt;
+        q.y += (q.vy || 0) * dt;
+        q.vy = (q.vy || 0) + dt * 3;
+        q.vx = (q.vx || 0) * (1 - dt * 1.4);
+      }
+    });
+    S.parts = S.parts.filter(q => q.life > 0);
+
+    // 소나
+    if (S.sonar.t > 0) S.sonar.t = Math.max(0, S.sonar.t - dt * 0.5);
+
+    // 표면 정산
+    surfaceTick(dt);
+
+    // 카메라
+    const ts = D.render.ts();
+    const sz = D.render.size();
+    const pxc = (p.x + 0.5) * ts, pyc = (p.y + 0.5) * ts;
+    let tx = pxc - sz.w / 2;
+    let ty = pyc - sz.h * 0.52;
+    const worldW = S.grid.w * ts;
+    if (worldW <= sz.w) tx = (worldW - sz.w) / 2;
+    else tx = Math.max(0, Math.min(worldW - sz.w, tx));
+    ty = Math.max(-ts * 2.2, Math.min(S.grid.h * ts - sz.h, ty));
+    S.cam.x += (tx - S.cam.x) * Math.min(1, dt * 7.5);
+    S.cam.y += (ty - S.cam.y) * Math.min(1, dt * 7.5);
+
+    if (!S.screenShake) S.screenShake = 0;
+    S.screenShake = S.shake;
+
+    // 자동 저장
+    S.saveT = (S.saveT || 0) + dt;
+    if (S.saveT > 6) { S.saveT = 0; D.saveRun(); }
+  };
+
+  D.buyUpgrade = function (id) {
+    const lv = D.upLvl(id);
+    const def = UP(id);
+    if (lv >= def.levels.length) return false;
+    const cost = def.cost[lv - 1];
+    if (S.gold < cost) { D.audio.deny(); toast("골드가 부족합니다 · " + (cost - S.gold) + "G 남음", "warn"); return false; }
+    S.gold -= cost;
+    S.upgrades[id] = lv + 1;
+    const st = D.statsFor();
+    if (id === "hull") { const d = st.maxHp - S.pod.maxHp; S.pod.maxHp = st.maxHp; S.pod.hp = Math.min(st.maxHp, S.pod.hp + Math.max(0, d)); }
+    if (id === "fuel") { S.maxFuel = st.maxFuel; S.fuel = Math.min(S.maxFuel, S.fuel + 20); }
+    if (id === "util") { S.maxDyn = st.dynMax; S.dyn = Math.min(S.maxDyn, S.dyn + 1); }
+    D.audio.upgrade();
+    D.saveMeta();
+    D.ui.syncHud();
+    D.ui.renderShop();
+    toast(def.name + " 강화 — " + def.levels[lv].label, "good");
+    return true;
+  };
+
+  D.refillDyn = function () {
+    const st = D.statsFor();
+    S.dyn = st.dynMax;
+    S.maxDyn = st.dynMax;
+    D.ui.syncHud();
+  };
+
+  D.dailySeed = function () {
+    const d = new Date();
+    const s = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    return (s ^ 0x5f3759df) >>> 0;
+  };
+  D.dailyMods = function () {
+    const seed = D.dailySeed();
+    const rnd = D.rng(seed);
+    const mods = {};
+    const picks = [];
+    const pool = D.DAILY_MODS.slice();
+    for (let i = 0; i < 2; i++) {
+      const idx = Math.floor(rnd() * pool.length);
+      picks.push(pool.splice(idx, 1)[0]);
+    }
+    picks.forEach(p => {
+      if (p.value) mods.value = p.value;
+      if (p.fuel) mods.fuel = p.fuel;
+      if (p.rocks) mods.rocks = p.rocks;
+      if (p.bugs) mods.bugs = p.bugs;
+      if (p.sonar) mods.sonar = p.sonar;
+      if (p.dig) mods.dig = p.dig;
+    });
+    mods.list = picks;
+    mods.name = picks.map(p => p.name).join(" · ");
+    mods.desc = picks.map(p => p.desc).join(" / ");
+    return mods;
+  };
+})(window.DCM);
