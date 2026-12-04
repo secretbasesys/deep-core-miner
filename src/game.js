@@ -184,6 +184,8 @@ window.DCM = window.DCM || {};
     S.parts = []; S.falls = []; S.damage = {}; S.armed = {};
     S.sonar = { t: 0, radius: 0 };
     S.bugs = []; S.golems = [];
+    S.sellQueue = null; S.digTarget = null; S.digT = 0; S.fuse = null;
+    S.fuelWarned = false; S.emptyT = 0; S.rescueT = 0; S.invT = 0;
     S.time = 0; S.deepest = 0; S.depth = 0;
     S.bugsKilled = 0; S.relics = 0; S.noHitTrip = true;
     S.endingShown = false;
@@ -230,6 +232,7 @@ window.DCM = window.DCM || {};
       S.bugs = []; S.golems = [];
       spawnEnemies();
       S.screen = "game";
+      S.depth = Math.round(D.depthOfRow(S.pod.y));
       D.audio.bgm("cave");
       D.ui.showScreen("game");
       D.ui.syncAll();
@@ -242,7 +245,7 @@ window.DCM = window.DCM || {};
 
   function spawnEnemies() {
     const rnd = D.rng(S.seed ^ 0x9e3779b9);
-    const bugCount = Math.round(14 * (S.mods.bugs || 1));
+    const bugCount = Math.round(11 * (S.mods.bugs || 1));
     for (let i = 0; i < bugCount; i++) {
       for (let tries = 0; tries < 60; tries++) {
         const c = 3 + ((rnd() * (D.W - 6)) | 0);
@@ -397,6 +400,7 @@ window.DCM = window.DCM || {};
     const dir = tr > p.y ? "down" : tr < p.y ? "up" : "side";
     const dc = (0.55 + 0.4 * (k === K.ROCK ? 2.2 : (ore ? ore.hard : 1))) * (dir === "up" ? 1.7 : dir === "side" ? 1.1 : 1);
     S.fuel = Math.max(0, S.fuel - fuelCost(dc));
+    S.hitstop = Math.max(S.hitstop || 0, 0.035);
     S.digT = 0; S.digTarget = null;
     S.digs++;
     if (k === K.GAS) {
@@ -472,11 +476,25 @@ window.DCM = window.DCM || {};
 
   function updateDepth() {
     const d = Math.round(D.depthOfRow(S.pod.y));
+    const bNow = D.biomeAt(d);
+    if (S._biome !== bNow.id) {
+      if (S._biome && d > 0) {
+        toast(bNow.name + " · " + d + "m", "info");
+        D.audio.warn();
+      }
+      S._biome = bNow.id;
+    }
     S.depth = d;
     if (d > S.deepest) {
       S.deepest = d;
       if (d > (S.best || 0)) S.best = d;
       checkDepthAch(d);
+      if (S.daily) {
+        try {
+          const k = "dcm_daily_best_" + D.dailySeed();
+          if (d > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, d);
+        } catch (e) {}
+      }
     }
     if (S.pod.y > D.SKY + 1) {
       const b = D.biomeAt(d);
@@ -541,6 +559,7 @@ window.DCM = window.DCM || {};
     }
     // 연출
     S.shake = 14;
+    S.hitstop = 0.11;
     for (let i = 0; i < 26; i++) {
       const a = Math.random() * Math.PI * 2, v = Math.random() * 5 + 1;
       addPart({
@@ -1061,6 +1080,10 @@ window.DCM = window.DCM || {};
     D.ui.syncHud();
   };
 
+  D.todayKey = function () {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
   D.dailySeed = function () {
     const d = new Date();
     const s = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();

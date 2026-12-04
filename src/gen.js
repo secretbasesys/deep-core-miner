@@ -36,7 +36,7 @@ window.DCM = window.DCM || {};
 
   D.makeGrid = function (seed, mod) {
     mod = mod || {};
-    const W = D.W, H = D.MAX_ROW + 2;
+    const W = D.W, H = D.MAX_ROW + 7;
     const rnd = D.rng(seed);
     const g = {
       w: W, h: H,
@@ -66,7 +66,7 @@ window.DCM = window.DCM || {};
     for (let c = 0; c < W; c++) { set(c, H - 1, D.K.BEDROCK); set(c, 0, D.K.EMPTY); }
 
     // 암반(ROCK) 덩어리 — 깊을수록 많고 단단
-    for (let i = 0; i < 130; i++) {
+    for (let i = 0; i < 95; i++) {
       let c = 3 + ((rnd() * (W - 6)) | 0);
       let r = D.SKY + 2 + ((rnd() * (H - D.SKY - 6)) | 0);
       const len = 4 + ((rnd() * 14) | 0);
@@ -78,10 +78,10 @@ window.DCM = window.DCM || {};
     }
 
     // 단단한 지층 띠 — 25m마다 암반 층
-    for (let r = D.SKY + 6; r < H - 6; r += 9) {
+    for (let r = D.SKY + 7; r < H - 6; r += 12) {
       const gap = 4 + ((rnd() * (W - 10)) | 0);
       for (let c = 3; c < W - 3; c++) {
-        if (get(c, r) === D.K.DIRT && (c < gap - 6 || c > gap + 6 || rnd() < 0.35)) set(c, r, D.K.ROCK);
+        if (get(c, r) === D.K.DIRT && (c < gap - 4 || c > gap + 4 || rnd() < 0.2)) set(c, r, D.K.ROCK);
       }
     }
 
@@ -111,8 +111,8 @@ window.DCM = window.DCM || {};
     // 광맥 — 광물별 깊이대에 덩어리로
     D.ORES.forEach((ore, oi) => {
       let count;
-      if (ore.id === "copper") count = 12;
-      else if (ore.id === "coal") count = 10;
+      if (ore.id === "copper") count = 9;
+      else if (ore.id === "coal") count = 8;
       else if (ore.id === "relic") count = 5;
       else count = [0, 0, 7, 6, 5, 6, 4, 4, 3, 0][oi] || 5;
       for (let i = 0; i < count; i++) {

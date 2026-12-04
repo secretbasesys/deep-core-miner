@@ -20,9 +20,10 @@ window.DCM = window.DCM || {};
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = cv.clientWidth; H = cv.clientHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    lightCv.width = cv.width; lightCv.height = cv.height;
+    lightCv.width = Math.max(1, Math.round(cv.width / 2));
+    lightCv.height = Math.max(1, Math.round(cv.height / 2));
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    lg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lg.setTransform(dpr / 2, 0, 0, dpr / 2, 0, 0);
     g.imageSmoothingEnabled = false;
   };
   R.ts = () => TS;
@@ -38,6 +39,78 @@ window.DCM = window.DCM || {};
     ctx.globalAlpha = alpha === undefined ? 1 : alpha;
     ctx.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
     ctx.globalAlpha = 1;
+  }
+
+  const dirtTex = {}, glowTex = {};
+  function makeDirtTex(biome) {
+    const cv2 = document.createElement("canvas");
+    cv2.width = cv2.height = 64;
+    const x = cv2.getContext("2d");
+    x.fillStyle = biome.dirt[0]; x.fillRect(0, 0, 64, 64);
+    const rnd = D.rng((biome.id.charCodeAt(0) * 7919 + biome.id.length * 13) >>> 0);
+    for (let i = 0; i < 26; i++) {
+      const hx = rnd() * 64, hy = rnd() * 64, rx = 8 + rnd() * 16, ry = 6 + rnd() * 12;
+      x.fillStyle = i % 2 ? biome.dirt[1] : biome.dirt[2];
+      x.globalAlpha = 0.22;
+      x.beginPath(); x.ellipse(hx, hy, rx, ry, rnd() * 3, 0, Math.PI * 2); x.fill();
+    }
+    x.globalAlpha = 1;
+    for (let i = 0; i < 90; i++) {
+      const hx = (rnd() * 62) | 0, hy = (rnd() * 62) | 0, sz = 1 + ((rnd() * 2) | 0);
+      x.fillStyle = rnd() > 0.5 ? "rgba(255,240,210,0.10)" : "rgba(0,0,0,0.16)";
+      x.fillRect(hx, hy, sz, sz);
+    }
+    for (let i = 0; i < 10; i++) {
+      const hx = (rnd() * 56) | 0, hy = (rnd() * 56) | 0;
+      x.fillStyle = "rgba(0,0,0,0.24)"; x.fillRect(hx, hy + 1, 4, 3);
+      x.fillStyle = shade(biome.dirt[0], 24); x.fillRect(hx, hy, 4, 2);
+    }
+    if (biome.id === "soil") {
+      for (let i = 0; i < 3; i++) {
+        const hx = (rnd() * 50) | 0, hy = (rnd() * 40) | 0;
+        x.fillStyle = "rgba(40,24,12,0.5)";
+        x.fillRect(hx, hy, 2, 12); x.fillRect(hx + 2, hy + 7, 6, 2);
+      }
+    } else if (biome.id === "amethyst") {
+      for (let i = 0; i < 4; i++) {
+        const hx = (rnd() * 58) | 0, hy = (rnd() * 58) | 0;
+        x.fillStyle = "rgba(190,150,240,0.5)"; x.fillRect(hx, hy, 3, 3);
+        x.fillStyle = "rgba(240,225,255,0.8)"; x.fillRect(hx, hy, 1, 1);
+      }
+    } else if (biome.id === "lava") {
+      for (let i = 0; i < 3; i++) {
+        const hx = (rnd() * 50) | 0, hy = (rnd() * 50) | 0;
+        x.fillStyle = "rgba(226,102,44,0.4)"; x.fillRect(hx, hy, 14, 1);
+      }
+    } else if (biome.id === "core") {
+      for (let i = 0; i < 3; i++) {
+        const hx = (rnd() * 50) | 0, hy = (rnd() * 50) | 0;
+        x.fillStyle = "rgba(240,192,96,0.35)"; x.fillRect(hx, hy, 12, 1); x.fillRect(hx + 5, hy, 1, 6);
+      }
+    } else if (biome.id === "lime") {
+      for (let i = 0; i < 3; i++) {
+        const hx = (rnd() * 58) | 0, hy = (rnd() * 50) | 0;
+        x.fillStyle = "rgba(200,222,230,0.22)"; x.fillRect(hx, hy, 2, 10);
+      }
+    }
+    return cv2;
+  }
+  function texFor(biome) {
+    if (!dirtTex[biome.id]) dirtTex[biome.id] = makeDirtTex(biome);
+    return dirtTex[biome.id];
+  }
+  function glowFor(ore) {
+    if (!glowTex[ore.id]) {
+      const c = document.createElement("canvas");
+      c.width = c.height = 64;
+      const x = c.getContext("2d");
+      const gr = x.createRadialGradient(32, 32, 1, 32, 32, 30);
+      gr.addColorStop(0, ore.color + "55");
+      gr.addColorStop(1, ore.color + "00");
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+      glowTex[ore.id] = c;
+    }
+    return glowTex[ore.id];
   }
 
   function hash(a, b) {
@@ -181,6 +254,7 @@ window.DCM = window.DCM || {};
       g.fillStyle = biome.dirt[2]; g.fillRect(0, 0, W, H);
     }
     g.fillStyle = biome.fog; g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(3,6,8,0.34)"; g.fillRect(0, 0, W, H);
 
     // 지상 하늘
     if (groundScreenY > -20) {
@@ -213,77 +287,14 @@ window.DCM = window.DCM || {};
   }
 
   function drawDirt(x, y, c, r, biome, tileSeed) {
-    g.fillStyle = biome.dirt[0];
-    g.fillRect(x, y, TS, TS);
+    const tex = texFor(biome);
+    const ox = (c * 13 + r * 7 + tileSeed * 5) % (64 - TS);
+    const oy = (c * 5 + r * 11) % (64 - TS);
+    g.drawImage(tex, ox, oy, TS, TS, x, y, TS, TS);
     const tone = hash(c * 37 + 5, r * 41 + 7);
-    g.fillStyle = tone > 0.5 ? "rgba(255,235,200,0.05)" : "rgba(0,0,0,0.06)";
+    g.fillStyle = tone > 0.5 ? "rgba(255,235,200,0.035)" : "rgba(0,0,0,0.05)";
     g.fillRect(x, y, TS, TS);
-    // 유기적인 흙 얼룩 — 타일 경계를 넘어 이어지도록 원형으로
-    for (let i = 0; i < 3; i++) {
-      const hx = hash(c * 7 + i * 13, r * 11 + i * 5);
-      const hy = hash(c * 17 + i * 3, r * 23 + i * 7);
-      g.fillStyle = rgba(i % 2 ? biome.dirt[1] : biome.dirt[2], 0.26);
-      g.beginPath();
-      g.ellipse(x + hx * TS, y + hy * TS, TS * (0.35 + hx * 0.25), TS * (0.28 + hy * 0.22), hx * 3, 0, Math.PI * 2);
-      g.fill();
-    }
-    // 바이옴별 디테일
-    if (biome.id === "soil") {
-      const h = hash(c * 11, r * 5);
-      if (h > 0.88) {
-        g.fillStyle = "rgba(40,24,12,0.6)";
-        const rx = x + 3 + h * (TS - 8);
-        g.fillRect(rx, y + 1, 2, TS * 0.45);
-        g.fillRect(rx + 2, y + TS * 0.3, 5, 2);
-      }
-    } else if (biome.id === "lime") {
-      const h = hash(c * 17, r * 3);
-      if (h > 0.82) {
-        g.fillStyle = "rgba(200,222,230,0.28)";
-        g.fillRect(x + 3 + h * (TS - 8), y + 2, 2, TS * 0.38);
-      }
-    } else if (biome.id === "amethyst") {
-      const h = hash(c * 5, r * 19);
-      if (h > 0.85) {
-        g.fillStyle = "rgba(190,150,240,0.55)";
-        g.fillRect(x + 4 + h * (TS - 10), y + 4 + h * 8, 3, 3);
-        g.fillStyle = "rgba(240,225,255,0.8)";
-        g.fillRect(x + 4 + h * (TS - 10), y + 4 + h * 8, 1, 1);
-      }
-    } else if (biome.id === "lava") {
-      const h = hash(c * 23, r * 7);
-      if (h > 0.9) {
-        g.fillStyle = "rgba(226,102,44,0.42)";
-        g.fillRect(x + 2, y + h * TS * 0.7, TS - 4, 1);
-        g.fillRect(x + 3 + h * 6, y + h * TS * 0.7, 1, 3);
-      }
-    } else {
-      const h = hash(c * 31, r * 11);
-      if (h > 0.88) {
-        g.fillStyle = "rgba(240,192,96,0.4)";
-        g.fillRect(x + 3, y + 4 + h * 6, TS - 6, 1);
-        g.fillRect(x + 3 + h * 10, y + 4 + h * 6, 1, 5);
-      }
-    }
-    // 텍스처 점
-    for (let i = 0; i < 4; i++) {
-      const hx = hash(c * 13 + i, r * 17 + i * 3);
-      const hy = hash(c * 29 + i * 5, r * 11 + i);
-      const sz = 1 + Math.floor(hx * 2.2);
-      g.fillStyle = hx > 0.5 ? "rgba(255,240,210,0.10)" : "rgba(0,0,0,0.14)";
-      g.fillRect(x + Math.floor(hx * (TS - sz - 2)) + 1, y + Math.floor(hy * (TS - sz - 2)) + 1, sz, sz);
-    }
-    // 자갈
-    const v = hash(c * 3 + 1, r * 7 + 2);
-    if (v > 0.7) {
-      const px = x + 3 + v * (TS - 10), py = y + 3 + hash(c, r * 3) * (TS - 9);
-      g.fillStyle = "rgba(0,0,0,0.22)";
-      g.fillRect(px, py + 1, 4, 3);
-      g.fillStyle = shade(biome.dirt[0], 26);
-      g.fillRect(px, py, 4, 2);
-    }
-    // 이음매(아주 옅게)
-    g.fillStyle = "rgba(0,0,0,0.07)";
+    g.fillStyle = "rgba(0,0,0,0.06)";
     g.fillRect(x, y + TS - 1, TS, 1);
   }
 
@@ -323,12 +334,8 @@ window.DCM = window.DCM || {};
     drawDirt(x, y, c, r, B, 1);
     const pulse = 0.82 + 0.18 * Math.sin(time * 2.2 + (c + r) * 0.7);
     // 광맥 빛무리
-    const grd = g.createRadialGradient(x + TS / 2, y + TS / 2, 1, x + TS / 2, y + TS / 2, TS * 0.72);
-    grd.addColorStop(0, ore.color + "55");
-    grd.addColorStop(1, ore.color + "00");
-    g.globalAlpha = 0.9 * pulse;
-    g.fillStyle = grd;
-    g.fillRect(x - TS * 0.3, y - TS * 0.3, TS * 1.6, TS * 1.6);
+    g.globalAlpha = 0.55 * pulse;
+    g.drawImage(glowFor(ore), x - TS * 0.28, y - TS * 0.28, TS * 1.56, TS * 1.56);
     g.globalAlpha = 1;
     const gs = TS * (0.6 + hash(c * 7, r * 3) * 0.12);
     g.save();
@@ -345,29 +352,36 @@ window.DCM = window.DCM || {};
   }
 
   function drawRock(x, y, c, r, st, biome, tough) {
-    const base = biome.id === "lava" ? "#2e2a2b" : biome.id === "amethyst" ? "#3a3550" : biome.id === "core" ? "#24413e" : biome.id === "lime" ? "#414f57" : "#4a4038";
-    g.fillStyle = base;
-    g.fillRect(x, y, TS, TS);
-    // 각진 암석 면
-    g.fillStyle = shade(base, 18);
-    g.beginPath();
-    g.moveTo(x + 1, y + 2); g.lineTo(x + TS * 0.68, y + 1); g.lineTo(x + TS * 0.56, y + TS * 0.46); g.lineTo(x + TS * 0.1, y + TS * 0.62);
-    g.closePath(); g.fill();
-    g.fillStyle = shade(base, -16);
-    g.beginPath();
-    g.moveTo(x + TS * 0.62, y + TS * 0.3); g.lineTo(x + TS - 1, y + TS * 0.16); g.lineTo(x + TS - 1, y + TS - 1); g.lineTo(x + TS * 0.3, y + TS - 1); g.lineTo(x + TS * 0.36, y + TS * 0.6);
-    g.closePath(); g.fill();
-    // 결정/광택
-    g.fillStyle = "rgba(255,255,255,0.09)";
-    g.fillRect(x + 4, y + 3, Math.round(TS * 0.3), 2);
-    g.fillStyle = "rgba(0,0,0,0.22)";
-    g.fillRect(x + TS * 0.56, y + TS * 0.5, 1, TS * 0.4);
+    const base = biome.id === "lava" ? "#2e2a2b" : biome.id === "amethyst" ? "#3a3550" : biome.id === "core" ? "#24413e" : biome.id === "lime" ? "#3f4d55" : "#463d35";
     const v = hash(c * 9 + 3, r * 5 + 1);
-    if (v > 0.6) {
-      g.fillStyle = shade(base, 30);
-      g.fillRect(x + 5 + v * (TS - 12), y + TS * 0.3, 3, 3);
+    g.fillStyle = shade(base, -6 + v * 12);
+    g.fillRect(x, y, TS, TS);
+    // 뒤집힌 각진 면 — 타일마다 모양이 달라지도록
+    const fx = v > 0.5 ? -1 : 1;
+    const j = (k) => (0.05 + hash(c * 7 + k, r * 13 + k) * 0.14) * fx;
+    g.fillStyle = shade(base, 13);
+    g.beginPath();
+    g.moveTo(x + TS * (fx > 0 ? 0.03 : 0.97), y + TS * 0.06);
+    g.lineTo(x + TS * (fx > 0 ? 0.66 + j(1) : 0.34 - j(1)), y + TS * 0.03);
+    g.lineTo(x + TS * (fx > 0 ? 0.54 : 0.46), y + TS * (0.44 + j(2)));
+    g.lineTo(x + TS * (fx > 0 ? 0.08 : 0.92), y + TS * (0.6 + j(3)));
+    g.closePath(); g.fill();
+    g.fillStyle = shade(base, -15);
+    g.beginPath();
+    g.moveTo(x + TS * (fx > 0 ? 0.62 : 0.38), y + TS * (0.3 + j(4)));
+    g.lineTo(x + TS * (fx > 0 ? 0.98 : 0.02), y + TS * 0.14);
+    g.lineTo(x + TS * (fx > 0 ? 0.98 : 0.02), y + TS * 0.98);
+    g.lineTo(x + TS * (fx > 0 ? 0.3 : 0.7), y + TS * 0.98);
+    g.closePath(); g.fill();
+    g.fillStyle = "rgba(255,255,255,0.08)";
+    g.fillRect(x + 4, y + 3, Math.round(TS * 0.28), 2);
+    if (v > 0.7) {
+      g.strokeStyle = "rgba(0,0,0,0.32)"; g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(x + TS * 0.42, y + TS * 0.2); g.lineTo(x + TS * 0.52, y + TS * 0.44); g.lineTo(x + TS * 0.44, y + TS * 0.66);
+      g.stroke();
     }
-    g.strokeStyle = "rgba(0,0,0,0.4)"; g.lineWidth = 1;
+    g.strokeStyle = "rgba(0,0,0,0.22)"; g.lineWidth = 1;
     g.strokeRect(x + 0.5, y + 0.5, TS - 1, TS - 1);
     const dmg = st.damage && st.damage[c + "," + r];
     if (dmg) {
@@ -390,9 +404,7 @@ window.DCM = window.DCM || {};
     if (k === K.EMPTY) {
       if (r < D.SKY) return;
       const v2 = hash(c * 4 + 1, r * 9 + 3);
-      g.fillStyle = "rgba(4,8,9,0.46)";
-      g.fillRect(x, y, TS, TS);
-      g.fillStyle = rgba(B.dirt[1], 0.2);
+      g.fillStyle = "rgba(2,4,5,0.2)";
       g.fillRect(x, y, TS, TS);
       // 굴착된 공간의 희미한 바닥 얼룩
       const ev = hash(c * 6 + 2, r * 8 + 5);
@@ -406,6 +418,13 @@ window.DCM = window.DCM || {};
         g.fillStyle = rgba(B.dirt[2], 0.5);
         g.fillRect(x + 4 + v2 * (TS - 12), y + TS - 7, 5, 3);
         g.fillRect(x + 9 + v2 * (TS - 18), y + TS - 10, 3, 2);
+      }
+      if (v2 > 0.93) {
+        const gl = 0.35 + 0.35 * Math.sin(time * 2 + c * 3 + r);
+        g.fillStyle = "rgba(140,230,255," + gl + ")";
+        g.fillRect(x + TS * 0.3 + v2 * 5, y + TS * 0.35, 2, 2);
+        g.fillStyle = "rgba(140,230,255," + (gl * 0.25) + ")";
+        g.fillRect(x + TS * 0.22 + v2 * 5, y + TS * 0.27, 8, 8);
       }
       const belowK = (r + 1 < gr.h) ? gr.k[(r + 1) * gr.w + c] : K.BEDROCK;
       if (belowK !== K.EMPTY) {
@@ -573,8 +592,8 @@ window.DCM = window.DCM || {};
 
     // 피격 표시
     if (pod.hurtFlash > 0) {
-      g.strokeStyle = "rgba(255,80,60,0.8)"; g.lineWidth = 3;
-      g.beginPath(); g.arc(sx, sy, TS * 0.8, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(255,80,60,0.55)"; g.lineWidth = 2;
+      g.beginPath(); g.arc(sx, sy, TS * 0.62, 0, Math.PI * 2); g.stroke();
     }
 
     // 자기장 링 (가방 여유)
@@ -663,7 +682,7 @@ window.DCM = window.DCM || {};
 
   function drawFog(st) {
     // 어둠 + 포드 주변 광원
-    lg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lg.setTransform(dpr / 2, 0, 0, dpr / 2, 0, 0);
     lg.globalCompositeOperation = "source-over";
     lg.clearRect(0, 0, W, H);
     lg.fillStyle = "rgba(4,7,10,0.6)";
@@ -770,7 +789,7 @@ window.DCM = window.DCM || {};
     for (let d = d0; d <= d0 + 500; d += step) {
       if (d < 0 || d > D.CORE_DEPTH) continue;
       const y = (D.rowOfDepth(d) * TS) - R.camY;
-      if (y < -20 || y > H + 20) continue;
+      if (y < 120 || y > H + 20) continue;
       g.globalAlpha = 0.16;
       g.strokeStyle = "#cfe8e4";
       g.setLineDash([4, 8]);
@@ -810,6 +829,7 @@ window.DCM = window.DCM || {};
     drawParticles(st);
     drawPod(st);
     drawFog(st);
+    drawMotes(st);
     drawSonar(st);
 
     // 손상 비네트
@@ -821,6 +841,25 @@ window.DCM = window.DCM || {};
       g.fillStyle = vg; g.fillRect(0, 0, W, H);
     }
   };
+
+  const motes = [];
+  function drawMotes(st) {
+    if (motes.length < 26) {
+      for (let i = motes.length; i < 26; i++) motes.push({ x: Math.random(), y: Math.random(), s: Math.random(), v: 0.05 + Math.random() * 0.12 });
+    }
+    const px = (st.pod.x + 0.5) * TS - R.camX, py = (st.pod.y + 0.5) * TS - R.camY;
+    motes.forEach(m => {
+      m.y -= m.v * 0.004;
+      if (m.y < 0) m.y += 1;
+      const x = ((m.x * W + time * 6 * (0.2 + m.s)) % W);
+      const y = ((m.y * H + Math.sin(time + m.s * 8) * 8) % H);
+      const d = Math.hypot(x - px, y - py);
+      const a = Math.max(0, 1 - d / (TS * 7)) * 0.35;
+      if (a <= 0.01) return;
+      g.fillStyle = "rgba(255,235,180," + a + ")";
+      g.fillRect(Math.round(x), Math.round(y), 1 + (m.s > 0.7 ? 1 : 0), 1 + (m.s > 0.7 ? 1 : 0));
+    });
+  }
 
   R.screenToWorld = function (sx, sy) {
     return { x: (sx + R.camX) / TS, y: (sy + R.camY) / TS };

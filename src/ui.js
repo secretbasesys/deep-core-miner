@@ -294,7 +294,7 @@ window.DCM = window.DCM || {};
       mods = D.dailyMods();
       seed = D.dailySeed();
     }
-    D.newGame({ daily: daily ? new Date().toISOString().slice(0, 10) : null, mods: mods, seed: seed });
+    D.newGame({ daily: daily ? D.todayKey() : null, mods: mods, seed: seed });
     UI.syncAll();
     if (!localStorage.getItem("dcm_hint")) {
       el.hint.classList.remove("hidden");
@@ -327,7 +327,7 @@ window.DCM = window.DCM || {};
     el.cargoVal.textContent = val.toLocaleString("ko-KR") + " G";
     el.dynCount.textContent = Math.ceil(S.dyn);
     const atLift = S.pod ? D.LIFTS.some(l => S.unlocked[l.depth] && Math.abs(S.pod.x - l.col) <= 1 && Math.abs(S.pod.y - (l.row + 1)) <= 1) : false;
-    el.homeState.textContent = atLift ? "승강구" : "비콘 " + Math.max(0, Math.ceil(S.beacons));
+    el.homeState.textContent = atLift ? "승강구" : (S.beacons >= 1 ? "비콘 1" : "충전 중");
     el.shopBtn.classList.toggle("hidden", !(S.pod.y <= D.SKY + 1 && S.screen === "game" && !S.paused));
     if (el.objective) {
       const surf = S.pod.y <= D.SKY + 1;
@@ -496,6 +496,8 @@ window.DCM = window.DCM || {};
 
   UI.showEnding = function () {
     S.paused = true;
+    const art = (window.DCM_ASSETS && (window.DCM_ASSETS.key_wide || window.DCM_ASSETS.key_title)) || "assets/key_wide.webp";
+    $("#scrEnding").style.setProperty("--end-art", "url('" + art + "')");
     $("#endDepth").textContent = (S.best || 500) + "m";
     $("#endGold").textContent = (S.totalGold || 0).toLocaleString("ko-KR");
     $("#endRelic").textContent = S.relics || 0;
@@ -508,7 +510,8 @@ window.DCM = window.DCM || {};
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
     last = t;
     if (S.screen === "game") {
-      D.update(dt);
+      if (S.hitstop > 0) { S.hitstop -= dt; }
+      else D.update(dt);
       if (S.grid) {
         const ts = D.render.ts();
         const shake = S.shake || 0;

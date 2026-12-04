@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "1.0.0";
+  D.VER = "1.1.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -43,8 +43,8 @@ window.DCM = window.DCM || {};
   ];
 
   D.ORES = [
-    { id: "copper",   name: "구리",       from: 0,   to: 120,  value: 18,  w: 1, hard: 1.0, color: "#d97b3f", light: "#f2a86a", dark: "#8a4420", shape: "nugget" },
-    { id: "coal",     name: "석탄",       from: 15,  to: 155, value: 14,  w: 1, hard: 0.9, color: "#4a4a56", light: "#7c7c8c", dark: "#26262e", shape: "lump" },
+    { id: "copper",   name: "구리",       from: 0,   to: 165,  value: 18,  w: 1, hard: 1.0, color: "#d97b3f", light: "#f2a86a", dark: "#8a4420", shape: "nugget" },
+    { id: "coal",     name: "석탄",       from: 20,  to: 210, value: 14,  w: 1, hard: 0.9, color: "#4a4a56", light: "#7c7c8c", dark: "#26262e", shape: "lump" },
     { id: "silver",   name: "은",         from: 55,  to: 210, value: 58,  w: 1, hard: 1.1, color: "#c3d2df", light: "#f0f6fb", dark: "#7c8d9c", shape: "crystal" },
     { id: "emerald",  name: "에메랄드",   from: 105, to: 285, value: 120, w: 1, hard: 1.2, color: "#2fd07a", light: "#8dffc0", dark: "#17774a", shape: "crystal" },
     { id: "gold",     name: "금",         from: 165, to: 355, value: 195, w: 1, hard: 1.3, color: "#ffcd3c", light: "#fff0a8", dark: "#a8791a", shape: "nugget" },
