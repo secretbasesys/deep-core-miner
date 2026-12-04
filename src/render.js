@@ -828,6 +828,7 @@ window.DCM = window.DCM || {};
     drawEnemies(st);
     drawParticles(st);
     drawPod(st);
+    drawStartHint(st);
     drawFog(st);
     drawMotes(st);
     drawSonar(st);
@@ -841,6 +842,25 @@ window.DCM = window.DCM || {};
       g.fillStyle = vg; g.fillRect(0, 0, W, H);
     }
   };
+
+  function drawStartHint(st) {
+    if (!st.startHint) return;
+    const p = st.pod;
+    if (p.y > D.SKY + 1) return;
+    const x = (p.x + 0.5) * TS - R.camX;
+    const y = (p.y + 1.6) * TS - R.camY + Math.sin(time * 4) * 5;
+    const a = 0.55 + 0.25 * Math.sin(time * 4);
+    g.globalAlpha = a;
+    g.fillStyle = "#ffe9a8";
+    g.beginPath();
+    g.moveTo(x - TS * 0.32, y);
+    g.lineTo(x + TS * 0.32, y);
+    g.lineTo(x, y + TS * 0.42);
+    g.closePath(); g.fill();
+    g.globalAlpha = a * 0.35;
+    g.fillRect(x - 1, y - TS * 0.9, 2, TS * 0.8);
+    g.globalAlpha = 1;
+  }
 
   const motes = [];
   function drawMotes(st) {

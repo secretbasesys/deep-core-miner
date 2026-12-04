@@ -83,6 +83,7 @@ window.DCM = window.DCM || {};
     el.toasts = $("#toasts"); el.objective = $("#objective");
     el.dynCount = $("#dynCount"); el.homeState = $("#homeState");
     el.shopBtn = $("#btnShop");
+    el.tripChip = $("#tripChip");
     el.hint = $("#hintFirst");
   }
 
@@ -332,6 +333,15 @@ window.DCM = window.DCM || {};
     const atLift = S.pod ? D.LIFTS.some(l => S.unlocked[l.depth] && Math.abs(S.pod.x - l.col) <= 1 && Math.abs(S.pod.y - (l.row + 1)) <= 1) : false;
     el.homeState.textContent = atLift ? "승강구" : (S.beacons >= 1 ? "비콘 1" : "충전 중");
     el.shopBtn.classList.toggle("hidden", !(S.pod.y <= D.SKY + 1 && S.screen === "game" && !S.paused));
+    if (el.tripChip) {
+      if (S.tripSummary && S.tripSummary.t > 0) {
+        const ts = S.tripSummary;
+        el.tripChip.innerHTML = "<b>+" + ts.gold.toLocaleString("ko-KR") + " G</b><span>광물 " + ts.count + "개 · 최고 " + ts.depth + "m</span>";
+        el.tripChip.classList.remove("hidden");
+      } else {
+        el.tripChip.classList.add("hidden");
+      }
+    }
     if (el.objective) {
       const surf = S.pod.y <= D.SKY + 1;
       const full = S.cargo.length >= st.maxCargo;

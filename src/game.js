@@ -187,6 +187,7 @@ window.DCM = window.DCM || {};
     S.sellQueue = null; S.digTarget = null; S.digT = 0; S.fuse = null;
     S.fuelWarned = false; S.emptyT = 0; S.rescueT = 0; S.invT = 0;
     S.time = 0; S.deepest = 0; S.depth = 0;
+    S.startHint = true;
     S.bugsKilled = 0; S.relics = 0; S.noHitTrip = true;
     S.endingShown = false;
     S.screen = "game";
@@ -197,7 +198,7 @@ window.DCM = window.DCM || {};
     D.audio.bgm("surface");
     D.ui.showScreen("game");
     D.ui.syncAll();
-    toast(S.daily ? "오늘의 시련 시작 — " + (S.mods.name || "") : "지상 기지 — 아래로 파고들어 광물을 캐세요", "info");
+    if (S.daily) toast("오늘의 시련 — " + (S.mods.name || ""), "info");
     D.saveMeta();
   };
 
@@ -406,6 +407,7 @@ window.DCM = window.DCM || {};
     S.hitstop = Math.max(S.hitstop || 0, 0.035);
     S.digT = 0; S.digTarget = null;
     S.digs++;
+    S.startHint = false;
     if (k === K.GAS) {
       setTile(tc, tr, K.EMPTY);
       S.codex.hazard.gas = true;
@@ -810,6 +812,8 @@ window.DCM = window.DCM || {};
       S.sellQueue = S.cargo.slice();
       S.cargo = [];
       S.sellIdx = 0;
+      S.saleTotal = 0;
+      S.saleCount = S.sellQueue.length;
       S.sellTimer = 0.15;
       D.ui.syncHud();
     }
@@ -819,7 +823,7 @@ window.DCM = window.DCM || {};
         if (S.sellIdx < S.sellQueue.length) {
           const ore = D.ORES.find(o => o.id === S.sellQueue[S.sellIdx].id) || { value: 20, name: "광물", light: "#ffe9a8" };
           const val = Math.round(S.sellQueue[S.sellIdx].value * (S.mods.value || 1));
-          S.gold += val; S.totalGold += val;
+          S.gold += val; S.totalGold += val; S.saleTotal = (S.saleTotal || 0) + val;
           D.audio.sell(S.sellIdx);
           D.audio.coin();
           addPart({ t: "text", x: p.x + 0.5, y: p.y - 0.2 - (S.sellIdx % 3) * 0.1, txt: "+" + val + "G", color: "#ffd76a", size: 16, life: 1.1, max: 1.1, vy: -0.9 });
@@ -832,6 +836,7 @@ window.DCM = window.DCM || {};
           D.ui.syncHud();
         } else {
           S.sellQueue = null;
+          S.tripSummary = { t: 4.6, gold: S.saleTotal || 0, count: S.saleCount || 0, depth: S.deepest };
           D.saveMeta();
           D.ui.syncAll();
         }
@@ -1040,6 +1045,7 @@ window.DCM = window.DCM || {};
 
     // 표면 정산
     surfaceTick(dt);
+    if (S.tripSummary && S.tripSummary.t > 0) S.tripSummary.t -= dt;
 
     // 카메라
     const ts = D.render.ts();

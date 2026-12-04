@@ -117,6 +117,13 @@ b,strong{font-weight:700}
 .bag{width:13px;height:13px;background:#c98a3c;border:1px solid #6b3d10;border-radius:2px 2px 3px 3px;position:relative}
 .bag:before{content:"";position:absolute;left:2px;right:2px;top:-3px;height:3px;border:1px solid #6b3d10;border-bottom:0;border-radius:2px 2px 0 0}
 
+.trip-chip{position:absolute;left:50%;bottom:calc(56px + var(--safe-b));transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:4px;font-size:12px;color:#ffe9b0;
+  background:linear-gradient(rgba(24,42,32,.95),rgba(10,22,16,.96));border:1px solid #4f8f5e;
+  box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,220,140,.15);animation:tripIn .35s cubic-bezier(.2,1.4,.4,1)}
+.trip-chip b{font-size:15px;color:#ffd76a}
+.trip-chip span{color:#a9d9b9;font-size:11px}
+@keyframes tripIn{from{opacity:0;transform:translate(-50%,10px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .shop-btn{pointer-events:auto;position:absolute;left:calc(10px + var(--safe-l));bottom:calc(160px + var(--safe-b));
   display:flex;align-items:center;gap:7px;padding:9px 13px;font-size:13px;color:#2a1a06;
   background:linear-gradient(#ffcf7a,#e8a244 55%,#c17c26);border:2px solid #0a1517;border-radius:4px;
