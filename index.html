@@ -432,7 +432,7 @@ b,strong{font-weight:700}
       </button>
     </div>
 
-    <div class="hint-first" id="hintFirst">
+    <div class="hint-first hidden" id="hintFirst">
       <div class="hf-card">
         <b>이동</b>
         <p>화면에서 포드 기준 <span>상·하·좌·우</span>를 터치해 누르고 있으면 그 방향으로 이동·굴착합니다. <span>데스크톱</span>은 WASD·방향키, <span>Space</span> 폭약, <span>E</span> 소나, <span>R</span> 귀환.</p>
@@ -3197,6 +3197,7 @@ window.DCM = window.DCM || {};
     $("#npcImg").src = imgs.npc;
 
     buildRail();
+    el.hint.classList.add("hidden");
     bind();
     resize();
     window.addEventListener("resize", resize);
@@ -3444,6 +3445,8 @@ window.DCM = window.DCM || {};
       el.hint.classList.remove("hidden");
       S.paused = true;
       try { localStorage.setItem("dcm_hint", "1"); } catch (e) {}
+    } else {
+      el.hint.classList.add("hidden");
     }
   }
 

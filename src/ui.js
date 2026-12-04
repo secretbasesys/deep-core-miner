@@ -53,6 +53,7 @@ window.DCM = window.DCM || {};
     $("#npcImg").src = imgs.npc;
 
     buildRail();
+    el.hint.classList.add("hidden");
     bind();
     resize();
     window.addEventListener("resize", resize);
@@ -300,6 +301,8 @@ window.DCM = window.DCM || {};
       el.hint.classList.remove("hidden");
       S.paused = true;
       try { localStorage.setItem("dcm_hint", "1"); } catch (e) {}
+    } else {
+      el.hint.classList.add("hidden");
     }
   }
 
