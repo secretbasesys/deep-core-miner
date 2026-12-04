@@ -35,6 +35,7 @@ window.DCM = window.DCM || {};
       golem: pick("golem", "assets/golem.webp"),
       npc: pick("npc", "assets/npc.webp"),
       key_title: pick("key_title", "assets/key_title.webp"),
+      key_wide: pick("key_wide", "assets/key_wide.webp"),
       bg_surface: pick("bg_surface", "assets/bg_surface.webp"),
       bg_soil: pick("bg_soil", "assets/bg_soil.webp"),
       bg_lime: pick("bg_lime", "assets/bg_lime.webp"),
@@ -47,7 +48,8 @@ window.DCM = window.DCM || {};
       im.onload = () => { D.render.images[k] = im; };
       im.src = imgs[k];
     });
-    $(".title-art").style.backgroundImage = "url('" + imgs.key_title + "')";
+    UI.keys = imgs;
+    applyTitleArt();
     $("#npcImg").src = imgs.npc;
 
     buildRail();
@@ -92,8 +94,14 @@ window.DCM = window.DCM || {};
     el.railMarks.innerHTML = D.LIFTS.map(l => '<u style="bottom:' + (l.depth / 500 * 100) + '%"></u>').join("");
   }
 
+  function applyTitleArt() {
+    const wide = window.innerWidth >= 900 && UI.keys && UI.keys.key_wide;
+    $(".title-art").style.backgroundImage = "url('" + (wide ? UI.keys.key_wide : UI.keys.key_title) + "')";
+  }
+
   function resize() {
     const vw = window.innerWidth, vh = window.innerHeight;
+    applyTitleArt();
     const ts = Math.max(26, Math.min(42, Math.round(Math.min(vw / 10.6, vh / 17))));
     D.render.resize(ts);
     if (S.pod) {

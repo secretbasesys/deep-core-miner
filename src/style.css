@@ -326,7 +326,7 @@ b,strong{font-weight:700}
   .title-btns{margin:0;width:360px}
   .title-meta{justify-content:flex-start}
   .title-shade{background:linear-gradient(90deg,rgba(4,10,12,.88) 0%,rgba(4,10,12,.55) 42%,rgba(4,10,12,.05) 70%),linear-gradient(0deg,rgba(3,8,10,.9),transparent 45%)}
-  .title-art{background-position:60% 40%}
+  .title-art{background-position:50% 42%}
   .shop-body{grid-template-columns:1fr 1fr}
 }
 @media (max-width:420px){
