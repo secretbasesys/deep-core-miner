@@ -26,7 +26,7 @@
 html,body{margin:0;padding:0;height:100%;background:var(--ink);color:var(--cream);
   font-family:"Galmuri11","Apple SD Gothic Neo","Malgun Gothic",monospace;
   text-size-adjust:100%;-webkit-text-size-adjust:100%;
-  font-variant-numeric:tabular-nums;overflow:hidden;overscroll-behavior:none}
+  font-variant-numeric:tabular-nums;overflow:hidden;overscroll-behavior:none;word-break:keep-all}
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
 b,strong{font-weight:700}
 #app{position:fixed;inset:0;overflow:hidden;background:#08100f;touch-action:none;user-select:none}
@@ -197,7 +197,7 @@ b,strong{font-weight:700}
 .up-main{flex:1;min-width:0}
 .up-name{display:flex;align-items:center;gap:6px;font-size:13px;color:#ffe3a8}
 .up-pips{display:flex;gap:2px;margin:4px 0 2px}
-.up-pips i{width:12px;height:5px;background:#1d3a40;border:1px solid #2e555c;border-radius:1px}
+.up-pips i{width:13px;height:6px;background:#1d3a40;border:1px solid #2e555c;border-radius:1px}
 .up-pips i.on{background:linear-gradient(#ffd873,#d1963a);border-color:#6b4416}
 .up-eff{font-size:10px;color:#a7c6bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .up-buy{flex:0 0 auto;text-align:right}

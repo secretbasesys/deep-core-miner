@@ -111,8 +111,8 @@ window.DCM = window.DCM || {};
     // 광맥 — 광물별 깊이대에 덩어리로
     D.ORES.forEach((ore, oi) => {
       let count;
-      if (ore.id === "copper") count = 9;
-      else if (ore.id === "coal") count = 8;
+      if (ore.id === "copper") count = 7;
+      else if (ore.id === "coal") count = 6;
       else if (ore.id === "relic") count = 5;
       else count = [0, 0, 7, 6, 5, 6, 4, 4, 3, 0][oi] || 5;
       for (let i = 0; i < count; i++) {
@@ -120,7 +120,7 @@ window.DCM = window.DCM || {};
         const rTop = D.rowOfDepth(ore.from), rBot = D.rowOfDepth(ore.to);
         let r = rTop + ((rnd() * Math.max(1, rBot - rTop)) | 0);
         r = Math.max(D.SKY + 1, Math.min(H - 4, r));
-        const len = 2 + ((rnd() * 4) | 0);
+        const len = 3 + ((rnd() * 4) | 0);
         for (let s = 0; s < len; s++) {
           if (get(c, r) === D.K.DIRT || get(c, r) === D.K.ROCK) set(c, r, D.K.ORE, oi);
           if (rnd() < 0.5) c += (rnd() < 0.5 ? -1 : 1);
