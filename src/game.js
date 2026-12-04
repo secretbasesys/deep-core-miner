@@ -261,7 +261,7 @@ window.DCM = window.DCM || {};
         const c = 4 + ((rnd() * (D.W - 8)) | 0);
         const r = D.rowOfDepth(440) + ((rnd() * 60) | 0);
         if (r < S.grid.h - 4 && tileAt(c, r) === K.EMPTY) {
-          S.golems.push({ x: c, y: r, hp: 9, max: 9, cd: 0, face: 1 });
+          S.golems.push({ x: c, y: r, hp: 7, max: 7, cd: 0, face: 1 });
           break;
         }
       }
@@ -299,7 +299,10 @@ window.DCM = window.DCM || {};
     if (golem) {
       if (S.moveCd > 0) return;
       S.moveCd = 0.7;
-      damage(24, "고대 골렘");
+      golem.hp -= 1;
+      S.shake = Math.max(S.shake, 4);
+      if (golem.hp <= 0) { S.totalGold += 300; S.gold += 300; floatText(golem.x, golem.y, "+300", "#ffd76a", 18); if (!S.ach.golem1) { S.ach.golem1 = true; D.ui.achieve("golem1"); } }
+      damage(18, "고대 골렘");
       return;
     }
     if (k === K.EMPTY || k === K.LIFT) {
@@ -585,7 +588,7 @@ window.DCM = window.DCM || {};
     });
     S.golems.forEach(b => {
       const bd = Math.sqrt((b.x - c) ** 2 + (b.y - r) ** 2);
-      if (bd < radius + 0.8) b.hp -= 4;
+      if (bd < radius + 0.8) b.hp -= 5;
     });
     // 낙석 유발
     destroyed.forEach(([cc, rr]) => {
@@ -744,6 +747,7 @@ window.DCM = window.DCM || {};
   D.returnHome = function () {
     if (S.screen !== "game" || S.paused) return;
     const p = S.pod;
+    if (p.y <= D.SKY - 1) { toast("이미 지상 기지입니다", "info"); return; }
     // 승강구 위인가?
     let atLift = 0;
     D.LIFTS.forEach(l => {
@@ -901,7 +905,12 @@ window.DCM = window.DCM || {};
     if (S.fuel <= 0.01) {
       S.fuel = 0;
       S.emptyT = (S.emptyT || 0) + dt;
-      if (S.emptyT > 2.4) damage(6 * dt * 3, "연료 고갈");
+      if (S.emptyT > 2.2) {
+        S.pod.hp = Math.max(0, S.pod.hp - 9 * dt);
+        S.pod.hurtFlash = Math.max(S.pod.hurtFlash, 0.06);
+        D.ui.syncHud();
+        if (S.pod.hp <= 0) rescue("연료 고갈");
+      }
       if (S.emptyT > 0.05 && !S.fuelWarned) { S.fuelWarned = true; toast("연료 고갈 — 선체가 손상됩니다", "warn"); D.audio.warn(); }
     } else {
       S.emptyT = 0; S.fuelWarned = false;

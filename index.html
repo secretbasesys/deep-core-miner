@@ -243,8 +243,9 @@ b,strong{font-weight:700}
 
 /* 구조 */
 .rescue-panel{max-width:400px;text-align:center;padding:22px 18px 18px;align-items:center}
-.rescue-ico{width:54px;height:54px;display:block;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd7a0,#c9472c 60%,#6d1c10);
-  box-shadow:0 0 24px rgba(255,120,80,.45),inset 0 0 0 3px #2a0d08;margin-bottom:10px}
+.rescue-art{width:120px;height:96px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;position:relative}
+.rescue-art:before{content:"";position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,60,.35),transparent 70%)}
+.rescue-art img{width:112px;image-rendering:pixelated;transform:rotate(-14deg);filter:drop-shadow(0 6px 8px rgba(0,0,0,.6)) saturate(.8) brightness(.95)}
 .rescue-panel h2{margin:0;font-size:19px;color:#ffd6b0}
 .rescue-panel p{margin:6px 0 0;font-size:12px;color:#e5b9a4}
 .rescue-loss{margin:12px 0 16px;font-size:13px;color:#ff9e86;background:#2a1210;border:1px solid #5d2a22;padding:7px 12px;border-radius:3px}
@@ -434,7 +435,7 @@ b,strong{font-weight:700}
     <div class="hint-first" id="hintFirst">
       <div class="hf-card">
         <b>이동</b>
-        <p>화면에서 포드 기준 <span>상·하·좌·우</span>를 터치해 누르고 있으면 그 방향으로 이동·굴착합니다.</p>
+        <p>화면에서 포드 기준 <span>상·하·좌·우</span>를 터치해 누르고 있으면 그 방향으로 이동·굴착합니다. <span>데스크톱</span>은 WASD·방향키, <span>Space</span> 폭약, <span>E</span> 소나, <span>R</span> 귀환.</p>
         <b>목표</b>
         <p>광물을 캐 <span>지상(0m)</span>으로 돌아오면 자동으로 정산됩니다. 500m 아래 태양의 심장을 찾으세요.</p>
         <button id="btnHintOk">알겠습니다</button>
@@ -539,7 +540,7 @@ b,strong{font-weight:700}
   <!-- 구조 -->
   <section class="screen sheet dark" id="scrRescue">
     <div class="sheet-panel rescue-panel">
-      <span class="rescue-ico"></span>
+      <div class="rescue-art"><img id="rescueArt" alt=""></div>
       <h2>구조대가 끌어올렸습니다</h2>
       <p id="rescueReason">선체 파손</p>
       <div class="rescue-loss" id="rescueLoss">화물 0칸 손실</div>
@@ -769,7 +770,7 @@ window.DCM = window.DCM || {};
     { id: "lava", name: "용암 포켓", desc: "닿으면 선체가 타들어갑니다. 300m 아래에서 나타납니다." },
     { id: "gas", name: "가스 분출구", desc: "드릴이 닿으면 터집니다. 주변에 거품이 보이면 피하세요." },
     { id: "rock", name: "불안정 낙석", desc: "아래를 파면 흔들리다 떨어집니다. 한 발 물러나 기다리세요." },
-    { id: "bug", name: "결정 딱정벌레", desc: "광맥을 지킵니다. 드릴로 들이받으면 3방에 부서집니다." },
+    { id: "bug", name: "결정 딱정벌레", desc: "광맥을 지킵니다. 드릴로 들이받거나 다이너마이트로 처치하세요." },
     { id: "golem", name: "고대 골렘", desc: "코어층의 수문장입니다. 다이너마이트 아니면 상대하기 어렵습니다." },
     { id: "vault", name: "유물 금고", desc: "금빛 틈이 보이는 암반입니다. 뚫으면 고대 유물이 나옵니다." }
   ];
@@ -2278,7 +2279,7 @@ window.DCM = window.DCM || {};
         const c = 4 + ((rnd() * (D.W - 8)) | 0);
         const r = D.rowOfDepth(440) + ((rnd() * 60) | 0);
         if (r < S.grid.h - 4 && tileAt(c, r) === K.EMPTY) {
-          S.golems.push({ x: c, y: r, hp: 9, max: 9, cd: 0, face: 1 });
+          S.golems.push({ x: c, y: r, hp: 7, max: 7, cd: 0, face: 1 });
           break;
         }
       }
@@ -2316,7 +2317,10 @@ window.DCM = window.DCM || {};
     if (golem) {
       if (S.moveCd > 0) return;
       S.moveCd = 0.7;
-      damage(24, "고대 골렘");
+      golem.hp -= 1;
+      S.shake = Math.max(S.shake, 4);
+      if (golem.hp <= 0) { S.totalGold += 300; S.gold += 300; floatText(golem.x, golem.y, "+300", "#ffd76a", 18); if (!S.ach.golem1) { S.ach.golem1 = true; D.ui.achieve("golem1"); } }
+      damage(18, "고대 골렘");
       return;
     }
     if (k === K.EMPTY || k === K.LIFT) {
@@ -2602,7 +2606,7 @@ window.DCM = window.DCM || {};
     });
     S.golems.forEach(b => {
       const bd = Math.sqrt((b.x - c) ** 2 + (b.y - r) ** 2);
-      if (bd < radius + 0.8) b.hp -= 4;
+      if (bd < radius + 0.8) b.hp -= 5;
     });
     // 낙석 유발
     destroyed.forEach(([cc, rr]) => {
@@ -2761,6 +2765,7 @@ window.DCM = window.DCM || {};
   D.returnHome = function () {
     if (S.screen !== "game" || S.paused) return;
     const p = S.pod;
+    if (p.y <= D.SKY - 1) { toast("이미 지상 기지입니다", "info"); return; }
     // 승강구 위인가?
     let atLift = 0;
     D.LIFTS.forEach(l => {
@@ -2918,7 +2923,12 @@ window.DCM = window.DCM || {};
     if (S.fuel <= 0.01) {
       S.fuel = 0;
       S.emptyT = (S.emptyT || 0) + dt;
-      if (S.emptyT > 2.4) damage(6 * dt * 3, "연료 고갈");
+      if (S.emptyT > 2.2) {
+        S.pod.hp = Math.max(0, S.pod.hp - 9 * dt);
+        S.pod.hurtFlash = Math.max(S.pod.hurtFlash, 0.06);
+        D.ui.syncHud();
+        if (S.pod.hp <= 0) rescue("연료 고갈");
+      }
       if (S.emptyT > 0.05 && !S.fuelWarned) { S.fuelWarned = true; toast("연료 고갈 — 선체가 손상됩니다", "warn"); D.audio.warn(); }
     } else {
       S.emptyT = 0; S.fuelWarned = false;
@@ -3622,6 +3632,8 @@ window.DCM = window.DCM || {};
 
   // ── 구조/엔딩 ────────────────────────────────────────
   UI.showRescue = function (reason, lost) {
+    const im = D.render.images.pod;
+    if (im && im.src) $("#rescueArt").src = im.src;
     $("#rescueReason").textContent = reason + " — 자동 구조 장치가 작동했습니다";
     $("#rescueLoss").textContent = lost > 0 ? "화물 " + lost + "칸 손실" : "화물 손실 없음";
     S.paused = true;

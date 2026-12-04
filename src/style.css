@@ -233,8 +233,9 @@ b,strong{font-weight:700}
 
 /* 구조 */
 .rescue-panel{max-width:400px;text-align:center;padding:22px 18px 18px;align-items:center}
-.rescue-ico{width:54px;height:54px;display:block;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd7a0,#c9472c 60%,#6d1c10);
-  box-shadow:0 0 24px rgba(255,120,80,.45),inset 0 0 0 3px #2a0d08;margin-bottom:10px}
+.rescue-art{width:120px;height:96px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;position:relative}
+.rescue-art:before{content:"";position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,60,.35),transparent 70%)}
+.rescue-art img{width:112px;image-rendering:pixelated;transform:rotate(-14deg);filter:drop-shadow(0 6px 8px rgba(0,0,0,.6)) saturate(.8) brightness(.95)}
 .rescue-panel h2{margin:0;font-size:19px;color:#ffd6b0}
 .rescue-panel p{margin:6px 0 0;font-size:12px;color:#e5b9a4}
 .rescue-loss{margin:12px 0 16px;font-size:13px;color:#ff9e86;background:#2a1210;border:1px solid #5d2a22;padding:7px 12px;border-radius:3px}

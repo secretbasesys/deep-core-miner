@@ -488,6 +488,8 @@ window.DCM = window.DCM || {};
 
   // ── 구조/엔딩 ────────────────────────────────────────
   UI.showRescue = function (reason, lost) {
+    const im = D.render.images.pod;
+    if (im && im.src) $("#rescueArt").src = im.src;
     $("#rescueReason").textContent = reason + " — 자동 구조 장치가 작동했습니다";
     $("#rescueLoss").textContent = lost > 0 ? "화물 " + lost + "칸 손실" : "화물 손실 없음";
     S.paused = true;
