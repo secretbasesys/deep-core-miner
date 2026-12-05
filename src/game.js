@@ -190,9 +190,9 @@ window.DCM = window.DCM || {};
   }
   D.addPart = addPart;
 
-  function toast(text, kind, key) {
+  function toast(text, kind, key, opts) {
     S.toast = { text: text, kind: kind || "info", t: 2.6 };
-    if (D.ui) D.ui.toast(text, kind, key);
+    if (D.ui) D.ui.toast(text, kind, key, opts);
   }
   D.toast = toast;
 
@@ -572,7 +572,7 @@ window.DCM = window.DCM || {};
       const firstSand = !S.codex.hazard.sand;
       setTile(tc, tr, K.EMPTY);
       S.codex.hazard.sand = true;
-      if (firstSand) { toast("함몰 모래 — 파면 위쪽 모래가 무너집니다", "warn", "sand"); D.audio.warn(); }
+      if (firstSand) { toast("함몰 모래 — 파면 위쪽 모래가 무너집니다", "warn", "sand", { noQueue: true }); D.audio.warn(); }
       let n = 0;
       for (let up = 1; up <= 4; up++) {
         if (tileAt(tc, tr - up) !== K.SAND) break;
@@ -974,7 +974,13 @@ window.DCM = window.DCM || {};
     if (D.metVariants(S.codex && S.codex.abyssVar).length < D.ABYSS_LAYER_VARIANTS.length) return;
     S.ach.pilgrim = true;
     if (silent) { D.saveMeta(); return; }
-    D.ui.achieve("pilgrim");
+    // 이 구간 소개(한 바퀴)를 업적 한 줄에 합칩니다 — 같은 순간의 두 소식이 차례로 뜨지 않게.
+    const here = S._pilgrimChunk;
+    const extra = (here === S.abyssChunkIdx)
+      ? (D.variantRound(S.abyssChunkIdx) > 1 ? D.LOOP_LINE : "")
+      : "";
+    S._pilgrimChunk = undefined;
+    D.ui.achieve("pilgrim", extra);
   }
   D.checkVariantAch = checkVariantAch;
 
@@ -1240,9 +1246,21 @@ window.DCM = window.DCM || {};
     const _bot = D.rowOfDepth(D.BOTTOM_DEPTH);
     if (_bot >= H && _bot < H + add) line = "심연의 바닥 — " + D.BOTTOM_DEPTH + "m · 더 내려갈 곳이 없습니다";
     // 같은 key의 토스트는 새 줄을 쌓지 않고 내용만 갱신합니다(구간 여러 개가 한꺼번에 열려도 한 줄).
-    toast(line, cyc > 0 ? "warn" : "info", "abyss-layer");
+    // 마지막 변주를 이 구간에서 처음 만나 업적이 될 때는, 업적 한 줄이 이 구간 소개(한 바퀴)까지 안고 나옵니다 —
+    // 토스트 세 줄(업적·한 바퀴·첫 조우)이 5초 이어지며 목표 줄을 가리던 자리를 한 줄로 끝냅니다.
+    if (pilgrimHere(chunkIdx)) S._pilgrimChunk = chunkIdx;
+    else toast(line, cyc > 0 ? "warn" : "info", "abyss-layer");
     if (D.ui && D.ui.rebuildRail) D.ui.rebuildRail();
     D.audio.warn();
+  }
+
+  // 이 구간에 들어서는 순간 '심연 순례자'가 달성되는지 — 8종 중 이 구간의 변주 하나만 남았을 때입니다.
+  function pilgrimHere(chunkIdx) {
+    if (S.ach.pilgrim) return false;
+    const vi = D.variantIdxOf(chunkIdx);
+    if (!(vi >= 0)) return false;
+    const met = D.metVariants(S.codex && S.codex.abyssVar);
+    return met.length === D.ABYSS_LAYER_VARIANTS.length - 1 && met.indexOf(vi) < 0;
   }
 
   // 옛 저장의 지형이 이미 바닥 아래까지 펼쳐져 있으면, 그 자리에 바닥 홀과 암반을 다시 새깁니다.
@@ -1315,7 +1333,7 @@ window.DCM = window.DCM || {};
   function ventErupt(c, r, forced) {
     const firstVent = !S.codex.hazard.vent;
     S.codex.hazard.vent = true;
-    if (firstVent) { toast("용암 분출구 — 붉게 달아오르면 곧 터집니다", "warn", "vent"); D.audio.ventWarn(); }
+    if (firstVent) { toast("용암 분출구 — 붉게 달아오르면 곧 터집니다", "warn", "vent", { noQueue: true }); D.audio.ventWarn(); }
     const ts = D.render.ts();
     for (let i = 1; i <= 3; i++) {
       if (tileAt(c, r - i) !== K.EMPTY) break;
@@ -1739,7 +1757,7 @@ window.DCM = window.DCM || {};
             if (!S.sawSeen) {
               S.sawSeen = true;
               S.codex.hazard.saw = true;
-              toast("회전 톱니 — 붉게 경고한 뒤 돌며, 맞닿은 칸에 8 피해", "warn", "saw");
+              toast("회전 톱니 — 붉게 경고한 뒤 돌며, 맞닿은 칸에 8 피해", "warn", "saw", { noQueue: true });
               D.audio.warn();
             }
           } else if (v.cd > 0.6) v.warned = false;

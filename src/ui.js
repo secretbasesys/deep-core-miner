@@ -102,6 +102,7 @@ window.DCM = window.DCM || {};
     el.actions = $(".actions");
     el.abyssRisk = $("#abyssRisk");
     el.liftRisk = $("#liftRisk");
+    el.liftBody = $("#liftBody");
   }
 
   function buildRail() {
@@ -741,7 +742,7 @@ window.DCM = window.DCM || {};
   // 같은 key는 새 줄을 만들지 않고 내용만 갈아 끼우고, 업적 같은 good 소식은 앞으로 당깁니다.
   const toastQ = [];
   let toastCur = null, toastT1 = 0, toastT2 = 0;
-  function showToast(text, kind, key) {
+  function showToast(text, kind, key, opts) {
     if (!el.toasts) return;
     clearTimeout(toastT1); clearTimeout(toastT2);
     el.toasts.innerHTML = "";
@@ -749,6 +750,7 @@ window.DCM = window.DCM || {};
     d.className = "toast one " + (kind || "");
     d.textContent = text;
     if (key) d.dataset.key = key;
+    if (opts && opts.noQueue) d.dataset.drop = "1";   // 양보 가능한 줄 — 밀려나면 다시 세우지 않습니다.
     el.toasts.appendChild(d);
     toastCur = d;
     if (el.hud) el.hud.classList.add("toasting");
@@ -765,22 +767,27 @@ window.DCM = window.DCM || {};
   function nextToast() {
     if (toastCur || !toastQ.length) return;
     const t = toastQ.shift();
-    showToast(t.text, t.kind, t.key);
+    showToast(t.text, t.kind, t.key, t.opts);
   }
-  UI.toast = function (text, kind, key) {
+  UI.toast = function (text, kind, key, opts) {
     if (!el.toasts) return;
     if (toastCur && toastCur.isConnected) {
-      if ((key && toastCur.dataset.key === key) || toastCur.textContent === text) { showToast(text, kind, key); return; }
+      if ((key && toastCur.dataset.key === key) || toastCur.textContent === text) { showToast(text, kind, key, opts); return; }
+      // 첫 조우 안내처럼 '지금 줄이 있으면 양보해도 되는' 소식은 큐에 쌓지 않습니다 —
+      // 같은 순간에 업적·구간 소개가 겹칠 때 토스트가 5초 넘게 이어지던 자리를 끊습니다(위험은 목표 줄이 같은 문구로 알림).
+      if (opts && opts.noQueue) return;
       if (kind === "good") {
-        // 급한 소식이 앞으로 나올 때, 밀려난 줄은 지우지 않고 뒤에 다시 세웁니다.
-        if (toastQ.length < 3) toastQ.unshift({ text: toastCur.textContent, kind: (toastCur.className.split(" ")[2] || "info"), key: toastCur.dataset.key });
-        showToast(text, kind, key);
+        // 급한 소식이 앞으로 나올 때, 밀려난 줄은 지우지 않고 뒤에 다시 세웁니다(같은 줄이 두 번 들어가지 않게).
+        // 단 밀려난 줄도 good(업적·등급)이면 다시 세우지 않습니다 — 좋은 소식이 잇따를 때 같은 업적 줄이 몇 초 뒤 다시 뜨던 자리.
+        const prevKind = toastCur.className.split(" ")[2] || "info";
+        if (prevKind !== "good" && !toastCur.dataset.drop && toastQ.length < 3 && !toastQ.some(t => t.text === toastCur.textContent)) toastQ.unshift({ text: toastCur.textContent, kind: prevKind, key: toastCur.dataset.key });
+        showToast(text, kind, key, opts);
         return;
       }
-      if (toastQ.length < 3) toastQ.push({ text: text, kind: kind, key: key });
+      if (toastQ.length < 3) toastQ.push({ text: text, kind: kind, key: key, opts: opts });
       return;
     }
-    showToast(text, kind, key);
+    showToast(text, kind, key, opts);
   };
 
   // 지층·등급이 바뀌면 고정 HUD 칩을 짧게 밝힙니다 — 토스트를 대신합니다.
@@ -836,10 +843,11 @@ window.DCM = window.DCM || {};
     }, 3100);
   };
 
-  UI.achieve = function (id) {
+  // 업적 토스트 — 같은 순간의 다른 소식(한 바퀴 등)은 `extra`로 한 줄에 덧붙입니다.
+  UI.achieve = function (id, extra) {
     const a = D.ACHIEVEMENTS.find(x => x.id === id);
     if (!a) return;
-    UI.toast("업적 달성 — " + a.name, "good");
+    UI.toast("업적 달성 — " + a.name + (extra ? " · " + extra : ""), "good");
     D.audio.upgrade();
     D.saveMeta();
   };
@@ -1116,10 +1124,38 @@ window.DCM = window.DCM || {};
     UI.showScreen("lift");
   };
 
+  // 승강구 목록의 높이를 '행 높이 + 간격'의 배수로 맞춥니다.
+  // 목록의 모든 자식(행·목록 머리)이 같은 47px 칸에 gap 8px로 놓이므로, 높이를 n칸 + 아래 22px(페이드 안의 다음 행 미리보기)로
+  // 자르면 스냅으로 멈춘 어느 위치에서든 위·아래 모두 행 경계에 닿습니다(반쯤 잘린 행 0).
+  function fitLiftBody() {
+    const box = el.liftBody;
+    if (!box) return;
+    box.style.height = "";
+    box.style.flex = "";
+    const avail = box.clientHeight;
+    if (!avail) return;
+    if (box.scrollHeight <= avail + 1) return;   // 목록이 짧으면 그대로(스크롤 없음)
+    const kids = box.children;
+    if (kids.length < 2) return;
+    const pitch = kids[1].offsetTop - kids[0].offsetTop;
+    if (pitch < 20) return;
+    const n = Math.floor((avail - 42) / pitch);   // 위 20px + 아래 22px를 뺀 만큼의 행 수
+    if (n < 1) return;
+    const h = 20 + n * pitch + 22;
+    if (h >= avail - 2) return;
+    box.style.height = h + "px";
+    box.style.flex = "0 0 auto";
+  }
+  UI.fitLiftBody = fitLiftBody;
+  // 화면을 돌리거나 창을 키워도 같은 규칙으로 다시 맞춥니다.
+  function refit() { if (UI.screen === "lift") fitLiftBody(); }
+  window.addEventListener("resize", refit);
+  if (window.screen && window.screen.orientation) window.screen.orientation.addEventListener("change", refit);
+
   function renderLift(cur) {
     $("#liftSub").textContent = cur ? "현재 " + cur + "m · 해금한 지점으로 이동" : "";
     UI.renderRisk();
-    const box = $("#liftBody");
+    const box = el.liftBody;
     const rows = [];
     rows.push('<button class="lift-row surface" data-go="0"><span class="lr-main"><span class="lr-depth">지상 기지</span><span class="lr-tag">0m · 정산·보급</span></span><span>▲</span></button>');
     // 깊이대 묶음 머리 — 5000m까지 늘어난 승강구 목록을 한눈에 훑도록.
@@ -1142,6 +1178,8 @@ window.DCM = window.DCM || {};
       rows.push('<button class="lift-row ' + (l.depth === cur ? "cur" : "") + '" data-go="' + l.depth + '"><span class="lr-main">' + dot + '<span class="lr-depth">' + l.depth + 'm</span><span class="lr-tag">' + area + '</span>' + (hz ? '<span class="lr-sep">·</span><span class="lr-haz">' + hz + '</span>' : '') + '</span><span>' + (l.depth === cur ? "현재" : "이동") + '</span></button>');
     });
     box.innerHTML = rows.join("");
+    // 행 경계에 맞춰 높이를 맞춥니다 — 어느 위치에서 멈춰도 반쯤 걸친 행이 보이지 않도록.
+    fitLiftBody();
     box.querySelectorAll("[data-go]").forEach(b => {
       b.onclick = () => {
         const d = +b.dataset.go;
