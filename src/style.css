@@ -815,3 +815,16 @@ b,strong{font-weight:700}
   /* 가로 화면 안내 문구가 가방 칩 아래에 걸리지 않게 칩을 조금 올립니다. */
   .cargo-chip{bottom:calc(26px + var(--safe-b))}
 }
+
+/* 아주 좁은 화면(≤344px) — D패드와 액션이 겹치지 않게 조금 줄입니다(터치 44px 유지). */
+@media (max-width:344px){
+  .pad{width:132px;height:132px}
+  .pad-btn{width:44px;height:44px;font-size:14px}
+  .pad-btn.up{left:44px;top:0}.pad-btn.left{left:0;top:44px}.pad-btn.right{left:88px;top:44px}.pad-btn.down{left:44px;top:88px}
+  .pad-core{left:46px;top:46px;width:40px;height:40px}
+  .actions{gap:4px}
+  .act-btn{width:46px;height:46px}
+  .act-btn b{font-size:10px}
+  .act-btn em{font-size:8.5px}
+  .act-ico{width:17px;height:17px}
+}
