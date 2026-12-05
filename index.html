@@ -813,7 +813,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "1.8.0";
+  D.VER = "1.9.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -3691,6 +3691,7 @@ window.DCM = window.DCM || {};
       S.lightBoost = D.statsFor().light;
       S.relicFx = null;
       scanVents();
+      if (S.endless) D.ensureAbyssLifts();
       S.abyssChunkIdx = Math.floor((S.pod.y - D.BASE_H) / D.ABYSS_CHUNK);
       S.abyssLayer = S.abyssChunkIdx >= 0 ? D.ABYSS_LAYERS[S.abyssChunkIdx % D.ABYSS_LAYERS.length] : null;
       spawnEnemies();
@@ -4416,6 +4417,7 @@ window.DCM = window.DCM || {};
     for (let r = r0; r <= D.BASE_H + 2; r++)
       for (let c = c0 - 1; c <= c0 + 1; c++)
         if (S.grid.k[r * S.grid.w + c] !== K.EMPTY) setTile(c, r, K.EMPTY);
+    D.ensureAbyssLifts();
   };
 
   function extendGrid() {
@@ -4466,6 +4468,26 @@ window.DCM = window.DCM || {};
     if (D.ui && D.ui.rebuildRail) D.ui.rebuildRail();
     D.audio.warn();
   }
+
+  // 이전 저장에서 생성된 심연에 새 승강구(1100·1300m)가 없을 때 그 자리에 놓아 줍니다.
+  D.ensureAbyssLifts = function () {
+    if (!S.grid) return;
+    const g = S.grid;
+    D.LIFTS.forEach((l, i) => {
+      if (!l.abyss || l.placed) return;
+      const row = D.rowOfDepth(l.depth) + 1;
+      if (row + 1 >= g.h) return;              // 아직 그 깊이의 지형이 생성되지 않음
+      let col = i % 2 === 0 ? 4 : D.W - 6;
+      if (col < 3 || col > D.W - 4) col = D.W - 6;
+      for (let dc = -1; dc <= 1; dc++) for (let dr = -1; dr <= 1; dr++) {
+        const c2 = col + dc, r2 = row + dr;
+        if (c2 > 1 && c2 < D.W - 2 && r2 > D.SKY && r2 < g.h - 1) setTile(c2, r2, K.EMPTY);
+      }
+      setTile(col, row, K.LIFT);
+      l.row = row - 1; l.col = col; l.placed = true;
+      g.liftCol = g.liftCol || []; g.liftCol[i] = col;
+    });
+  };
 
   function scanVents() {
     S.vents = [];
@@ -4841,6 +4863,12 @@ window.DCM = window.DCM || {};
           } else if (v.cd < 0.5 && !v.warned) {
             v.warned = true;
             D.audio.sawWarn();
+            if (!S.sawSeen) {
+              S.sawSeen = true;
+              S.codex.hazard.saw = true;
+              toast("회전 톱니 — 붉게 경고한 뒤 돌며, 맞닿은 칸에 8 피해", "warn", "saw");
+              D.audio.warn();
+            }
           } else if (v.cd > 0.6) v.warned = false;
         }
       }
