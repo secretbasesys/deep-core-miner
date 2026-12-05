@@ -358,6 +358,11 @@ b,strong{font-weight:700}
 .tabs{display:flex;gap:6px;padding:10px 14px 0}
 .tab{padding:8px 14px;font-size:12px;color:#9fbdb7;background:#0d2025;border:1px solid #27484e;border-bottom:0;border-radius:4px 4px 0 0}
 .tab.on{background:#1b3a43;color:#ffe3a8;box-shadow:inset 0 2px 0 #ffcf7a}
+@media (max-width:420px){
+  .tabs{gap:3px;padding:8px 8px 0}
+  .tab{flex:1 1 0;min-width:0;padding:7px 2px;font-size:10px;letter-spacing:-.3px;text-align:center}
+  .cx-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+}
 .codex-body{padding:12px 14px 16px;overflow:auto;flex:1;border-top:1px solid #27484e}
 .cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .cx-card{display:flex;gap:8px;align-items:center;padding:8px;background:#102730;border:1px solid #254750;border-radius:4px;min-height:66px}
@@ -469,6 +474,33 @@ b,strong{font-weight:700}
 .seal-banner .rb-kicker{color:#ffd0a0;letter-spacing:3px}
 .seal-banner .rb-name{font-size:18px;color:#fff4e2;text-shadow:0 2px 0 #4a2c08,0 0 20px var(--rc,#ffb060)}
 .seal-banner .rb-line{font-size:10.5px;color:#f0dcc0}
+.seal-banner .rb-count{display:block;margin-top:4px;font-size:9px;letter-spacing:.4px;color:#c9a86a;text-decoration:none}
+/* 도장이 찍히는 순간 — 위에서 내려와 박히는 스탬프 */
+.seal-banner.show{animation:sealStamp .62s cubic-bezier(.16,1.5,.32,1) both}
+@keyframes sealStamp{
+  0%{opacity:0;transform:translate(-50%,-26px) scale(1.42);filter:blur(5px)}
+  55%{opacity:1;transform:translate(-50%,2px) scale(.985);filter:blur(0)}
+  75%{transform:translate(-50%,-1px) scale(1.012)}
+  100%{opacity:1;transform:translate(-50%,0) scale(1)}
+}
+.seal-fx{position:absolute;inset:0;z-index:17;pointer-events:none;overflow:hidden}
+.seal-fx .sf-flash{position:absolute;inset:0;opacity:0;
+  background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--rc,#ffb060) 60%,#fff),transparent 58%);
+  animation:sfFlash .58s ease-out both}
+@keyframes sfFlash{0%{opacity:0}12%{opacity:.5}100%{opacity:0}}
+.seal-fx .sf-ring{position:absolute;left:50%;top:46%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;
+  border:3px solid var(--rc,#ffb060);box-shadow:0 0 18px var(--rc,#ffb060);opacity:0;
+  animation:sfRing .82s cubic-bezier(.15,.75,.35,1) both}
+.seal-fx .sf-ring.b{animation-delay:.1s;border-width:2px;width:60px;height:60px;margin:-30px 0 0 -30px}
+@keyframes sfRing{0%{opacity:.95;transform:scale(.35)}100%{opacity:0;transform:scale(2.7)}}
+.seal-fx .sf-spark{position:absolute;left:50%;top:46%;width:5px;height:5px;margin:-2.5px;border-radius:1px;
+  background:var(--rc,#ffb060);box-shadow:0 0 9px var(--rc,#ffb060);opacity:0;
+  animation:sfSpark .92s cubic-bezier(.2,.7,.4,1) both;animation-delay:var(--d,0ms)}
+@keyframes sfSpark{
+  0%{opacity:0;transform:rotate(var(--a,0deg)) translateY(-14px) scale(.5)}
+  18%{opacity:1}
+  100%{opacity:0;transform:rotate(var(--a,0deg)) translateY(-118px) scale(.15)}
+}
 
 /* 원정 연대기 */
 .chron-panel{max-width:520px}
@@ -478,22 +510,31 @@ b,strong{font-weight:700}
 .chron-summary>div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;background:#0d2229;border:1px solid #274a52;border-radius:4px}
 .chron-summary b{font-size:12px;color:#ffe9a8}
 .chron-summary span{font-size:8.5px;color:#8fb9b2}
-.chron-row{display:grid;grid-template-columns:64px 62px 1fr auto;align-items:center;gap:8px;
-  padding:7px 9px;margin-bottom:5px;background:#0d2229;border:1px solid #274a52;border-radius:4px;font-size:11px}
-.chron-row.now{border-color:#8a5fd0;background:#1a1230}
-.chr-when{font-size:9.5px;color:#8fb9b2;letter-spacing:.2px;white-space:nowrap}
-.chr-depth{font-size:10px;color:#a9d9b9}
-.chr-depth b{font-size:14px;color:#ffe9a8}
-.chr-gold{font-size:11.5px;color:#ffd76a;font-weight:700;white-space:nowrap}
-.chr-gold i{font-style:normal;font-size:8px;color:#2a1a06;background:#ffd76a;border-radius:3px;padding:1px 4px;margin-left:4px}
-.chr-risk{display:flex;align-items:center;gap:4px;font-size:9px;color:#c9b8e2;white-space:nowrap}
-.chr-risk i{width:6px;height:6px;border-radius:50%;background:var(--rc,#8fd6c4);box-shadow:0 0 5px var(--rc,#8fd6c4)}
+.chron-row{display:flex;flex-direction:column;gap:3px;
+  padding:7px 10px 6px;margin-bottom:5px;background:#0d2229;border:1px solid #274a52;border-radius:4px}
+.chron-row.now{border-color:#8a5fd0;background:#1a1230;box-shadow:0 0 0 1px rgba(138,95,208,.25) inset}
+.chron-row.old{opacity:.68}
+.chron-row.old.rec{opacity:.95;border-color:#6b5420;background:#171a17}
+.cr-top,.cr-bot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.cr-bot{align-items:center}
+.chr-when,.cr-when{font-size:9.5px;color:#8fb9b2;letter-spacing:.2px;white-space:nowrap;display:inline-flex;align-items:baseline;gap:5px;flex:0 0 auto}
+.cr-when em{font-style:normal;font-size:9px;color:#6f968f;letter-spacing:.3px}
+.chron-row.now .cr-when em{color:#b9a6df}
+.cr-depth{font-size:9.5px;color:#a9d9b9;white-space:nowrap}
+.cr-depth b{font-size:13px;color:#ffe9a8;margin-right:1px}
+.cr-gold{margin-left:auto;font-size:11.5px;color:#ffd76a;font-weight:700;white-space:nowrap}
+.cr-gold i{font-style:normal;font-size:8px;color:#2a1a06;background:#ffd76a;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:1px}
+.cr-risk{display:inline-flex;align-items:center;gap:4px;font-size:9px;color:#c9b8e2;white-space:nowrap;flex:0 0 auto}
+.cr-risk.dim{color:#93a39e;font-size:8.5px}
+.cr-risk i{width:6px;height:6px;border-radius:50%;background:var(--rc,#8fd6c4);box-shadow:0 0 5px var(--rc,#8fd6c4);flex:0 0 auto}
+.cr-risk.dim i{box-shadow:none;opacity:.75}
 @media (max-width:420px){
   .trip-chip .tc-foot{gap:5px}
   .trip-chip .tc-foot .tc-retry{font-size:9px;padding:2px 7px}
   .trip-chip .tc-foot .tc-log{font-size:8.5px;padding:2px 6px}
-  .chron-row{grid-template-columns:52px 52px 1fr;grid-template-areas:"when depth gold" "risk risk risk";gap:2px 8px}
-  .chr-when{grid-area:when}.chr-depth{grid-area:depth}.chr-gold{grid-area:gold}.chr-risk{grid-area:risk;justify-content:flex-end}
+  .chron-summary{gap:5px;padding:8px 10px 2px}
+  .chron-summary b{font-size:11px}
+  .chron-body{padding:10px 10px 4px}
 }
 
 /* 상점 심연 강화 */
@@ -630,3 +671,31 @@ b,strong{font-weight:700}
   .pad-core{left:47.5px;top:47.5px;width:45px;height:45px}
   .act-btn{width:54px;height:54px}
 }
+
+/* 도감 — 계약 탭 */
+.ct-head{display:flex;flex-direction:column;gap:3px;padding:9px 11px;border-radius:4px;
+  background:linear-gradient(#171227,#0d0917);border:1px solid #34244e;margin-bottom:8px}
+.ct-head>div{display:flex;align-items:baseline;gap:8px}
+.ct-head b{font-size:12.5px;color:#e8dcff}
+.ct-head em{font-style:normal;font-size:11px;color:#ffd76a}
+.ct-head span{font-size:9.5px;color:#9b8ab8;line-height:1.4}
+.ct-list{display:flex;flex-direction:column;gap:6px}
+.ct-card{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:4px;
+  background:#0d1518;border:1px solid #26434a;border-left:3px solid var(--rc,#8fd6c4)}
+.ct-card.now{background:#141026;border-color:#4a3670;box-shadow:0 0 0 1px rgba(160,110,255,.2) inset}
+.ct-top{display:flex;align-items:baseline;gap:7px}
+.ct-top b{font-size:12.5px;color:var(--rc,#cfe9e2)}
+.ct-top span{margin-left:auto;font-size:9.5px;color:#8fb9b2}
+.ct-top span u{text-decoration:none;font-size:12px;color:#ffe9a8;margin-left:2px}
+.ct-now{font-style:normal;font-size:8px;color:#2a1a06;background:#ffd76a;border-radius:3px;padding:1px 4px}
+.ct-meta{font-size:9px;color:#7e968f;letter-spacing:.1px}
+.ct-seal{font-size:9.5px;line-height:1.45}
+.ct-seal.have{color:#ffe9a8;display:flex;align-items:flex-start;gap:5px}
+.ct-seal.have em{flex:0 0 auto;width:8px;height:8px;margin-top:3px;border-radius:1px;background:var(--rc);box-shadow:0 0 7px var(--rc);transform:rotate(45deg)}
+.ct-seal.miss{color:#8f7fae}
+.ct-seal.none{color:#63757a}
+.ct-prog{display:flex;align-items:center;gap:7px;margin-top:4px}
+.ct-prog>span{flex:1 1 auto;height:5px;border-radius:3px;background:#071113;overflow:hidden}
+.ct-prog i{display:block;height:100%;background:linear-gradient(90deg,#3c6a55,var(--rc,#8fd6c4));opacity:.6}
+.ct-prog em{flex:0 0 auto;font-style:normal;font-size:8.5px;color:#7e968f;white-space:nowrap}
+.ct-note{margin-top:9px;font-size:9px;color:#6f8188;line-height:1.5}

@@ -102,8 +102,7 @@ window.DCM = window.DCM || {};
       seq.forEach((f, i) => tone(f, i === seq.length - 1 ? 0.9 : 0.3, "triangle", 0.11, 1, A.rev, ctx ? ctx.currentTime + i * 0.11 : 0));
       tone(196, 0.8, "sine", 0.08);
     },
-    relicAwaken(id) {
-      const c0 = ctx ? ctx.currentTime : 0;
+    relicAwaken(id) {      const c0 = ctx ? ctx.currentTime : 0;
       // 낮은 울림 → 솟는 빛줄기 → 반짝임
       tone(73.42, 1.5, "sine", 0.26, 0.9);
       tone(110, 1.1, "triangle", 0.12, 1.0, A.rev);
@@ -124,6 +123,15 @@ window.DCM = window.DCM || {};
     click() { tone(520, 0.04, "square", 0.06); },
     warn() { tone(680, 0.12, "square", 0.1); tone(520, 0.14, "square", 0.09, 1, null, ctx ? ctx.currentTime + 0.14 : 0); },
     rescue() { tone(220, 0.7, "sine", 0.14, 0.5); noise(0.8, 0.1, 300, 0.5, "lowpass"); },
+    // 계약 인장 — 묵직한 도장 소리 → 금속 울림 → 반짝임. 유물 각성과 구분됩니다.
+    seal() {
+      const c0 = ctx ? ctx.currentTime : 0;
+      tone(58, 0.5, "sine", 0.3, 0.72);
+      noise(0.2, 0.24, 230, 0.6, "lowpass");
+      tone(174.6, 0.9, "triangle", 0.07, 1.0, A.rev);
+      [523.25, 783.99, 1046.5].forEach((f, i) => tone(f, i === 2 ? 0.7 : 0.28, "triangle", 0.09, 1.0, A.rev, c0 + 0.08 + i * 0.05));
+      [1568, 2093].forEach((f, i) => tone(f, 0.3, "sine", 0.045, 1.0, A.rev, c0 + 0.42 + i * 0.08));
+    },
     ending() {
       const seq = [523, 659, 784, 1046, 1318, 1046, 1318, 1568];
       seq.forEach((f, i) => tone(f, i === seq.length - 1 ? 1.1 : 0.28, "triangle", 0.13, 1, null, ctx ? ctx.currentTime + i * 0.15 : 0));

@@ -127,6 +127,8 @@ window.DCM = window.DCM || {};
       S.riskId = m.riskId || "std";
       S.bestTripGold = m.bestTripGold || 0;
       S.tripLog = Array.isArray(m.tripLog) ? m.tripLog.slice(0, 10) : [];
+      // 옛 저장에서 최고 정산이 0으로 남아 연대기 헤더만 0이 되던 문제 — 기록에서 되살립니다.
+      S.tripLog.forEach(e => { if ((e.g || 0) > S.bestTripGold) S.bestTripGold = e.g || 0; });
       S.contractSeals = m.contractSeals || {};
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;

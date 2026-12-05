@@ -675,24 +675,42 @@ window.DCM = window.DCM || {};
   };
 
   // 계약 인장 획득 배너 — 유물 배너와 같은 자리, 계약 색으로.
+  // 도장이 찍히는 순간: 화면 섬광 + 충격파 + 파편이 함께 터집니다.
   UI.sealBanner = function (seal) {
     const b = $("#sealBanner");
     if (!b || !seal) return;
     b.style.setProperty("--rc", seal.color);
     const n = b.querySelector(".rb-name");
     const l = b.querySelector(".rb-line");
+    const c = b.querySelector(".rb-count");
     if (n) n.textContent = seal.name;
     if (l) l.textContent = seal.line;
+    const total = Object.keys(D.CONTRACT_SEALS || {}).length;
+    const got = Object.keys(S.contractSeals || {}).length;
+    if (c) c.textContent = "인장 " + got + " / " + total + " · 영구 보상";
     b.classList.remove("hidden");
     b.classList.remove("show");
     void b.offsetWidth;
     b.classList.add("show");
+    const fx = $("#sealFx");
+    if (fx) {
+      let sparks = "";
+      for (let i = 0; i < 12; i++) sparks += '<i class="sf-spark" style="--a:' + (i * 30) + 'deg;--d:' + (i % 3) * 40 + 'ms"></i>';
+      fx.innerHTML = '<span class="sf-flash"></span><span class="sf-ring"></span><span class="sf-ring b"></span>' + sparks;
+      fx.style.setProperty("--rc", seal.color);
+      fx.classList.remove("hidden", "run");
+      void fx.offsetWidth;
+      fx.classList.add("run");
+      clearTimeout(UI._sfT);
+      UI._sfT = setTimeout(() => { fx.classList.add("hidden"); fx.classList.remove("run"); }, 1150);
+    }
+    D.audio.seal();
     if (el.toasts) el.toasts.classList.add("muted");
     clearTimeout(UI._slT);
     UI._slT = setTimeout(() => {
       b.classList.remove("show"); b.classList.add("hidden");
       if (el.toasts) el.toasts.classList.remove("muted");
-    }, 2600);
+    }, 3100);
   };
 
   UI.achieve = function (id) {
@@ -853,6 +871,37 @@ window.DCM = window.DCM || {};
         '<div class="cx-grid">' + D.RELICS.map(r => row(r, S.relicsOwned && S.relicsOwned[r.id], "미발견 — 고대 코어층 금고")).join("") + '</div>' +
         '<div class="cx-sub">심연 유물 · 각성 ' + aowned + " / " + D.ABYSS_RELICS.length + ' · 500m 아래 심연 금고</div>' +
         '<div class="cx-grid">' + D.ABYSS_RELICS.map(r => row(r, S.relicsOwned && S.relicsOwned[r.id], "미발견 — 심연 금고")).join("") + '</div>';
+    } else if (tab === "contract") {
+      const seals = S.contractSeals || {};
+      const all = D.CONTRACT_SEALS || {};
+      const total = Object.keys(all).length;
+      const got = Object.keys(all).filter(id => seals[id]).length;
+      const ab = S.abyssBonus || {};
+      const bonusV = Math.round((ab.value || 0) * 100);
+      const bonusF = ab.fuel || 0;
+      const best = S.abyssBest || 0;
+      const now = D.riskNow();
+      box.innerHTML =
+        '<div class="ct-head"><div><b>계약 인장</b><em>' + got + ' / ' + total + '</em></div>' +
+        '<span>' + (bonusV > 0 || bonusF > 0 ? '영구 보상 — 광물 +' + bonusV + '% · 연료 +' + bonusF : '목표를 채운 계약에는 영구 보상이 하나씩 남습니다') + '</span></div>' +
+        '<div class="ct-list">' + D.ABYSS_RISKS.map(r => {
+          const s = all[r.id];
+          const have = !!seals[r.id];
+          const reached = best >= r.target;
+          const sealLine = !s
+            ? '<div class="ct-seal none">인장 없음 · 깊이 기록용 계약</div>'
+            : have
+              ? '<div class="ct-seal have" style="--rc:' + s.color + '"><em></em>' + s.name + ' 획득 · ' + s.line + '</div>'
+              : '<div class="ct-seal miss">' + s.name + ' 미획득 — ' + s.short + '</div>';
+          return '<div class="ct-card' + (r.id === now.id ? ' now' : '') + (have ? ' have' : '') + '" style="--rc:' + r.color + '">' +
+            '<div class="ct-top"><b>' + r.name + '</b><span>목표 <u>' + r.target + 'm</u></span>' +
+            (r.id === now.id ? '<i class="ct-now">선택 중</i>' : '') + '</div>' +
+            '<div class="ct-meta">광물 ' + Math.round(r.value * 100) + '% · 위험 ' + Math.round(r.hazard * 100) + '%</div>' +
+            sealLine +
+            '<div class="ct-prog"><span><i style="width:' + Math.min(100, Math.round(best / r.target * 100)) + '%"></i></span><em>최고 ' + best + 'm · ' + (reached ? '목표 도달' : Math.max(0, r.target - best) + 'm 남음') + '</em></div>' +
+            '</div>';
+        }).join('') + '</div>' +
+        '<div class="ct-note">계약은 심연 승강구·정산 카드에서 바꿀 수 있습니다 · 인장은 계약마다 한 번만</div>';
     } else if (tab === "hazard") {
       box.innerHTML = '<div class="cx-grid">' + D.CODEX_HAZARD.map(h => {
         const got = S.codex.hazard && S.codex.hazard[h.id];
@@ -987,40 +1036,58 @@ window.DCM = window.DCM || {};
     const p = n => (n < 10 ? "0" + n : "" + n);
     return (d.getMonth() + 1) + "." + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
   }
+  // 연대기의 모든 숫자는 여기 한 곳에서 계산합니다 — 헤더·요약 타일·최고 배지가 같은 값을 봅니다.
+  UI.chronStats = function () {
+    const log = S.tripLog || [];
+    let tot = 0, deep = 0, okN = 0, logBest = 0;
+    log.forEach(e => {
+      tot += e.g || 0;
+      deep = Math.max(deep, e.d || 0);
+      if (e.ok) okN++;
+      logBest = Math.max(logBest, e.g || 0);
+    });
+    const best = Math.max(S.bestTripGold || 0, logBest);
+    let bestIdx = -1;
+    if (best > 0) for (let i = 0; i < log.length; i++) if ((log[i].g || 0) === best) { bestIdx = i; break; }
+    return { log: log, n: log.length, tot: tot, avg: log.length ? Math.round(tot / log.length) : 0,
+      deep: deep, okN: okN, best: best, bestIdx: bestIdx };
+  };
   UI.renderChronicle = function () {
     const box = $("#chronList");
     if (!box) return;
-    const log = S.tripLog || [];
-    const best = S.bestTripGold || 0;
+    const st = UI.chronStats();
+    const log = st.log;
     const sub = $("#chronSub");
-    if (sub) sub.textContent = log.length ? "최근 " + log.length + "회 · 최고 정산 " + best.toLocaleString("ko-KR") + " G" : "아직 기록이 없습니다";
+    if (sub) sub.textContent = st.n
+      ? "최근 " + st.n + "회 · 최고 정산 " + st.best.toLocaleString("ko-KR") + " G"
+      : "아직 기록이 없습니다";
     const sum = $("#chronSummary");
     if (sum) {
-      if (!log.length) sum.innerHTML = "";
+      if (!st.n) sum.innerHTML = "";
       else {
-        const tot = log.reduce((a, e) => a + (e.g || 0), 0);
-        const avg = Math.round(tot / log.length);
-        const deep = Math.max.apply(null, log.map(e => e.d || 0));
-        const okN = log.filter(e => e.ok).length;
-        sum.innerHTML = '<div><b>' + tot.toLocaleString("ko-KR") + ' G</b><span>최근 합계</span></div>' +
-          '<div><b>' + avg.toLocaleString("ko-KR") + ' G</b><span>평균 정산</span></div>' +
-          '<div><b>' + deep + 'm</b><span>최근 최고</span></div>' +
-          '<div><b>' + okN + ' / ' + log.length + '</b><span>계약 달성</span></div>';
+        sum.innerHTML = '<div><b>' + st.tot.toLocaleString("ko-KR") + ' G</b><span>최근 합계</span></div>' +
+          '<div><b>' + st.avg.toLocaleString("ko-KR") + ' G</b><span>평균 정산</span></div>' +
+          '<div><b>' + st.deep + 'm</b><span>최고 깊이</span></div>' +
+          '<div><b>' + st.okN + ' / ' + st.n + '</b><span>계약 달성</span></div>';
       }
     }
-    if (!log.length) {
+    if (!st.n) {
       box.innerHTML = '<p class="chron-empty">지상으로 돌아와 광물을 정산하면 첫 기록이 남습니다.</p>';
       return;
     }
+    // 밀도 — 최근 3회만 계약 상태를 글자로, 그 아래는 점 하나로 낮춥니다.
     box.innerHTML = log.map((e, i) => {
       const r = D.riskMeta(e.r || "std");
-      const top = Math.max.apply(null, [S.bestTripGold || 0].concat(log.map(x => x.g || 0)));
-      const rec = (e.g || 0) > 0 && (e.g || 0) === top;
-      return '<div class="chron-row' + (i === 0 ? " now" : "") + '">' +
-        '<span class="chr-when">' + fmtWhen(e.at) + '</span>' +
-        '<span class="chr-depth"><b>' + (e.d || 0) + '</b>m</span>' +
-        '<span class="chr-gold">+' + (e.g || 0).toLocaleString("ko-KR") + ' G' + (rec ? '<i>최고</i>' : '') + '</span>' +
-        '<span class="chr-risk" style="--rc:' + r.color + '"><i></i>' + r.name + (e.ok ? " 달성" : " 미달") + '</span>' +
+      const rec = st.bestIdx === i;
+      const dim = i >= 3;
+      const riskTxt = dim
+        ? '<span class="cr-risk dim" style="--rc:' + r.color + '"><i></i>' + r.name + '</span>'
+        : '<span class="cr-risk" style="--rc:' + r.color + '"><i></i>' + r.name + (e.ok ? " 달성" : " 미달") + '</span>';
+      const w = fmtWhen(e.at).split(" ");
+      return '<div class="chron-row' + (i === 0 ? " now" : "") + (dim ? " old" : "") + (rec && dim ? " rec" : "") + '">' +
+        '<div class="cr-top"><span class="cr-when">' + w[0] + '<em>' + (w[1] || "") + '</em></span>' +
+        '<span class="cr-gold">+' + (e.g || 0).toLocaleString("ko-KR") + ' G' + (rec ? '<i>최고</i>' : '') + '</span></div>' +
+        '<div class="cr-bot"><span class="cr-depth"><b>' + (e.d || 0) + '</b>m</span>' + riskTxt + '</div>' +
         '</div>';
     }).join("");
   };
@@ -1039,7 +1106,8 @@ window.DCM = window.DCM || {};
     return '<div class="rk-head">심연 계약 <span>목표와 광물 값이 다릅니다 — 하나를 고르세요</span></div><div class="rk-chips">' +
       D.ABYSS_RISKS.map(r =>
         '<button class="rk-chip' + (r.id === cur ? " on" : "") + '" data-risk="' + r.id + '" style="--rc:' + r.color + '">' +
-        '<b>' + r.name + '</b><span>' + r.desc + '</span><em>목표 ' + r.target + 'm</em>' +
+        '<b>' + r.name + '</b><span>' + r.desc + '</span><em>목표 ' + r.target + 'm' +
+        (D.CONTRACT_SEALS[r.id] ? (S.contractSeals && S.contractSeals[r.id] ? ' · 인장 ✓' : ' · 인장 미획득') : '') + '</em>' +
         '<u class="rk-pick">' + (r.id === cur ? "✓ 선택됨" : "선택") + '</u></button>'
       ).join("") + '</div>';
   }
