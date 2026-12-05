@@ -143,16 +143,18 @@ window.DCM = window.DCM || {};
     if (_abyssBiomeCache[key]) return _abyssBiomeCache[key];
     const base = D.BIOMES.filter(b => b.id === "abyss")[0];
     const v = D.ABYSS_LAYER_VARIANTS[key] || D.ABYSS_LAYER_VARIANTS[0];
-    const t = v.tint;
+    // 틴트를 조금 어둡게 깔아, 밝은 변주 색이 내려갈수록 어두워지는 흐름을 거스르지 않게 합니다.
+    const t = D.mixHex(v.tint, "#000000", 0.22);
+    const dark = 0.08 + 0.07 * key; // 뒤로 갈수록 조금 더 가라앉게
     const out = Object.assign({}, base, {
       texKey: "abyss_v" + key,
       variantIdx: key,
-      dirt: base.dirt.map(c => D.mixHex(c, t, 0.34)),
-      rim: D.mixHex(base.rim, t, 0.5),
-      deep: D.mixHex(base.deep, t, 0.4),
-      rock: D.mixHex(base.rock, t, 0.26),
+      dirt: base.dirt.map(c => D.mixHex(D.mixHex(c, t, 0.26), "#000000", dark)),
+      rim: D.mixHex(D.mixHex(base.rim, t, 0.45), "#000000", dark),
+      deep: D.mixHex(D.mixHex(base.deep, t, 0.4), "#000000", dark),
+      rock: D.mixHex(D.mixHex(base.rock, t, 0.26), "#000000", dark),
       accent: D.mixHex(base.accent, t, 0.55),
-      bgTint: t
+      bgTint: v.tint
     });
     _abyssBiomeCache[key] = out;
     return out;

@@ -278,7 +278,7 @@ window.DCM = window.DCM || {};
     g.fillStyle = biome.fog; g.fillRect(0, 0, W, H);
     // 깊을수록 조금씩 더 가라앉습니다 — 2000m 아래부터 5000m까지 완만하게 어두워집니다.
     const sunk = Math.max(0, Math.min(1, (depth - 2000) / 3000));
-    g.fillStyle = "rgba(3,6,8," + (0.34 + sunk * 0.12).toFixed(3) + ")"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(3,6,8," + (0.34 + sunk * 0.15).toFixed(3) + ")"; g.fillRect(0, 0, W, H);
     // 심연 변주 색 — 배경 사진 위에 변주 틴트를 옅게 얹어 구간 색이 갈라져 보이게 합니다.
     if (biome.bgTint) { g.fillStyle = rgba(biome.bgTint, 0.11); g.fillRect(0, 0, W, H); }
 
