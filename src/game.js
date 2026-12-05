@@ -33,6 +33,7 @@ window.DCM = window.DCM || {};
     coreCracks: 0, coreFx: 0, coreFxT: 0,
     abyssBest: 0, abyssLayer: null, relicFx: null, vents: [], saws: [],
     abyssBonus: { fuel: 0, hp: 0, drill: 0, value: 0 }, gradeRewards: {},
+    riskId: "std", trip: null,
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
     moveCd: 0, fallCd: 0,
@@ -93,6 +94,7 @@ window.DCM = window.DCM || {};
         codex: S.codex, ach: S.ach, endless: S.endless, endingShown: S.endingShown,
         relicsOwned: S.relicsOwned, abyssBest: S.abyssBest || 0,
         abyssBonus: S.abyssBonus || {}, gradeRewards: S.gradeRewards || {}, voidCount: S.voidCount || 0,
+        riskId: S.riskId || "std",
         muted: D.audio.isMuted(), music: D.audio.isMusicOn()
       }));
     } catch (e) {}
@@ -119,6 +121,7 @@ window.DCM = window.DCM || {};
       S.abyssBonus = m.abyssBonus || { fuel: 0, hp: 0, drill: 0, value: 0 };
       S.gradeRewards = m.gradeRewards || {};
       S.voidCount = m.voidCount || 0;
+      S.riskId = m.riskId || "std";
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;
       if (m.muted) D.audio.setMute(true);
@@ -135,7 +138,8 @@ window.DCM = window.DCM || {};
         fuel: S.fuel, cargo: S.cargo, dyn: S.dyn, depth: S.deepest,
         unlocked: S.unlocked, daily: S.daily, mods: S.mods, endless: S.endless,
         beacons: S.beacons, time: S.time, bugsKilled: S.bugsKilled,
-        relicCount: S.relics, noHitTrip: S.noHitTrip, seed: S.seed
+        relicCount: S.relics, noHitTrip: S.noHitTrip, seed: S.seed,
+        riskId: S.riskId || "std", trip: S.trip || null
       }));
     } catch (e) {}
   };
@@ -228,6 +232,8 @@ window.DCM = window.DCM || {};
     S.startHint = true;
     S.bugsKilled = 0; S.relics = 0; S.noHitTrip = true;
     S.combo = { n: 0, t: 0, mult: 1, best: 1, bestN: 0 };
+    S.trip = null;
+    S.riskId = S.riskId || "std";
     S.lightBoost = D.statsFor().light;
     S.coreCracks = 0; S.coreFx = 0; S.coreFxT = 0; S._coreEndingShown = false;
     S.relicFx = null; S.vents = []; S.saws = []; S.abyssLayer = null; S._lastGrade = null;
@@ -276,6 +282,9 @@ window.DCM = window.DCM || {};
       S.bugs = []; S.golems = [];
       S.lightBoost = D.statsFor().light;
       S.relicFx = null;
+      S.riskId = s.riskId || S.riskId || "std";
+      S.trip = s.trip || null;
+      if (S.trip && !S.trip.active) S.trip = null;
       scanVents();
       if (S.endless) D.ensureAbyssLifts();
       S.abyssChunkIdx = Math.floor((S.pod.y - D.BASE_H) / D.ABYSS_CHUNK);
@@ -323,6 +332,45 @@ window.DCM = window.DCM || {};
 
   function fuelCost(base) {
     return base * D.statsFor().fuelSave;
+  }
+
+  // 연료를 실제로 소모할 때마다 이번 원정 사용량에 함께 기록합니다(정산 리포트용).
+  function spendFuel(amount) {
+    const before = S.fuel;
+    S.fuel = Math.max(0, S.fuel - amount);
+    if (S.trip && S.trip.active) S.trip.fuelUsed = (S.trip.fuelUsed || 0) + (before - S.fuel);
+  }
+
+  // 이번 원정의 목표 — 원정을 시작한 시점에 정해 두고, 정산에서 달성 여부를 남깁니다.
+  function nextGoal() {
+    if (!S.ach.core && !(S.endless && (S.abyssBest || 0) > D.CORE_DEPTH)) {
+      return { type: "core", target: 500, label: "500m 코어 격파" };
+    }
+    const lifts = D.LIFTS.filter(l => !S.unlocked[l.depth]).sort((a, b) => a.depth - b.depth);
+    if (lifts.length) {
+      const l = lifts[0];
+      return { type: "lift", depth: l.depth, target: l.depth, label: (l.abyss ? "심연 " : "") + l.depth + "m 승강구 해금" };
+    }
+    const nd = Math.min(2000, Math.max(500, (S.best || 0) + 50));
+    return { type: "depth", target: nd, label: "최고 깊이 " + nd + "m 경신" };
+  }
+  D.nextGoal = nextGoal;
+
+  // 지상에서 아래로 내려가는 순간 한 번만 원정 장부를 엽니다.
+  function beginTrip() {
+    if (S.trip && S.trip.active) return;
+    S.trip = {
+      active: true, fuelUsed: 0, maxDepth: S.depth || 0,
+      startBest: S.best || 0, goal: nextGoal(), riskId: S.riskId || "std"
+    };
+  }
+  D.beginTrip = beginTrip;
+
+  function goalDone(g, maxDepth) {
+    if (!g) return false;
+    if (g.type === "core") return !!(S.ach.core || (S.abyssBest || 0) > D.CORE_DEPTH);
+    if (g.type === "lift") return !!S.unlocked[g.depth];
+    return maxDepth >= (g.target || 0);
   }
 
   D.tryInput = function (dir) {
@@ -388,7 +436,8 @@ window.DCM = window.DCM || {};
       S.moveCd = 1.2;
       return;
     }
-    S.fuel = Math.max(0, S.fuel - cost);
+    if (tr > D.SKY - 1 && !(S.trip && S.trip.active)) beginTrip();
+    spendFuel(cost);
     p.x = tc; p.y = tr;
     p.ox -= dx * D.render.ts(); p.oy -= dy * D.render.ts();
     p.moving = true; p.thrust = dir === "up" ? 1 : (dir === "down" ? 0.15 : 0.45);
@@ -456,7 +505,7 @@ window.DCM = window.DCM || {};
     const st = D.statsFor();
     const dir = tr > p.y ? "down" : tr < p.y ? "up" : "side";
     const dc = (0.55 + 0.4 * (k === K.ROCK ? 2.2 : (ore ? ore.hard : 1))) * (dir === "up" ? 1.7 : dir === "side" ? 1.1 : 1);
-    S.fuel = Math.max(0, S.fuel - fuelCost(dc));
+    spendFuel(fuelCost(dc));
     S.hitstop = Math.max(S.hitstop || 0, 0.035);
     S.digT = 0; S.digTarget = null;
     S.digs++;
@@ -499,7 +548,7 @@ window.DCM = window.DCM || {};
       setTile(tc, tr, K.EMPTY);
       S.codex.hazard.vent = true;
       ventErupt(tc, tr, true);
-      S.fuel = Math.max(0, S.fuel - fuelCost(0.45));
+      spendFuel(fuelCost(0.45));
       S.moveCd = Math.max(S.moveCd, 0.7);
       return;
     }
@@ -665,7 +714,9 @@ window.DCM = window.DCM || {};
     const richMult = rich ? 2.2 : 1;
     // 심도 곡선 — 500m 아래 300m마다 광물 가치 +6% (최대 +72%).
     const depthMult = D.abyssValueMult(D.depthOfRow(tr));
-    const val = Math.round(ore.value * mult * richMult * st.valueBonus * depthMult);
+    // 심연 계약 — 심연에서만 고른 위험 등급만큼 광물 값이 추가로 오릅니다.
+    const riskMult = D.depthOfRow(tr) > D.CORE_DEPTH ? D.riskNow().value : 1;
+    const val = Math.round(ore.value * mult * richMult * st.valueBonus * depthMult * riskMult);
     for (let i = 0; i < ore.w; i++) S.cargo.push({ id: ore.id, value: val });
     const n = S.cargo.length;
     addPart({
@@ -733,6 +784,13 @@ window.DCM = window.DCM || {};
       S._biome = bNow.id;
     }
     S.depth = d;
+    if (S.trip && S.trip.active && d > (S.trip.maxDepth || 0)) S.trip.maxDepth = d;
+    // 원정 목표는 달성하는 순간 다음 목표로 넘어갑니다(정산에는 마지막 달성 목표를 남깁니다).
+    if (S.trip && S.trip.active && S.trip.goal && goalDone(S.trip.goal, S.trip.maxDepth || 0)) {
+      S.trip.doneGoal = { label: S.trip.goal.label, type: S.trip.goal.type };
+      const ng = nextGoal();
+      if (ng.label !== S.trip.goal.label) S.trip.goal = ng;
+    }
     if (d > S.deepest) {
       S.deepest = d;
       if (d > (S.best || 0)) S.best = d;
@@ -1124,7 +1182,7 @@ window.DCM = window.DCM || {};
     const cost = D.hasRelic("echo") ? 3 : (D.hasRelic("sonar") ? 5 : 10);
     if (S.fuel < cost) { toast("연료가 부족합니다", "warn"); D.audio.deny(); return; }
     if (S.sonar.t > 0.4) return;
-    S.fuel -= cost;
+    spendFuel(cost);
     S.sonar = { t: D.hasRelic("echo") ? 1.6 : 1, radius: st.sonar };
     D.audio.sonar();
     S.lightBoost = D.statsFor().light;
@@ -1187,6 +1245,7 @@ window.DCM = window.DCM || {};
     p.ox = 0; p.oy = 0;
     S.parts.push({ t: "ring", x: p.x + 0.5, y: p.y + 0.5, size: 300, color: "#fff3c0", life: 0.7, max: 0.7, vx: 0, vy: 0 });
     if (!depth) { S.fuel = S.maxFuel; D.audio.bgm("surface"); }
+    else if (depth >= D.CORE_DEPTH && !(S.trip && S.trip.active)) beginTrip();
     snapCam();
     updateDepth();
     D.ui.syncAll();
@@ -1239,8 +1298,21 @@ window.DCM = window.DCM || {};
           D.ui.syncHud();
         } else {
           S.sellQueue = null;
-          S.tripSummary = { t: 4.6, gold: S.saleTotal || 0, count: S.saleCount || 0, depth: S.deepest,
-            bonus: D.abyssValuePct(S.deepest), combo: S.combo.best || 1, comboN: S.combo.bestN || 0 };
+          const tr = S.trip && S.trip.active ? S.trip : null;
+          const tripDepth = tr ? Math.max(tr.maxDepth || 0, S.depth || 0) : (S.deepest || 0);
+          const goal = tr ? (tr.doneGoal || tr.goal) : null;
+          const goalOk = tr ? (!!tr.doneGoal || goalDone(tr.goal, tr.maxDepth || 0)) : false;
+          const next = nextGoal();
+          const risk = D.riskMeta(tr ? tr.riskId : (S.riskId || "std"));
+          S.tripSummary = {
+            t: 7.2, gold: S.saleTotal || 0, count: S.saleCount || 0, depth: tripDepth,
+            bonus: D.abyssValuePct(tripDepth), combo: S.combo.best || 1, comboN: S.combo.bestN || 0,
+            fuel: Math.round((tr && tr.fuelUsed) || 0),
+            goal: goal ? { label: goal.label, ok: goalOk, type: goal.type } : null,
+            risk: { name: risk.name, tag: risk.tag, target: risk.target, ok: tripDepth >= risk.target, color: risk.color },
+            next: { label: next.label, remain: Math.max(0, (next.target || 0) - tripDepth), target: next.target || 0, type: next.type }
+          };
+          if (tr) tr.active = false;
           S.trips = (S.trips || 0) + 1;
           if (S.daily) saveDailyRecord(S.saleTotal || 0);
           D.saveMeta();
@@ -1361,7 +1433,8 @@ window.DCM = window.DCM || {};
       if (S.fallCd <= 0 && p.y > D.SKY - 1) {
         const bk = tileAt(p.x, p.y + 1);
         if (bk === K.EMPTY) {
-          S.fuel = Math.max(0, S.fuel - fuelCost(0.18));
+          if (p.y + 1 > D.SKY - 1 && !(S.trip && S.trip.active)) beginTrip();
+          spendFuel(fuelCost(0.18));
           p.y += 1; p.oy -= D.render.ts(); p.face = "down";
           S.fallCd = 0.14;
           updateDepth();

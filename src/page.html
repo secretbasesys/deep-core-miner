@@ -191,6 +191,7 @@
           <button class="btn line" id="btnPauseShop">보급소</button>
           <button class="btn line" id="btnPauseCodex">도감</button>
         </div>
+        <button class="btn line" id="btnPauseLift">승강구 — 해금한 깊이로 이동</button>
         <div class="row2">
           <button class="btn line" id="btnPauseSound">소리 켜짐</button>
           <button class="btn line" id="btnPauseMusic">음악 켜짐</button>
@@ -239,6 +240,7 @@
       </header>
       <div class="abyss-body">
         <p class="abyss-note">깊어질수록 위험이 늘고 광물 값이 오릅니다 — 300m마다 광물 가치 +6% · 위험 밀도 ↑</p>
+        <div class="abyss-risk" id="abyssRisk"></div>
         <div class="abyss-layers" id="abyssLayers"></div>
         <div class="abyss-lifts" id="abyssLifts"></div>
         <div class="abyss-grades" id="abyssGrades"></div>
@@ -275,6 +277,7 @@
         <div class="head-txt"><h2>승강구</h2><p id="liftSub">해금한 지점으로 이동합니다</p></div>
         <button class="x-btn" data-close="lift" aria-label="닫기">✕</button>
       </header>
+      <div class="lift-risk" id="liftRisk"></div>
       <div class="lift-body" id="liftBody"></div>
     </div>
   </section>

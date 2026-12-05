@@ -257,8 +257,11 @@ window.DCM = window.DCM || {};
 
   // ── 심연 구간 생성 ─────────────────────────────────
   // 60행(300m) 단위로 지층 성격이 바뀝니다: 함몰 모래 / 수정 벌레 둥지 / 용암 분출 / 심연 광맥.
-  D.makeAbyssChunk = function (g, rnd, r0, layerIdx) {
+  D.makeAbyssChunk = function (g, rnd, r0, layerIdx, hazardMult) {
     const K = D.K, W = g.w, H = r0 + D.ABYSS_CHUNK;
+    // 심연 계약 — 위험 밀도 배율. 표준(1.0)이면 기존 생성과 완전히 같습니다.
+    const hz = Math.max(1, hazardMult || 1);
+    const HZC = n => Math.max(1, Math.round(n * hz));
     const inb = (c, r) => c >= 0 && c < W && r >= r0 && r < H;
     const set = (c, r, k, ore) => {
       if (!inb(c, r)) return;
@@ -332,11 +335,11 @@ window.DCM = window.DCM || {};
     }
 
     if (layer.id === "sink") {
-      blob(9, K.SAND);
-      blob(2, K.SAND);
+      blob(HZC(9), K.SAND);
+      blob(HZC(2), K.SAND);
       blob(6, K.ORE, voidIdx);
-      blob(6, K.UNSTABLE);
-      for (let i = 0; i < 8; i++) {
+      blob(HZC(6), K.UNSTABLE);
+      for (let i = 0; i < HZC(8); i++) {
         const c = 3 + ((rnd() * (W - 6)) | 0);
         const r = r0 + ((rnd() * D.ABYSS_CHUNK) | 0);
         if (get(c, r) !== K.EMPTY) set(c, r, K.SAND);
@@ -346,7 +349,7 @@ window.DCM = window.DCM || {};
       blob(2, K.ORE, emberIdx);
       blob(3, K.RICH, voidIdx);
       // 수정 벌레 둥지 — 빈 공간에 벌레 떼
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < HZC(6); i++) {
         for (let tries = 0; tries < 30; tries++) {
           const c = 3 + ((rnd() * (W - 6)) | 0);
           const r = r0 + 2 + ((rnd() * (D.ABYSS_CHUNK - 5)) | 0);
@@ -355,7 +358,7 @@ window.DCM = window.DCM || {};
       }
     } else if (layer.id === "vent") {
       // 용암 웅덩이 + 분출구
-      for (let p = 0; p < 3; p++) {
+      for (let p = 0; p < HZC(3); p++) {
         let c = 4 + ((rnd() * (W - 8)) | 0);
         let r = r0 + 8 + ((rnd() * (D.ABYSS_CHUNK - 18)) | 0);
         const len = 6 + ((rnd() * 10) | 0);
@@ -366,25 +369,25 @@ window.DCM = window.DCM || {};
           c = Math.max(3, Math.min(W - 4, c)); r = Math.max(r0 + 2, Math.min(H - 3, r));
         }
       }
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < HZC(5); i++) {
         const c = 3 + ((rnd() * (W - 6)) | 0);
         const r = r0 + 3 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
         if (get(c, r) === K.DIRT) set(c, r, K.VENT);
       }
       blob(5, K.ORE, emberIdx);
       blob(3, K.ORE, voidIdx);
-      blob(4, K.UNSTABLE);
+      blob(HZC(4), K.UNSTABLE);
     } else if (layer.id === "vein") {
       blob(9, K.ORE, voidIdx);
       blob(5, K.ORE, emberIdx);
       blob(4, K.RICH, emberIdx);
-      blob(2, K.GAS);
+      blob(HZC(2), K.GAS);
     } else {
       // 고대 기계 폐허 — 회전 톱니가 광맥을 지킵니다.
       blob(9, K.ORE, voidIdx);
       blob(6, K.ORE, emberIdx);
       blob(4, K.RICH, emberIdx);
-      for (let p = 0; p < 5; p++) {
+      for (let p = 0; p < HZC(5); p++) {
         let c = 4 + ((rnd() * (W - 8)) | 0);
         let r = r0 + 5 + ((rnd() * (D.ABYSS_CHUNK - 12)) | 0);
         const len = 2 + ((rnd() * 3) | 0);
@@ -394,7 +397,7 @@ window.DCM = window.DCM || {};
           c = Math.max(3, Math.min(W - 4, c));
         }
       }
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < HZC(3); i++) {
         const c = 3 + ((rnd() * (W - 6)) | 0);
         const r = r0 + 3 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
         if (get(c, r) === K.DIRT) set(c, r, K.SAW);
@@ -405,9 +408,9 @@ window.DCM = window.DCM || {};
     const tier = D.abyssHazardTier(D.depthOfRow(r0));
     if (tier > 0) {
       if (layer.id === "sink") {
-        blob(tier * 2, K.SAND); blob(tier, K.UNSTABLE);
+        blob(HZC(tier * 2), K.SAND); blob(HZC(tier), K.UNSTABLE);
       } else if (layer.id === "nest") {
-        for (let i = 0; i < tier * 2; i++) {
+        for (let i = 0; i < HZC(tier * 2); i++) {
           for (let tries = 0; tries < 20; tries++) {
             const c = 3 + ((rnd() * (W - 6)) | 0);
             const r = r0 + 2 + ((rnd() * (D.ABYSS_CHUNK - 5)) | 0);
@@ -415,16 +418,16 @@ window.DCM = window.DCM || {};
           }
         }
       } else if (layer.id === "vent") {
-        for (let i = 0; i < tier * 2; i++) {
+        for (let i = 0; i < HZC(tier * 2); i++) {
           const c = 3 + ((rnd() * (W - 6)) | 0);
           const r = r0 + 3 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
           if (get(c, r) === K.DIRT) set(c, r, K.VENT);
         }
-        blob(tier, K.UNSTABLE);
+        blob(HZC(tier), K.UNSTABLE);
       } else if (layer.id === "vein") {
-        blob(tier, K.GAS); blob(tier, K.UNSTABLE);
+        blob(HZC(tier), K.GAS); blob(HZC(tier), K.UNSTABLE);
       } else {
-        for (let i = 0; i < tier * 2; i++) {
+        for (let i = 0; i < HZC(tier * 2); i++) {
           const c = 3 + ((rnd() * (W - 6)) | 0);
           const r = r0 + 3 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
           if (get(c, r) === K.DIRT) set(c, r, K.SAW);

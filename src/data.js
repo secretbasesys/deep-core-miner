@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "1.9.0";
+  D.VER = "2.0.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -78,6 +78,24 @@ window.DCM = window.DCM || {};
     { min: 1100, tag: "V", name: "심장 도둑", rew: { value: 0.03 }, rewText: "광물 정산 +3%" },
     { min: 1300, tag: "VI", name: "지하의 주인", rew: { fuel: 10 }, rewText: "최대 연료 +10" }
   ];
+  // 심연 계약 — 진입할 때 고르는 위험 등급. 광물 가치와 위험 밀도가 함께 오르고,
+  // 목표 깊이를 달성하면 정산 리포트에 달성/미달로 남깁니다.
+  D.ABYSS_RISKS = [
+    { id: "std",  name: "표준", tag: "표준 계약", color: "#8fd6c4", value: 1.00, hazard: 1.00, target: 650,
+      desc: "기본 위험 · 광물 100%", long: "기본 위험 그대로, 광물 가치 100%" },
+    { id: "hard", name: "험난", tag: "험난 계약", color: "#ffb060", value: 1.15, hazard: 1.30, target: 800,
+      desc: "광물 +15% · 위험 +30%", long: "위험이 30% 늘고 광물 값이 15% 오릅니다 · 목표 800m" },
+    { id: "deep", name: "심연", tag: "심연 계약", color: "#d47bff", value: 1.35, hazard: 1.60, target: 1100,
+      desc: "광물 +35% · 위험 +60%", long: "위험이 60% 늘고 광물 값이 35% 오릅니다 · 목표 1100m" }
+  ];
+  D.riskMeta = function (id) {
+    return D.ABYSS_RISKS.find(r => r.id === id) || D.ABYSS_RISKS[0];
+  };
+  // 현재 계약 — game.js의 S를 호출 시점에 읽습니다(로드 순서 무관).
+  D.riskNow = function () {
+    return D.riskMeta((D.S && D.S.riskId) || "std");
+  };
+
   // 심연 심도 곡선 — 300m(한 구간)마다 위험 밀도와 광물 가치가 함께 오릅니다.
   D.ABYSS_VALUE_STEP = 0.06;
   D.abyssCycle = function (depth) {

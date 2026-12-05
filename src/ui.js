@@ -90,6 +90,10 @@ window.DCM = window.DCM || {};
     el.rail = $(".depth-rail");
     el.railBands = $("#railBands");
     el.relicBanner = $("#relicBanner");
+    el.pad = $("#pad");
+    el.actions = $(".actions");
+    el.abyssRisk = $("#abyssRisk");
+    el.liftRisk = $("#liftRisk");
   }
 
   function buildRail() {
@@ -122,6 +126,8 @@ window.DCM = window.DCM || {};
   }
 
   function resize() {
+    _ctrlRects = null;
+    _ctrlAt = 0;
     const vw = window.innerWidth, vh = window.innerHeight;
     applyTitleArt();
     const ts = Math.max(26, Math.min(42, Math.round(Math.min(vw / 10.6, vh / 17))));
@@ -192,12 +198,13 @@ window.DCM = window.DCM || {};
         stop(e); D.audio.unlock();
         UI.heldDir = dir; UI.padDir = dir;
         b.classList.add("on");
-        b.setPointerCapture && b.setPointerCapture(e.pointerId);
+        try { b.setPointerCapture && b.setPointerCapture(e.pointerId); } catch (err) {}
       });
       const up = e => { if (UI.padDir === dir) { UI.heldDir = UI.touchDir || null; UI.padDir = null; b.classList.remove("on"); } };
-      b.addEventListener("pointerup", up);
-      b.addEventListener("pointercancel", up);
-      b.addEventListener("pointerleave", up);
+      b.addEventListener("pointerup", e => { stop(e); up(e); });
+      b.addEventListener("pointercancel", e => { stop(e); up(e); });
+      b.addEventListener("pointerleave", e => { stop(e); up(e); });
+      b.addEventListener("pointermove", stop);
     });
 
     // 화면 4분면 터치 이동 — 누른 뒤 끌면 방향을 바꿀 수 있습니다.
@@ -281,8 +288,14 @@ window.DCM = window.DCM || {};
     // 일시정지
     $("#btnResumePause").onclick = () => pauseMenu(false);
     $("#btnPauseResume").onclick = () => pauseMenu(false);
-    $("#btnPauseShop").onclick = () => { if (S.pod.y <= D.SKY - 1) { UI.showScreen("shop"); } else { toast("보급소는 지상에서만 열 수 있습니다", "warn"); D.audio.deny(); } };
+    $("#btnPauseShop").onclick = () => { if (S.pod.y <= D.SKY - 1) { UI.showScreen("shop"); } else { UI.toast("보급소는 지상에서만 열 수 있습니다", "warn"); D.audio.deny(); } };
     $("#btnPauseCodex").onclick = () => { UI.codexFrom = "pause"; UI.showScreen("codex"); };
+    $("#btnPauseLift").onclick = () => {
+      const open = D.LIFTS.filter(l => S.unlocked[l.depth]);
+      if (!open.length) { UI.toast("아직 해금한 승강구가 없습니다 — 지나가며 찾아 해금하세요", "info"); return; }
+      D.audio.click();
+      UI.openLift(D.pod && S.pod.y > D.SKY - 1 ? Math.round(D.podDepth()) : 0);
+    };
     $("#btnPauseSound").onclick = () => { D.audio.setMute(!D.audio.isMuted()); syncSoundLabels(); };
     $("#btnPauseMusic").onclick = () => { D.audio.setMusic(!D.audio.isMusicOn()); if (D.audio.isMusicOn()) D.audio.bgm(S.pod.y > D.SKY ? "cave" : "surface"); syncSoundLabels(); };
     $("#btnAbandon").onclick = () => {
@@ -326,6 +339,66 @@ window.DCM = window.DCM || {};
   }
 
   // 터치 방향 — 처음 누른 지점 기준으로 끌면 방향이 바뀝니다(가상 조이스틱).
+  // 조작부(패드·액션) 뒤로 위험 요소가 들어가면 조작부에 경고를 켭니다.
+  // 화면 좌표로 판정하므로, 컨트롤이 시야를 가리는 순간에만 표시됩니다.
+  let _ctrlAt = 0, _ctrlRects = null;
+  function controlRects() {
+    if (_ctrlRects) return _ctrlRects;
+    const out = [];
+    [el.pad, el.actions].forEach(node => {
+      if (!node) return;
+      const cs = getComputedStyle(node);
+      if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) return;
+      const r = node.getBoundingClientRect();
+      if (r.width > 4 && r.height > 4) out.push({ node: node, r: r });
+    });
+    _ctrlRects = out;
+    return out;
+  }
+  function clearControlDanger() {
+    [el.pad, el.actions].forEach(n => { if (n) { n.classList.remove("danger", "danger-on"); } });
+  }
+  UI.updateControlDanger = function (force) {
+    const now = performance.now();
+    if (!force && now - _ctrlAt < 100) return;
+    _ctrlAt = now;
+    if (!S.grid || !S.pod || S.screen !== "game") { clearControlDanger(); return; }
+    const rects = controlRects();
+    if (!rects.length) { clearControlDanger(); return; }
+    const ts = D.render.ts();
+    const px = S.pod.x, py = S.pod.y;
+    const list = [];
+    (S.saws || []).forEach(v => {
+      if (Math.abs(v.r - py) > 10) return;
+      if (v.on > 0 || v.cd < 0.8) list.push({ c: v.c, r: v.r, urgent: v.on > 0 });
+    });
+    (S.vents || []).forEach(v => {
+      if (Math.abs(v.r - py) > 10) return;
+      if (v.t < 1.4) list.push({ c: v.c, r: v.r, urgent: v.t < 1.1 });
+    });
+    [[0, 1], [1, 0], [-1, 0], [0, -1]].forEach(d => {
+      if (D.tileAt(px + d[0], py + d[1]) === D.K.LAVA) list.push({ c: px + d[0], r: py + d[1], urgent: true });
+    });
+    const flags = new Map();
+    list.forEach(h => {
+      const x = (h.c + 0.5) * ts - S.cam.x, y = (h.r + 0.5) * ts - S.cam.y;
+      rects.forEach(item => {
+        const r = item.r;
+        if (x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 10 && y <= r.bottom + 10) {
+          const cur = flags.get(item.node) || { urgent: false };
+          cur.urgent = cur.urgent || h.urgent;
+          flags.set(item.node, cur);
+        }
+      });
+    });
+    [el.pad, el.actions].forEach(node => {
+      if (!node) return;
+      const f = flags.get(node);
+      node.classList.toggle("danger", !!f);
+      node.classList.toggle("danger-on", !!(f && f.urgent));
+    });
+  };
+
   function touchDir(px, py, moving) {
     const ts = D.render.ts();
     let dx, dy;
@@ -348,7 +421,7 @@ window.DCM = window.DCM || {};
       D.saveRun();
       const d = Math.round(D.depthOfRow(S.pod.y));
       const tag = d > D.CORE_DEPTH ? " · 심연 " + D.abyssGrade(d).tag : "";
-      $("#pauseDepth").textContent = "현재 " + d + "m" + tag + " · 최고 " + S.best + "m" + ((S.abyssBest || 0) > D.CORE_DEPTH ? " · 심연 " + S.abyssBest + "m" : "");
+      $("#pauseDepth").textContent = "현재 " + d + "m" + tag + " · 최고 " + S.best + "m" + ((S.abyssBest || 0) > D.CORE_DEPTH ? " · 심연 " + S.abyssBest + "m" : "") + (d > D.CORE_DEPTH ? " · " + D.riskNow().tag : "");
       UI.showScreen("pause");
     }
     else UI.showScreen("game");
@@ -407,12 +480,24 @@ window.DCM = window.DCM || {};
     if (el.tripChip) {
       if (S.tripSummary && S.tripSummary.t > 0) {
         const ts = S.tripSummary;
-        el.tripChip.innerHTML = "<b>+" + ts.gold.toLocaleString("ko-KR") + " G</b><span>광물 " + ts.count + "개 · " + ts.depth + "m" +
-          (ts.combo > 1 ? " · ×" + ts.combo.toFixed(1) : "") +
-          (ts.bonus > 0 ? " · 심도 +" + ts.bonus + "%" : "") + "</span>";
+        const g = ts.goal;
+        const r = ts.risk;
+        el.tripChip.innerHTML =
+          '<div class="tc-head"><span>원정 정산</span><b>' + ts.depth + 'm</b><em>광물 ' + ts.count + '개</em></div>' +
+          '<div class="tc-grid">' +
+            '<div><span>판매</span><b>+' + ts.gold.toLocaleString("ko-KR") + ' G</b><i>' + (ts.bonus > 0 ? "심도 +" + ts.bonus + "%" : "심도 보정 없음") + '</i></div>' +
+            '<div><span>최고 연쇄</span><b>×' + ts.combo.toFixed(1) + '</b><i>' + (ts.comboN || 0) + '연쇄</i></div>' +
+            '<div><span>연료</span><b>' + ts.fuel + ' L</b><i>이번 원정</i></div>' +
+            '<div><span>순이익</span><b>+' + ts.gold.toLocaleString("ko-KR") + ' G</b><i>무상 보급</i></div>' +
+          '</div>' +
+          (g ? '<div class="tc-line goal">이번 목표 — ' + g.label + ' <b class="' + (g.ok ? "ok" : "no") + '">' + (g.ok ? "달성" : "미달") + '</b></div>' : '') +
+          (r ? '<div class="tc-line risk"><i style="background:' + r.color + '"></i>' + r.tag + ' · ' + r.target + 'm <b class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "달성" : "미달") + '</b></div>' : '') +
+          '<div class="tc-line next">다음 목표 — ' + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 해금' : '')) + '</div>';
         el.tripChip.classList.remove("hidden");
+        if (el.hud) el.hud.classList.add("reporting");
       } else {
         el.tripChip.classList.add("hidden");
+        if (el.hud) el.hud.classList.remove("reporting");
       }
     }
     UI.syncCombo();
@@ -715,6 +800,7 @@ window.DCM = window.DCM || {};
 
   function renderLift(cur) {
     $("#liftSub").textContent = cur ? "현재 " + cur + "m · 해금한 지점으로 이동" : "";
+    UI.renderRisk();
     const box = $("#liftBody");
     const rows = [];
     rows.push('<button class="lift-row surface" data-go="0"><span><span class="lr-depth">지상 기지</span> <span class="lr-tag">0m · 정산·보급</span></span><span>▲</span></button>');
@@ -758,8 +844,38 @@ window.DCM = window.DCM || {};
     }
   }
 
+  // ── 심연 계약(위험 등급) ─────────────────────────────
+  // 진입 전에 고르는 위험 등급 — 광물 가치·위험 밀도·목표가 함께 바뀝니다.
+  function riskChipsHTML() {
+    const cur = S.riskId || "std";
+    return '<div class="rk-head">심연 계약 <span>이번 원정의 위험 등급</span></div><div class="rk-chips">' +
+      D.ABYSS_RISKS.map(r =>
+        '<button class="rk-chip' + (r.id === cur ? " on" : "") + '" data-risk="' + r.id + '" style="--rc:' + r.color + '">' +
+        '<b>' + r.name + '</b><span>' + r.desc + '</span><em>목표 ' + r.target + 'm</em></button>'
+      ).join("") + '</div>';
+  }
+  UI.renderRisk = function () {
+    [el.abyssRisk, el.liftRisk].forEach(box => {
+      if (!box) return;
+      box.innerHTML = riskChipsHTML();
+      box.querySelectorAll("[data-risk]").forEach(b => { b.onclick = e => { e.preventDefault(); UI.setRisk(b.dataset.risk); }; });
+    });
+  };
+  UI.setRisk = function (id) {
+    const r = D.riskMeta(id);
+    if (S.riskId === id) { UI.renderRisk(); return; }
+    S.riskId = id;
+    if (S.trip && S.trip.active) S.trip.riskId = id;
+    D.saveMeta();
+    if (D.audio && D.audio.click) D.audio.click();
+    if (S.screen === "lift") S.paused = true;
+    UI.renderRisk();
+    UI.toast(r.tag + " — " + r.desc + " · 목표 " + r.target + "m", "info", "risk");
+  };
+
   // ── 심연 안내/진입 ─────────────────────────────────
   function renderAbyssIntro() {
+    UI.renderRisk();
     const box = $("#abyssLayers");
     if (box) {
       const colors = ["#c9a56e", "#9a6bff", "#ff7a2a", "#d47bff", "#8fa8b8"];
@@ -801,7 +917,7 @@ window.DCM = window.DCM || {};
     D.audio.bgm("abyss");
     UI.showScreen("game");
     UI.syncAll();
-    toast("심연이 열렸습니다 — 정비 완료, 아래로 내려가세요", "good");
+    UI.toast("심연이 열렸습니다 — 정비 완료, 아래로 내려가세요", "good");
   };
 
   // ── 구조/엔딩 ────────────────────────────────────────
@@ -896,6 +1012,7 @@ window.DCM = window.DCM || {};
     }
     acc += dt;
     if (acc > 0.12) { acc = 0; if (S.screen === "game") UI.syncHud(); }
+    UI.updateControlDanger();
     requestAnimationFrame(loop);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", UI.init);
