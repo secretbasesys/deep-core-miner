@@ -19,6 +19,9 @@ window.DCM = window.DCM || {};
     TS = tile;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = cv.clientWidth; H = cv.clientHeight;
+    // 큰 화면은 픽셀 상한을 둡니다 — 데스크톱 고해상도에서 프레임이 무너지지 않도록(픽셀 아트라 손해가 적습니다).
+    const MAX_PX = 1.6e6;
+    if (W * H * dpr * dpr > MAX_PX) dpr = Math.max(1, Math.sqrt(MAX_PX / (W * H)));
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     lightCv.width = Math.max(1, Math.round(cv.width / 2));
     lightCv.height = Math.max(1, Math.round(cv.height / 2));

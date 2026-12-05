@@ -713,6 +713,10 @@ window.DCM = window.DCM || {};
       S.mythCount = (S.mythCount || 0) + ore.w;
       if (S.mythCount >= 5 && !S.ach.myth5) { S.ach.myth5 = true; D.ui.achieve("myth5"); }
     }
+    if (ore.id === "heart") {
+      S.heartCount = (S.heartCount || 0) + ore.w;
+      if (S.heartCount >= 3 && !S.ach.heart3) { S.ach.heart3 = true; D.ui.achieve("heart3"); }
+    }
     if (S.daily) {
       try {
         const k = "dcm_daily_best_" + D.dailySeed();
@@ -835,7 +839,7 @@ window.DCM = window.DCM || {};
       if (S._gradeTag !== gr.tag) {
         S._gradeTag = gr.tag;
         // 업적
-        const achMap = { II: "abyss2", III: "abyss3", V: "abyss5" };
+        const achMap = { II: "abyss2", III: "abyss3", V: "abyss5", VII: "abyss7" };
         if (achMap[gr.tag] && !S.ach[achMap[gr.tag]]) { S.ach[achMap[gr.tag]] = true; D.ui.achieve(achMap[gr.tag]); }
         const granted = S.gradeRewards || (S.gradeRewards = {});
         if (gr.rew && !granted[gr.tag]) {

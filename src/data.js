@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.5.0";
+  D.VER = "2.6.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -59,29 +59,52 @@ window.DCM = window.DCM || {};
     { id: "void",     name: "심연 수정",  from: 500, to: 9999, value: 660, w: 1, hard: 1.85, color: "#9a6bff", light: "#dcc4ff", dark: "#4a2a86", shape: "cluster", abyss: true },
     { id: "ember",    name: "용암 핵",    from: 500, to: 9999, value: 840, w: 1, hard: 2.35, color: "#ff7a2a", light: "#ffd08a", dark: "#8a2a06", shape: "nugget", abyss: true },
     { id: "frost",    name: "심연 빙정",  from: 700, to: 9999, value: 1150, w: 1, hard: 2.5, color: "#6fe8ff", light: "#d2faff", dark: "#1d7a96", shape: "crystal", abyss: true },
-    { id: "myth",     name: "공허 정동",  from: 1000, to: 9999, value: 1520, w: 1, hard: 2.9, color: "#ff6bd6", light: "#ffc9ef", dark: "#8a2468", shape: "cluster", abyss: true }
+    { id: "myth",     name: "공허 정동",  from: 1000, to: 9999, value: 1520, w: 1, hard: 2.9, color: "#ff6bd6", light: "#ffc9ef", dark: "#8a2468", shape: "cluster", abyss: true },
+    { id: "heart",    name: "태고 심핵",  from: 1500, to: 9999, value: 2400, w: 1, hard: 3.1, color: "#fff3cf", light: "#ffffff", dark: "#c08a3a", shape: "star", abyss: true }
   ];
 
   // 심연 구간 — 60행(300m)마다 성격이 바뀝니다.
+  // mix: 이 지층이 실제로 품는 광물(개수·군집) — 생성기와 도감·안내가 이 표 하나를 같이 봅니다.
   D.ABYSS_LAYERS = [
     { id: "sink", name: "함몰 지대", desc: "모래가 무너지는 지층", danger: "함몰 모래",
-      ore: ["void", "ember"], color: "#c9a56e", note: "모래 사이에 심연 수정이 박혀 있습니다" },
+      mix: [{ id: "void", n: 6 }, { id: "ember", n: 2 }], color: "#c9a56e", note: "모래 사이에 심연 수정이 박혀 있습니다" },
     { id: "nest", name: "수정 벌레 둥지", desc: "벌레 떼가 광맥을 지킨다", danger: "수정 벌레 떼",
-      ore: ["void", "frost"], color: "#9a6bff", note: "벌레가 지키는 둥지에 빙정이 자랍니다" },
+      mix: [{ id: "void", n: 8 }, { id: "ember", n: 2 }, { id: "void", n: 3, rich: true }], color: "#9a6bff", note: "벌레가 지키는 둥지에 광맥이 몰려 있습니다" },
     { id: "vent", name: "용암 분출 지대", desc: "바닥에서 불기둥이 솟는다", danger: "용암 분출구",
-      ore: ["ember", "myth"], color: "#ff7a2a", note: "식은 용암 틈에 핵과 정동이 굳어 있습니다" },
+      mix: [{ id: "ember", n: 5 }, { id: "void", n: 3 }], color: "#ff7a2a", note: "식은 용암 틈에 핵이 굳어 있습니다" },
     { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다", danger: "가스 · 불안정 낙석",
-      ore: ["void", "frost", "myth"], color: "#d47bff", note: "한 구간에 광맥이 가장 몰리는 곳" },
+      mix: [{ id: "void", n: 9 }, { id: "ember", n: 5 }, { id: "ember", n: 4, rich: true }], color: "#d47bff", note: "한 구간에 광맥이 가장 몰리는 곳" },
     { id: "machine", name: "고대 기계 폐허", desc: "회전 톱니가 광맥을 지킨다", danger: "회전 톱니",
-      ore: ["ember", "myth"], color: "#8fa8b8", note: "톱니 사이에 기계가 삼킨 광물이 남아 있습니다" }
+      mix: [{ id: "void", n: 9 }, { id: "ember", n: 6 }, { id: "ember", n: 4, rich: true }], color: "#8fa8b8", note: "톱니 사이에 기계가 삼킨 광물이 남아 있습니다" }
   ];
+  // 도감·안내에 보이는 대표 광물은 mix에서 계산합니다 — 표와 생성이 어긋날 수 없습니다.
+  D.ABYSS_LAYERS.forEach(l => {
+    const tot = {};
+    (l.mix || []).forEach(m => { tot[m.id] = (tot[m.id] || 0) + m.n; });
+    l.ore = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
+  });
+  // 깊이 해금 심연 광물 — 광물 정의의 from과 같은 숫자를 생성기가 씁니다.
+  D.ABYSS_DEPTH_ORES = ["frost", "myth", "heart"];
+  // 그 지층이 처음 놓이는 구간에서 실제로 나오는 광물 이름들(도감·안내 공용).
+  D.layerOreNames = function (layer, layerIdx) {
+    const ids = (layer.ore || []).slice();
+    const base = D.depthOfRow(D.BASE_H + (layerIdx || 0) * D.ABYSS_CHUNK);
+    D.ABYSS_DEPTH_ORES.forEach(id => {
+      const o = D.ORES.find(x => x.id === id);
+      if (o && o.from <= base && ids.indexOf(id) < 0) ids.push(id);
+    });
+    return ids.map(id => (D.ORES.find(o => o.id === id) || {}).name).filter(Boolean);
+  };
   // 지층 순환이 한 바퀴 돌면(2040m부터) 같은 지층이 이름과 빛을 바꿔 반복됩니다 — 깊은 순환의 변주.
   D.ABYSS_LAYER_VARIANTS = [
     { prefix: "뒤틀린", tint: "#a06bd8", line: "지층이 비틀려 광맥이 어긋나 있습니다" },
     { prefix: "결정화된", tint: "#6fd8e8", line: "모든 것이 결정으로 굳어 있습니다" },
     { prefix: "불타는", tint: "#ff8a4a", line: "바닥까지 열기가 올라옵니다" },
     { prefix: "메아리치는", tint: "#8f9bff", line: "발소리가 몇 겹으로 돌아옵니다" },
-    { prefix: "정지된", tint: "#c8c8d8", line: "먼지조차 떨어지지 않습니다" }
+    { prefix: "정지된", tint: "#c8c8d8", line: "먼지조차 떨어지지 않습니다" },
+    { prefix: "잊힌", tint: "#7f9ac8", line: "아무도 이름을 남기지 않은 지층입니다" },
+    { prefix: "노래하는", tint: "#b08fff", line: "광맥이 낮게 울립니다" },
+    { prefix: "뒤집힌", tint: "#ff9f7a", line: "중력이 아래를 잊은 듯합니다" }
   ];
 
   // 심연 등급 — 깊이 기록에 이름을 붙입니다. 등급에 닿으면 영구 보상이 붙습니다.
@@ -91,7 +114,9 @@ window.DCM = window.DCM || {};
     { min: 800, tag: "III", name: "나락의 눈", rew: { hp: 15 }, rewText: "선체 내구 +15" },
     { min: 950, tag: "IV", name: "무저갱", rew: { drill: 0.03 }, rewText: "굴착 속도 +3%" },
     { min: 1100, tag: "V", name: "심장 도둑", rew: { value: 0.03 }, rewText: "광물 정산 +3%" },
-    { min: 1300, tag: "VI", name: "지하의 주인", rew: { fuel: 10 }, rewText: "최대 연료 +10" }
+    { min: 1300, tag: "VI", name: "지하의 주인", rew: { fuel: 10 }, rewText: "최대 연료 +10" },
+    { min: 2100, tag: "VII", name: "심연의 군주", rew: { fuel: 15 }, rewText: "최대 연료 +15" },
+    { min: 3000, tag: "VIII", name: "별을 삼킨 자", rew: { value: 0.04 }, rewText: "광물 정산 +4%" }
   ];
   // 심연 계약 — 진입할 때 고르는 위험 등급. 광물 가치와 위험 밀도가 함께 오르고,
   // 목표 깊이를 달성하면 정산 리포트에 달성/미달로 남깁니다.
@@ -140,7 +165,7 @@ window.DCM = window.DCM || {};
     return Math.round((D.abyssValueMult(depth) - 1) * 100);
   };
   D.abyssHazardTier = function (depth) {
-    return Math.min(6, D.abyssCycle(depth));
+    return Math.min(9, D.abyssCycle(depth));
   };
   // 그 깊이가 속한 심연 지층 — 승강구·HUD·안내가 같은 이름을 씁니다.
   // 2000m 아래에서는 같은 지층이 '뒤틀린 함몰 지대'처럼 변주된 이름으로 돌아옵니다.
@@ -312,6 +337,8 @@ window.DCM = window.DCM || {};
     { id: "void20", name: "심연 수집가", desc: "심연 수정을 20개 캐냈습니다" },
     { id: "frost10", name: "빙정 채집가", desc: "심연 빙정을 10개 캐냈습니다" },
     { id: "myth5", name: "공허의 손", desc: "공허 정동을 5개 캐냈습니다" },
+    { id: "heart3", name: "심핵 채집가", desc: "태고 심핵을 3개 캐냈습니다" },
+    { id: "abyss7", name: "심연의 군주", desc: "심연 2100m에 닿았습니다" },
     { id: "abyss_relic4", name: "심연의 유물", desc: "심연 유물 4종을 모두 각성했습니다" },
     { id: "set_path", name: "탐사대의 유산", desc: "유물 세트 '탐사대의 유산'을 완성했습니다" },
     { id: "set_bulwark", name: "불굴의 선체", desc: "유물 세트 '불굴의 선체'를 완성했습니다" },

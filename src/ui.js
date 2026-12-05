@@ -115,14 +115,20 @@ window.DCM = window.DCM || {};
   UI.rebuildRail = buildRail;
 
   // 깊이 레일 모드 — 심연에서는 500~1300m 구간을 보여 줍니다.
-  let railMode = null;
+  let railMode = null, railMax = 1300;
+  // 심연 레일은 내려간 만큼 늘어납니다 — 2100m 아래에서도 포드가 바닥에 붙어 있지 않도록.
+  UI.setRailMax = function (max) {
+    railMax = Math.max(1300, max || 1300);
+    if (railMode !== "abyss") return;
+    el.railMarks.innerHTML = D.ABYSS_GRADES.slice(1).filter(g => g.min <= railMax).map(g =>
+      '<u style="bottom:' + Math.min(100, (g.min - D.CORE_DEPTH) / (railMax - D.CORE_DEPTH) * 100) + '%"></u>').join("");
+  };
   UI.setRailMode = function (mode) {
     if (railMode === mode) return;
     railMode = mode;
     if (mode === "abyss") {
       el.railBands.innerHTML = '<i style="height:100%;background:linear-gradient(#4b2a6b,#2a1a3d 45%,#8a3fa0)"></i>';
-      el.railMarks.innerHTML = D.ABYSS_GRADES.slice(1).map(g =>
-        '<u style="bottom:' + Math.min(100, (g.min - D.CORE_DEPTH) / 800 * 100) + '%"></u>').join("");
+      UI.setRailMax(railMax);
     } else {
       buildRail();
     }
@@ -501,9 +507,13 @@ window.DCM = window.DCM || {};
     }
     if (el.rail) el.rail.classList.toggle("abyss", abyss);
     if (UI.setRailMode) UI.setRailMode(abyss ? "abyss" : "mines");
-    el.railPod.style.top = (abyss
-      ? Math.max(0, Math.min(100, (d - D.CORE_DEPTH) / 800 * 100))
-      : Math.max(0, Math.min(100, d / 500 * 100))) + "%";
+    if (abyss) {
+      const rMax = Math.max(1300, Math.ceil((d + 100) / 500) * 500);
+      if (rMax !== railMax) UI.setRailMax(rMax);
+      el.railPod.style.top = Math.max(0, Math.min(100, (d - D.CORE_DEPTH) / (rMax - D.CORE_DEPTH) * 100)) + "%";
+    } else {
+      el.railPod.style.top = Math.max(0, Math.min(100, d / 500 * 100)) + "%";
+    }
     el.cargoNum.textContent = S.cargo.length + "/" + st.maxCargo;
     let val = 0;
     S.cargo.forEach(c => val += Math.round(c.value * (S.mods.value || 1)));
@@ -834,7 +844,7 @@ window.DCM = window.DCM || {};
         return '<div class="cx-card ' + (got ? "" : "locked") + '">' +
           '<span class="cx-art"><canvas width="40" height="40" data-gem="' + o.id + '"></canvas></span>' +
           '<div><div class="cx-name">' + (got ? o.name : "???") + '</div>' +
-          '<div class="cx-desc">' + (got ? (o.abyss ? "500m 이하 심연" : o.from + "~" + o.to + "m") : "아직 캐지 못했습니다") + '</div>' +
+          '<div class="cx-desc">' + (got ? (o.abyss ? (o.from > 500 ? o.from + "m 아래 심연" : "500m 아래 심연") : o.from + "~" + o.to + "m") : (o.abyss ? (o.from > 500 ? o.from + "m 아래 심연" : "500m 아래 심연") : "아직 캐지 못했습니다")) + '</div>' +
           '<div class="cx-val">' + (got ? o.value.toLocaleString("ko-KR") + " G" : "") + '</div></div></div>';
       }).join("") + '</div>';
       box.querySelectorAll("canvas[data-gem]").forEach(cv => {
@@ -922,7 +932,7 @@ window.DCM = window.DCM || {};
         '<div class="cx-sub">심연 지층 · 500m 아래 · 300m마다 순환 · 2000m 아래는 변주 지층</div>' +
         '<div class="cx-grid">' + D.ABYSS_LAYERS.map((l, i) => {
           const got = S.codex.abyss && S.codex.abyss[l.id];
-          const ores = (l.ore || []).map(id => (D.ORES.find(o => o.id === id) || {}).name).filter(Boolean).join(" · ");
+          const ores = D.layerOreNames(l, i).join(" · ");
           return '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
             '<span class="cx-art" style="background:' + (l.color || abyssCol[i % abyssCol.length]) + '"></span>' +
             '<div><div class="cx-name">' + D.abyssLayerBand(i) + ' · ' + (got ? l.name : "미탐사 지층") + '</div>' +
@@ -1106,8 +1116,8 @@ window.DCM = window.DCM || {};
     return '<div class="rk-head">심연 계약 <span>목표와 광물 값이 다릅니다 — 하나를 고르세요</span></div><div class="rk-chips">' +
       D.ABYSS_RISKS.map(r =>
         '<button class="rk-chip' + (r.id === cur ? " on" : "") + '" data-risk="' + r.id + '" style="--rc:' + r.color + '">' +
-        '<b>' + r.name + '</b><span>' + r.desc + '</span><em>목표 ' + r.target + 'm' +
-        (D.CONTRACT_SEALS[r.id] ? (S.contractSeals && S.contractSeals[r.id] ? ' · 인장 ✓' : ' · 인장 미획득') : '') + '</em>' +
+        (D.CONTRACT_SEALS[r.id] && S.contractSeals && S.contractSeals[r.id] ? '<u class="rk-seal" title="계약 인장 획득">◆</u>' : '') +
+        '<b>' + r.name + '</b><span>' + r.desc + '</span><em>목표 ' + r.target + 'm</em>' +
         '<u class="rk-pick">' + (r.id === cur ? "✓ 선택됨" : "선택") + '</u></button>'
       ).join("") + '</div>';
   }
@@ -1154,10 +1164,11 @@ window.DCM = window.DCM || {};
       ).join("") + '</div>';
     }
     return '<div class="abyss-layers">' + D.ABYSS_LAYERS.map((l, i) => {
-      const ores = (l.ore || []).slice(0, 2).map(id => (D.ORES.find(o => o.id === id) || {}).name).filter(Boolean).join(" · ");
+      const names = D.layerOreNames(l, i);
       return '<div class="ab-layer"><i style="background:' + l.color + '"></i>' +
-        '<b>' + (i + 1) + '구간 · ' + l.name + '</b>' +
-        '<span>' + l.danger + ' · ' + ores + '</span></div>';
+        '<div class="al-txt"><b>' + (i + 1) + '구간 · ' + l.name + '</b>' +
+        '<span class="al-danger">위험 ' + l.danger + '</span>' +
+        '<span class="al-ore">광물 ' + names.slice(0, 2).join(" · ") + (names.length > 2 ? ' 외 ' + (names.length - 2) : '') + '</span></div></div>';
     }).join("") + '</div>';
   }
   function renderAbyssIntro() {

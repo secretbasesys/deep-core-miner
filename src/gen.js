@@ -340,7 +340,6 @@ window.DCM = window.DCM || {};
     if (layer.id === "sink") {
       blob(HZC(9), K.SAND);
       blob(HZC(2), K.SAND);
-      blob(6, K.ORE, voidIdx);
       blob(HZC(6), K.UNSTABLE);
       for (let i = 0; i < HZC(8); i++) {
         const c = 3 + ((rnd() * (W - 6)) | 0);
@@ -348,9 +347,6 @@ window.DCM = window.DCM || {};
         if (get(c, r) !== K.EMPTY) set(c, r, K.SAND);
       }
     } else if (layer.id === "nest") {
-      blob(8, K.ORE, voidIdx);
-      blob(2, K.ORE, emberIdx);
-      blob(3, K.RICH, voidIdx);
       // 수정 벌레 둥지 — 빈 공간에 벌레 떼
       for (let i = 0; i < HZC(6); i++) {
         for (let tries = 0; tries < 30; tries++) {
@@ -377,19 +373,11 @@ window.DCM = window.DCM || {};
         const r = r0 + 3 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
         if (get(c, r) === K.DIRT) set(c, r, K.VENT);
       }
-      blob(5, K.ORE, emberIdx);
-      blob(3, K.ORE, voidIdx);
       blob(HZC(4), K.UNSTABLE);
     } else if (layer.id === "vein") {
-      blob(9, K.ORE, voidIdx);
-      blob(5, K.ORE, emberIdx);
-      blob(4, K.RICH, emberIdx);
       blob(HZC(2), K.GAS);
     } else {
       // 고대 기계 폐허 — 회전 톱니가 광맥을 지킵니다.
-      blob(9, K.ORE, voidIdx);
-      blob(6, K.ORE, emberIdx);
-      blob(4, K.RICH, emberIdx);
       for (let p = 0; p < HZC(5); p++) {
         let c = 4 + ((rnd() * (W - 8)) | 0);
         let r = r0 + 5 + ((rnd() * (D.ABYSS_CHUNK - 12)) | 0);
@@ -440,20 +428,49 @@ window.DCM = window.DCM || {};
       blob(2 + tier, K.ORE, voidIdx);
     }
 
-    // 지층 표기 광물 — 각 지층이 대표 광물을 조금 더 품고 있습니다(도감의 '지층별 광물'과 같은 정의).
-    const layerOre = (layer.ore && layer.ore[0]) ? D.ORES.findIndex(o => o.id === layer.ore[0]) : voidIdx;
-    if (layerOre >= 0) blob(2, K.ORE, layerOre);
+    // 지층 대표 광물 — data의 mix 표를 그대로 생성합니다(도감·안내와 같은 표).
+    (layer.mix || []).forEach(m => {
+      const oi = D.ORES.findIndex(o => o.id === m.id);
+      if (oi >= 0) blob(m.n, m.rich ? K.RICH : K.ORE, oi);
+    });
 
-    // 심연 광물 확장 — 700m부터 심연 빙정, 1000m부터 공허 정동이 새로 나옵니다.
-    if (dBase >= 700) blob(2 + (dBase >= 900 ? 1 : 0), K.ORE, frostIdx);
-    if (dBase >= 1000) blob(1 + (dBase >= 1200 ? 1 : 0), K.ORE, mythIdx);
+    // 깊이 해금 광물 — 광물 정의의 from을 그대로 씁니다(700m 빙정, 1000m 정동).
+    D.ABYSS_DEPTH_ORES.forEach(id => {
+      const o = D.ORES.find(x => x.id === id);
+      if (!o || dBase < o.from) return;
+      const oi = D.ORES.findIndex(x => x.id === id);
+      blob((id === "frost" ? 2 : 1) + (dBase >= o.from + 200 ? 1 : 0), K.ORE, oi);
+    });
 
     // 1500m 아래 반복감 완화 — 희귀 광맥이 무리 지어 나오고, 깊을수록 잎이 커집니다.
     if (dBase >= 1400) {
+      // 그 깊이에서 실제로 나오는 가장 값진 심연 광물로 희귀 광맥을 만듭니다(정의의 from을 그대로).
+      const deep = D.ABYSS_DEPTH_ORES.map(id => D.ORES.find(o => o.id === id)).filter(o => o && o.from <= dBase).pop();
+      const deepIdx = deep ? D.ORES.findIndex(o => o.id === deep.id) : voidIdx;
       const rareN = 1 + Math.min(3, Math.floor((dBase - 1400) / 300) + (layer.id === "vein" ? 1 : 0));
-      for (let i = 0; i < rareN; i++) blob(2, K.RICH, dBase >= 1000 ? mythIdx : frostIdx);
-      blob(2 + (tier >= 5 ? 1 : 0), K.ORE, dBase >= 1000 ? mythIdx : frostIdx);
+      for (let i = 0; i < rareN; i++) blob(2, K.RICH, deepIdx);
+      blob(2 + (tier >= 5 ? 1 : 0), K.ORE, deepIdx);
     }
+
+    // 표기한 광물은 실제로 최소 한 무리 — 도감·안내와 생성이 어긋나지 않도록 보장합니다.
+    const ensureOre = (oi) => {
+      if (oi < 0) return;
+      for (let r = r0; r < H; r++) for (let c = 0; c < W; c++) {
+        const i = r * W + c;
+        if (g.k[i] === K.ORE && g.o[i] === oi) return;
+      }
+      for (let tries = 0; tries < 90; tries++) {
+        const c = 3 + ((rnd() * (W - 6)) | 0);
+        const r = r0 + 2 + ((rnd() * (D.ABYSS_CHUNK - 5)) | 0);
+        const k = get(c, r);
+        if (k === K.DIRT || k === K.ROCK) { set(c, r, K.ORE, oi); return; }
+      }
+    };
+    (layer.mix || []).forEach(m => ensureOre(D.ORES.findIndex(o => o.id === m.id)));
+    D.ABYSS_DEPTH_ORES.forEach(id => {
+      const o = D.ORES.find(x => x.id === id);
+      if (o && dBase >= o.from) ensureOre(D.ORES.findIndex(x => x.id === id));
+    });
 
     // 심연 유물 금고 — 구간마다 2개, 심연 유물 4종이 순환합니다.
     const vRelicIdx = D.ORES.findIndex(o => o.id === "relic");
