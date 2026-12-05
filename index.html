@@ -368,6 +368,11 @@ b,strong{font-weight:700}
 .tabs{display:flex;gap:6px;padding:10px 14px 0}
 .tab{padding:8px 14px;font-size:12px;color:#9fbdb7;background:#0d2025;border:1px solid #27484e;border-bottom:0;border-radius:4px 4px 0 0}
 .tab.on{background:#1b3a43;color:#ffe3a8;box-shadow:inset 0 2px 0 #ffcf7a}
+@media (max-width:420px){
+  .tabs{gap:3px;padding:8px 8px 0}
+  .tab{flex:1 1 0;min-width:0;padding:7px 2px;font-size:10px;letter-spacing:-.3px;text-align:center}
+  .cx-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+}
 .codex-body{padding:12px 14px 16px;overflow:auto;flex:1;border-top:1px solid #27484e}
 .cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .cx-card{display:flex;gap:8px;align-items:center;padding:8px;background:#102730;border:1px solid #254750;border-radius:4px;min-height:66px}
@@ -479,6 +484,33 @@ b,strong{font-weight:700}
 .seal-banner .rb-kicker{color:#ffd0a0;letter-spacing:3px}
 .seal-banner .rb-name{font-size:18px;color:#fff4e2;text-shadow:0 2px 0 #4a2c08,0 0 20px var(--rc,#ffb060)}
 .seal-banner .rb-line{font-size:10.5px;color:#f0dcc0}
+.seal-banner .rb-count{display:block;margin-top:4px;font-size:9px;letter-spacing:.4px;color:#c9a86a;text-decoration:none}
+/* 도장이 찍히는 순간 — 위에서 내려와 박히는 스탬프 */
+.seal-banner.show{animation:sealStamp .62s cubic-bezier(.16,1.5,.32,1) both}
+@keyframes sealStamp{
+  0%{opacity:0;transform:translate(-50%,-26px) scale(1.42);filter:blur(5px)}
+  55%{opacity:1;transform:translate(-50%,2px) scale(.985);filter:blur(0)}
+  75%{transform:translate(-50%,-1px) scale(1.012)}
+  100%{opacity:1;transform:translate(-50%,0) scale(1)}
+}
+.seal-fx{position:absolute;inset:0;z-index:17;pointer-events:none;overflow:hidden}
+.seal-fx .sf-flash{position:absolute;inset:0;opacity:0;
+  background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--rc,#ffb060) 60%,#fff),transparent 58%);
+  animation:sfFlash .58s ease-out both}
+@keyframes sfFlash{0%{opacity:0}12%{opacity:.5}100%{opacity:0}}
+.seal-fx .sf-ring{position:absolute;left:50%;top:46%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;
+  border:3px solid var(--rc,#ffb060);box-shadow:0 0 18px var(--rc,#ffb060);opacity:0;
+  animation:sfRing .82s cubic-bezier(.15,.75,.35,1) both}
+.seal-fx .sf-ring.b{animation-delay:.1s;border-width:2px;width:60px;height:60px;margin:-30px 0 0 -30px}
+@keyframes sfRing{0%{opacity:.95;transform:scale(.35)}100%{opacity:0;transform:scale(2.7)}}
+.seal-fx .sf-spark{position:absolute;left:50%;top:46%;width:5px;height:5px;margin:-2.5px;border-radius:1px;
+  background:var(--rc,#ffb060);box-shadow:0 0 9px var(--rc,#ffb060);opacity:0;
+  animation:sfSpark .92s cubic-bezier(.2,.7,.4,1) both;animation-delay:var(--d,0ms)}
+@keyframes sfSpark{
+  0%{opacity:0;transform:rotate(var(--a,0deg)) translateY(-14px) scale(.5)}
+  18%{opacity:1}
+  100%{opacity:0;transform:rotate(var(--a,0deg)) translateY(-118px) scale(.15)}
+}
 
 /* 원정 연대기 */
 .chron-panel{max-width:520px}
@@ -488,22 +520,31 @@ b,strong{font-weight:700}
 .chron-summary>div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;background:#0d2229;border:1px solid #274a52;border-radius:4px}
 .chron-summary b{font-size:12px;color:#ffe9a8}
 .chron-summary span{font-size:8.5px;color:#8fb9b2}
-.chron-row{display:grid;grid-template-columns:64px 62px 1fr auto;align-items:center;gap:8px;
-  padding:7px 9px;margin-bottom:5px;background:#0d2229;border:1px solid #274a52;border-radius:4px;font-size:11px}
-.chron-row.now{border-color:#8a5fd0;background:#1a1230}
-.chr-when{font-size:9.5px;color:#8fb9b2;letter-spacing:.2px;white-space:nowrap}
-.chr-depth{font-size:10px;color:#a9d9b9}
-.chr-depth b{font-size:14px;color:#ffe9a8}
-.chr-gold{font-size:11.5px;color:#ffd76a;font-weight:700;white-space:nowrap}
-.chr-gold i{font-style:normal;font-size:8px;color:#2a1a06;background:#ffd76a;border-radius:3px;padding:1px 4px;margin-left:4px}
-.chr-risk{display:flex;align-items:center;gap:4px;font-size:9px;color:#c9b8e2;white-space:nowrap}
-.chr-risk i{width:6px;height:6px;border-radius:50%;background:var(--rc,#8fd6c4);box-shadow:0 0 5px var(--rc,#8fd6c4)}
+.chron-row{display:flex;flex-direction:column;gap:3px;
+  padding:7px 10px 6px;margin-bottom:5px;background:#0d2229;border:1px solid #274a52;border-radius:4px}
+.chron-row.now{border-color:#8a5fd0;background:#1a1230;box-shadow:0 0 0 1px rgba(138,95,208,.25) inset}
+.chron-row.old{opacity:.68}
+.chron-row.old.rec{opacity:.95;border-color:#6b5420;background:#171a17}
+.cr-top,.cr-bot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.cr-bot{align-items:center}
+.chr-when,.cr-when{font-size:9.5px;color:#8fb9b2;letter-spacing:.2px;white-space:nowrap;display:inline-flex;align-items:baseline;gap:5px;flex:0 0 auto}
+.cr-when em{font-style:normal;font-size:9px;color:#6f968f;letter-spacing:.3px}
+.chron-row.now .cr-when em{color:#b9a6df}
+.cr-depth{font-size:9.5px;color:#a9d9b9;white-space:nowrap}
+.cr-depth b{font-size:13px;color:#ffe9a8;margin-right:1px}
+.cr-gold{margin-left:auto;font-size:11.5px;color:#ffd76a;font-weight:700;white-space:nowrap}
+.cr-gold i{font-style:normal;font-size:8px;color:#2a1a06;background:#ffd76a;border-radius:3px;padding:1px 4px;margin-left:4px;vertical-align:1px}
+.cr-risk{display:inline-flex;align-items:center;gap:4px;font-size:9px;color:#c9b8e2;white-space:nowrap;flex:0 0 auto}
+.cr-risk.dim{color:#93a39e;font-size:8.5px}
+.cr-risk i{width:6px;height:6px;border-radius:50%;background:var(--rc,#8fd6c4);box-shadow:0 0 5px var(--rc,#8fd6c4);flex:0 0 auto}
+.cr-risk.dim i{box-shadow:none;opacity:.75}
 @media (max-width:420px){
   .trip-chip .tc-foot{gap:5px}
   .trip-chip .tc-foot .tc-retry{font-size:9px;padding:2px 7px}
   .trip-chip .tc-foot .tc-log{font-size:8.5px;padding:2px 6px}
-  .chron-row{grid-template-columns:52px 52px 1fr;grid-template-areas:"when depth gold" "risk risk risk";gap:2px 8px}
-  .chr-when{grid-area:when}.chr-depth{grid-area:depth}.chr-gold{grid-area:gold}.chr-risk{grid-area:risk;justify-content:flex-end}
+  .chron-summary{gap:5px;padding:8px 10px 2px}
+  .chron-summary b{font-size:11px}
+  .chron-body{padding:10px 10px 4px}
 }
 
 /* 상점 심연 강화 */
@@ -641,6 +682,34 @@ b,strong{font-weight:700}
   .act-btn{width:54px;height:54px}
 }
 
+/* 도감 — 계약 탭 */
+.ct-head{display:flex;flex-direction:column;gap:3px;padding:9px 11px;border-radius:4px;
+  background:linear-gradient(#171227,#0d0917);border:1px solid #34244e;margin-bottom:8px}
+.ct-head>div{display:flex;align-items:baseline;gap:8px}
+.ct-head b{font-size:12.5px;color:#e8dcff}
+.ct-head em{font-style:normal;font-size:11px;color:#ffd76a}
+.ct-head span{font-size:9.5px;color:#9b8ab8;line-height:1.4}
+.ct-list{display:flex;flex-direction:column;gap:6px}
+.ct-card{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:4px;
+  background:#0d1518;border:1px solid #26434a;border-left:3px solid var(--rc,#8fd6c4)}
+.ct-card.now{background:#141026;border-color:#4a3670;box-shadow:0 0 0 1px rgba(160,110,255,.2) inset}
+.ct-top{display:flex;align-items:baseline;gap:7px}
+.ct-top b{font-size:12.5px;color:var(--rc,#cfe9e2)}
+.ct-top span{margin-left:auto;font-size:9.5px;color:#8fb9b2}
+.ct-top span u{text-decoration:none;font-size:12px;color:#ffe9a8;margin-left:2px}
+.ct-now{font-style:normal;font-size:8px;color:#2a1a06;background:#ffd76a;border-radius:3px;padding:1px 4px}
+.ct-meta{font-size:9px;color:#7e968f;letter-spacing:.1px}
+.ct-seal{font-size:9.5px;line-height:1.45}
+.ct-seal.have{color:#ffe9a8;display:flex;align-items:flex-start;gap:5px}
+.ct-seal.have em{flex:0 0 auto;width:8px;height:8px;margin-top:3px;border-radius:1px;background:var(--rc);box-shadow:0 0 7px var(--rc);transform:rotate(45deg)}
+.ct-seal.miss{color:#8f7fae}
+.ct-seal.none{color:#63757a}
+.ct-prog{display:flex;align-items:center;gap:7px;margin-top:4px}
+.ct-prog>span{flex:1 1 auto;height:5px;border-radius:3px;background:#071113;overflow:hidden}
+.ct-prog i{display:block;height:100%;background:linear-gradient(90deg,#3c6a55,var(--rc,#8fd6c4));opacity:.6}
+.ct-prog em{flex:0 0 auto;font-style:normal;font-size:8.5px;color:#7e968f;white-space:nowrap}
+.ct-note{margin-top:9px;font-size:9px;color:#6f8188;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -659,10 +728,13 @@ b,strong{font-weight:700}
     <p class="rb-line"></p>
   </div>
 
+  <div class="seal-fx hidden" id="sealFx" aria-hidden="true"></div>
+
   <div class="relic-banner seal-banner hidden" id="sealBanner" aria-live="polite">
     <span class="rb-kicker">CONTRACT SEAL</span>
     <b class="rb-name">인장</b>
     <p class="rb-line"></p>
+    <s class="rb-count"></s>
   </div>
 
   <div id="hud" class="hidden">
@@ -813,6 +885,7 @@ b,strong{font-weight:700}
         <button class="tab" data-tab="relic">유물</button>
         <button class="tab" data-tab="hazard">위험</button>
         <button class="tab" data-tab="biome">지층</button>
+        <button class="tab" data-tab="contract">계약</button>
         <button class="tab" data-tab="ach">업적</button>
       </div>
       <div class="codex-body" id="codexBody"></div>
@@ -962,7 +1035,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.4.1";
+  D.VER = "2.5.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -2098,8 +2171,7 @@ window.DCM = window.DCM || {};
       seq.forEach((f, i) => tone(f, i === seq.length - 1 ? 0.9 : 0.3, "triangle", 0.11, 1, A.rev, ctx ? ctx.currentTime + i * 0.11 : 0));
       tone(196, 0.8, "sine", 0.08);
     },
-    relicAwaken(id) {
-      const c0 = ctx ? ctx.currentTime : 0;
+    relicAwaken(id) {      const c0 = ctx ? ctx.currentTime : 0;
       // 낮은 울림 → 솟는 빛줄기 → 반짝임
       tone(73.42, 1.5, "sine", 0.26, 0.9);
       tone(110, 1.1, "triangle", 0.12, 1.0, A.rev);
@@ -2120,6 +2192,15 @@ window.DCM = window.DCM || {};
     click() { tone(520, 0.04, "square", 0.06); },
     warn() { tone(680, 0.12, "square", 0.1); tone(520, 0.14, "square", 0.09, 1, null, ctx ? ctx.currentTime + 0.14 : 0); },
     rescue() { tone(220, 0.7, "sine", 0.14, 0.5); noise(0.8, 0.1, 300, 0.5, "lowpass"); },
+    // 계약 인장 — 묵직한 도장 소리 → 금속 울림 → 반짝임. 유물 각성과 구분됩니다.
+    seal() {
+      const c0 = ctx ? ctx.currentTime : 0;
+      tone(58, 0.5, "sine", 0.3, 0.72);
+      noise(0.2, 0.24, 230, 0.6, "lowpass");
+      tone(174.6, 0.9, "triangle", 0.07, 1.0, A.rev);
+      [523.25, 783.99, 1046.5].forEach((f, i) => tone(f, i === 2 ? 0.7 : 0.28, "triangle", 0.09, 1.0, A.rev, c0 + 0.08 + i * 0.05));
+      [1568, 2093].forEach((f, i) => tone(f, 0.3, "sine", 0.045, 1.0, A.rev, c0 + 0.42 + i * 0.08));
+    },
     ending() {
       const seq = [523, 659, 784, 1046, 1318, 1046, 1318, 1568];
       seq.forEach((f, i) => tone(f, i === seq.length - 1 ? 1.1 : 0.28, "triangle", 0.13, 1, null, ctx ? ctx.currentTime + i * 0.15 : 0));
@@ -3805,6 +3886,8 @@ window.DCM = window.DCM || {};
       S.riskId = m.riskId || "std";
       S.bestTripGold = m.bestTripGold || 0;
       S.tripLog = Array.isArray(m.tripLog) ? m.tripLog.slice(0, 10) : [];
+      // 옛 저장에서 최고 정산이 0으로 남아 연대기 헤더만 0이 되던 문제 — 기록에서 되살립니다.
+      S.tripLog.forEach(e => { if ((e.g || 0) > S.bestTripGold) S.bestTripGold = e.g || 0; });
       S.contractSeals = m.contractSeals || {};
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;
@@ -6180,24 +6263,42 @@ window.DCM = window.DCM || {};
   };
 
   // 계약 인장 획득 배너 — 유물 배너와 같은 자리, 계약 색으로.
+  // 도장이 찍히는 순간: 화면 섬광 + 충격파 + 파편이 함께 터집니다.
   UI.sealBanner = function (seal) {
     const b = $("#sealBanner");
     if (!b || !seal) return;
     b.style.setProperty("--rc", seal.color);
     const n = b.querySelector(".rb-name");
     const l = b.querySelector(".rb-line");
+    const c = b.querySelector(".rb-count");
     if (n) n.textContent = seal.name;
     if (l) l.textContent = seal.line;
+    const total = Object.keys(D.CONTRACT_SEALS || {}).length;
+    const got = Object.keys(S.contractSeals || {}).length;
+    if (c) c.textContent = "인장 " + got + " / " + total + " · 영구 보상";
     b.classList.remove("hidden");
     b.classList.remove("show");
     void b.offsetWidth;
     b.classList.add("show");
+    const fx = $("#sealFx");
+    if (fx) {
+      let sparks = "";
+      for (let i = 0; i < 12; i++) sparks += '<i class="sf-spark" style="--a:' + (i * 30) + 'deg;--d:' + (i % 3) * 40 + 'ms"></i>';
+      fx.innerHTML = '<span class="sf-flash"></span><span class="sf-ring"></span><span class="sf-ring b"></span>' + sparks;
+      fx.style.setProperty("--rc", seal.color);
+      fx.classList.remove("hidden", "run");
+      void fx.offsetWidth;
+      fx.classList.add("run");
+      clearTimeout(UI._sfT);
+      UI._sfT = setTimeout(() => { fx.classList.add("hidden"); fx.classList.remove("run"); }, 1150);
+    }
+    D.audio.seal();
     if (el.toasts) el.toasts.classList.add("muted");
     clearTimeout(UI._slT);
     UI._slT = setTimeout(() => {
       b.classList.remove("show"); b.classList.add("hidden");
       if (el.toasts) el.toasts.classList.remove("muted");
-    }, 2600);
+    }, 3100);
   };
 
   UI.achieve = function (id) {
@@ -6358,6 +6459,37 @@ window.DCM = window.DCM || {};
         '<div class="cx-grid">' + D.RELICS.map(r => row(r, S.relicsOwned && S.relicsOwned[r.id], "미발견 — 고대 코어층 금고")).join("") + '</div>' +
         '<div class="cx-sub">심연 유물 · 각성 ' + aowned + " / " + D.ABYSS_RELICS.length + ' · 500m 아래 심연 금고</div>' +
         '<div class="cx-grid">' + D.ABYSS_RELICS.map(r => row(r, S.relicsOwned && S.relicsOwned[r.id], "미발견 — 심연 금고")).join("") + '</div>';
+    } else if (tab === "contract") {
+      const seals = S.contractSeals || {};
+      const all = D.CONTRACT_SEALS || {};
+      const total = Object.keys(all).length;
+      const got = Object.keys(all).filter(id => seals[id]).length;
+      const ab = S.abyssBonus || {};
+      const bonusV = Math.round((ab.value || 0) * 100);
+      const bonusF = ab.fuel || 0;
+      const best = S.abyssBest || 0;
+      const now = D.riskNow();
+      box.innerHTML =
+        '<div class="ct-head"><div><b>계약 인장</b><em>' + got + ' / ' + total + '</em></div>' +
+        '<span>' + (bonusV > 0 || bonusF > 0 ? '영구 보상 — 광물 +' + bonusV + '% · 연료 +' + bonusF : '목표를 채운 계약에는 영구 보상이 하나씩 남습니다') + '</span></div>' +
+        '<div class="ct-list">' + D.ABYSS_RISKS.map(r => {
+          const s = all[r.id];
+          const have = !!seals[r.id];
+          const reached = best >= r.target;
+          const sealLine = !s
+            ? '<div class="ct-seal none">인장 없음 · 깊이 기록용 계약</div>'
+            : have
+              ? '<div class="ct-seal have" style="--rc:' + s.color + '"><em></em>' + s.name + ' 획득 · ' + s.line + '</div>'
+              : '<div class="ct-seal miss">' + s.name + ' 미획득 — ' + s.short + '</div>';
+          return '<div class="ct-card' + (r.id === now.id ? ' now' : '') + (have ? ' have' : '') + '" style="--rc:' + r.color + '">' +
+            '<div class="ct-top"><b>' + r.name + '</b><span>목표 <u>' + r.target + 'm</u></span>' +
+            (r.id === now.id ? '<i class="ct-now">선택 중</i>' : '') + '</div>' +
+            '<div class="ct-meta">광물 ' + Math.round(r.value * 100) + '% · 위험 ' + Math.round(r.hazard * 100) + '%</div>' +
+            sealLine +
+            '<div class="ct-prog"><span><i style="width:' + Math.min(100, Math.round(best / r.target * 100)) + '%"></i></span><em>최고 ' + best + 'm · ' + (reached ? '목표 도달' : Math.max(0, r.target - best) + 'm 남음') + '</em></div>' +
+            '</div>';
+        }).join('') + '</div>' +
+        '<div class="ct-note">계약은 심연 승강구·정산 카드에서 바꿀 수 있습니다 · 인장은 계약마다 한 번만</div>';
     } else if (tab === "hazard") {
       box.innerHTML = '<div class="cx-grid">' + D.CODEX_HAZARD.map(h => {
         const got = S.codex.hazard && S.codex.hazard[h.id];
@@ -6492,40 +6624,58 @@ window.DCM = window.DCM || {};
     const p = n => (n < 10 ? "0" + n : "" + n);
     return (d.getMonth() + 1) + "." + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
   }
+  // 연대기의 모든 숫자는 여기 한 곳에서 계산합니다 — 헤더·요약 타일·최고 배지가 같은 값을 봅니다.
+  UI.chronStats = function () {
+    const log = S.tripLog || [];
+    let tot = 0, deep = 0, okN = 0, logBest = 0;
+    log.forEach(e => {
+      tot += e.g || 0;
+      deep = Math.max(deep, e.d || 0);
+      if (e.ok) okN++;
+      logBest = Math.max(logBest, e.g || 0);
+    });
+    const best = Math.max(S.bestTripGold || 0, logBest);
+    let bestIdx = -1;
+    if (best > 0) for (let i = 0; i < log.length; i++) if ((log[i].g || 0) === best) { bestIdx = i; break; }
+    return { log: log, n: log.length, tot: tot, avg: log.length ? Math.round(tot / log.length) : 0,
+      deep: deep, okN: okN, best: best, bestIdx: bestIdx };
+  };
   UI.renderChronicle = function () {
     const box = $("#chronList");
     if (!box) return;
-    const log = S.tripLog || [];
-    const best = S.bestTripGold || 0;
+    const st = UI.chronStats();
+    const log = st.log;
     const sub = $("#chronSub");
-    if (sub) sub.textContent = log.length ? "최근 " + log.length + "회 · 최고 정산 " + best.toLocaleString("ko-KR") + " G" : "아직 기록이 없습니다";
+    if (sub) sub.textContent = st.n
+      ? "최근 " + st.n + "회 · 최고 정산 " + st.best.toLocaleString("ko-KR") + " G"
+      : "아직 기록이 없습니다";
     const sum = $("#chronSummary");
     if (sum) {
-      if (!log.length) sum.innerHTML = "";
+      if (!st.n) sum.innerHTML = "";
       else {
-        const tot = log.reduce((a, e) => a + (e.g || 0), 0);
-        const avg = Math.round(tot / log.length);
-        const deep = Math.max.apply(null, log.map(e => e.d || 0));
-        const okN = log.filter(e => e.ok).length;
-        sum.innerHTML = '<div><b>' + tot.toLocaleString("ko-KR") + ' G</b><span>최근 합계</span></div>' +
-          '<div><b>' + avg.toLocaleString("ko-KR") + ' G</b><span>평균 정산</span></div>' +
-          '<div><b>' + deep + 'm</b><span>최근 최고</span></div>' +
-          '<div><b>' + okN + ' / ' + log.length + '</b><span>계약 달성</span></div>';
+        sum.innerHTML = '<div><b>' + st.tot.toLocaleString("ko-KR") + ' G</b><span>최근 합계</span></div>' +
+          '<div><b>' + st.avg.toLocaleString("ko-KR") + ' G</b><span>평균 정산</span></div>' +
+          '<div><b>' + st.deep + 'm</b><span>최고 깊이</span></div>' +
+          '<div><b>' + st.okN + ' / ' + st.n + '</b><span>계약 달성</span></div>';
       }
     }
-    if (!log.length) {
+    if (!st.n) {
       box.innerHTML = '<p class="chron-empty">지상으로 돌아와 광물을 정산하면 첫 기록이 남습니다.</p>';
       return;
     }
+    // 밀도 — 최근 3회만 계약 상태를 글자로, 그 아래는 점 하나로 낮춥니다.
     box.innerHTML = log.map((e, i) => {
       const r = D.riskMeta(e.r || "std");
-      const top = Math.max.apply(null, [S.bestTripGold || 0].concat(log.map(x => x.g || 0)));
-      const rec = (e.g || 0) > 0 && (e.g || 0) === top;
-      return '<div class="chron-row' + (i === 0 ? " now" : "") + '">' +
-        '<span class="chr-when">' + fmtWhen(e.at) + '</span>' +
-        '<span class="chr-depth"><b>' + (e.d || 0) + '</b>m</span>' +
-        '<span class="chr-gold">+' + (e.g || 0).toLocaleString("ko-KR") + ' G' + (rec ? '<i>최고</i>' : '') + '</span>' +
-        '<span class="chr-risk" style="--rc:' + r.color + '"><i></i>' + r.name + (e.ok ? " 달성" : " 미달") + '</span>' +
+      const rec = st.bestIdx === i;
+      const dim = i >= 3;
+      const riskTxt = dim
+        ? '<span class="cr-risk dim" style="--rc:' + r.color + '"><i></i>' + r.name + '</span>'
+        : '<span class="cr-risk" style="--rc:' + r.color + '"><i></i>' + r.name + (e.ok ? " 달성" : " 미달") + '</span>';
+      const w = fmtWhen(e.at).split(" ");
+      return '<div class="chron-row' + (i === 0 ? " now" : "") + (dim ? " old" : "") + (rec && dim ? " rec" : "") + '">' +
+        '<div class="cr-top"><span class="cr-when">' + w[0] + '<em>' + (w[1] || "") + '</em></span>' +
+        '<span class="cr-gold">+' + (e.g || 0).toLocaleString("ko-KR") + ' G' + (rec ? '<i>최고</i>' : '') + '</span></div>' +
+        '<div class="cr-bot"><span class="cr-depth"><b>' + (e.d || 0) + '</b>m</span>' + riskTxt + '</div>' +
         '</div>';
     }).join("");
   };
@@ -6544,7 +6694,8 @@ window.DCM = window.DCM || {};
     return '<div class="rk-head">심연 계약 <span>목표와 광물 값이 다릅니다 — 하나를 고르세요</span></div><div class="rk-chips">' +
       D.ABYSS_RISKS.map(r =>
         '<button class="rk-chip' + (r.id === cur ? " on" : "") + '" data-risk="' + r.id + '" style="--rc:' + r.color + '">' +
-        '<b>' + r.name + '</b><span>' + r.desc + '</span><em>목표 ' + r.target + 'm</em>' +
+        '<b>' + r.name + '</b><span>' + r.desc + '</span><em>목표 ' + r.target + 'm' +
+        (D.CONTRACT_SEALS[r.id] ? (S.contractSeals && S.contractSeals[r.id] ? ' · 인장 ✓' : ' · 인장 미획득') : '') + '</em>' +
         '<u class="rk-pick">' + (r.id === cur ? "✓ 선택됨" : "선택") + '</u></button>'
       ).join("") + '</div>';
   }
