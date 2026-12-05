@@ -316,7 +316,7 @@ b,strong{font-weight:700}
 .sheet-foot .btn{width:auto;padding:10px 16px;font-size:13px;white-space:nowrap}
 
 /* 상점 */
-.shop-body{padding:12px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+.shop-body{padding:12px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;align-content:start;gap:8px;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
 .shop-body>*{min-width:0;flex:0 0 auto}
 .up-card{display:flex;align-items:center;gap:10px;padding:10px;background:linear-gradient(#14303a,#0e2229);
   border:1px solid #24464d;border-radius:4px;position:relative;min-width:0;overflow:hidden}
@@ -662,7 +662,7 @@ b,strong{font-weight:700}
 .logo-en{display:block;font-size:clamp(30px,7.6vw,58px);line-height:.95;letter-spacing:3px;font-weight:700;color:#ffe6ae;
   text-shadow:0 3px 0 #8a4c12,0 6px 0 #3d2208,0 0 26px rgba(255,190,90,.35)}
 .logo-en.two{margin-bottom:8px}
-.logo h1{margin:0;font-size:clamp(16px,3.4vw,22px);letter-spacing:6px;color:#f5e6c6;text-shadow:0 2px 0 #2a1a08}
+.logo h1{margin:0;font-size:clamp(16px,3.4vw,22px);letter-spacing:6px;color:#f5e6c6;text-shadow:0 1px 3px rgba(0,0,0,.8),0 2px 0 #2a1a08}
 .logo p{margin:7px 0 0;font-size:12px;color:#e2c79a;letter-spacing:.4px;text-shadow:0 1px 2px #000}
 .logo-genre{display:inline-block;margin-top:7px;padding:3px 8px;font-style:normal;font-size:10px;letter-spacing:1.5px;
   color:#8ff0cf;background:rgba(10,26,26,.55);border:1px solid rgba(95,216,189,.45);border-radius:3px;text-shadow:0 1px 0 #000}
@@ -809,6 +809,22 @@ b,strong{font-weight:700}
 .ct-prog i{display:block;height:100%;background:linear-gradient(90deg,#3c6a55,var(--rc,#8fd6c4));opacity:.6}
 .ct-prog em{flex:0 0 auto;font-style:normal;font-size:8.5px;color:#7e968f;white-space:nowrap}
 .ct-note{margin-top:9px;font-size:9px;color:#85989e;line-height:1.5}
+
+/* 낮은 화면(가로 모드 390~500px 높이) — 타이틀 로고를 줄이고 정산 카드가 잘리지 않게 */
+@media (max-height:520px){
+  .title-wrap{padding:18px 6vw 26px}
+  .logo{top:7vh}
+  .logo-en{font-size:clamp(30px,5.4vw,46px);letter-spacing:2px}
+  .logo h1{font-size:16px;letter-spacing:4px}
+  .logo p{margin-top:5px;font-size:11px}
+  .logo-genre{margin-top:5px;font-size:9px;padding:2px 7px}
+  .title-btns{width:320px;gap:7px}
+  .title-btns .btn.big{padding:12px 16px;font-size:15px}
+  .title-meta{font-size:10px}
+  .trip-chip{top:calc(72px + var(--safe-t));max-height:calc(100vh - 140px)}
+  /* 가로 화면 안내 문구가 가방 칩 아래에 걸리지 않게 칩을 조금 올립니다. */
+  .cargo-chip{bottom:calc(26px + var(--safe-b))}
+}
 
 </style>
 </head>
@@ -1154,7 +1170,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "3.2.0";
+  D.VER = "3.2.1";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
