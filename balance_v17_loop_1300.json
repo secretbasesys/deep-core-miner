@@ -1,0 +1,24 @@
+{
+ "1300": {
+  "steps": 200000,
+  "uiScreen": "game",
+  "depth": 1465,
+  "deepest": 1465,
+  "gold": 40000,
+  "trips": [],
+  "tripN": 0,
+  "tripSum": 0,
+  "fuel": 201,
+  "maxFuel": 330,
+  "cargo": 23,
+  "hp": 270,
+  "unlocked": [
+   "1300"
+  ],
+  "deaths": 0,
+  "mode": "mine",
+  "plan": 0,
+  "wall": 8.8,
+  "errs": []
+ }
+}

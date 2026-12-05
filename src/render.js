@@ -679,37 +679,82 @@ window.DCM = window.DCM || {};
       g.strokeStyle = "rgba(255,140,60," + (0.3 + hot * 0.5) + ")"; g.lineWidth = 1;
       g.strokeRect(x + 1.5, y + 1.5, TS - 3, TS - 3);
     } else if (k === K.SAW) {
-      // 회전 톱니 — 돌기 직전에 붉게 경고하고, 돌면 이빨이 보입니다.
+      // 회전 톱니 — 대기/경고/회전 세 상태를 색·형태로 분명히 구분합니다.
       const v = R.sawMap && R.sawMap[c + "," + r];
       const on = v ? Math.max(0, v.on) : 0;
-      const warn = v && v.on <= 0 && v.cd < 0.5;
-      g.fillStyle = "#182226"; g.fillRect(x, y, TS, TS);
-      g.fillStyle = "#2a3a3e"; g.fillRect(x + 2, y + 2, TS - 4, TS - 4);
+      const warn = v && v.on <= 0 && v.cd < 0.55;
       const cx = x + TS / 2, cy = y + TS / 2;
+
+      // 회전 중에는 맞닿는 네 칸이 실제 피해 범위입니다 — 그 칸을 붉게 물들여 예고합니다.
+      if (on > 0) {
+        const za = 0.11 + 0.06 * Math.sin(time * 16);
+        g.fillStyle = "rgba(255,58,36," + za + ")";
+        [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(dd => {
+          const cc = c + dd[0], rr = r + dd[1];
+          if (!st.grid || cc < 0 || cc >= st.grid.w || rr < 0 || rr >= st.grid.h) return;
+          const kk = st.grid.k[rr * st.grid.w + cc];
+          if (kk === K.EMPTY || kk === K.LIFT) g.fillRect(x + dd[0] * TS, y + dd[1] * TS, TS, TS);
+        });
+      }
+
+      // 베이스 — 보랏빛 지층과 갈리는 어두운 강철 판
+      g.fillStyle = "#070d10"; g.fillRect(x, y, TS, TS);
+      g.fillStyle = warn ? "#45230f" : (on > 0 ? "#4d2708" : "#182a31");
+      g.fillRect(x + 1, y + 1, TS - 2, TS - 2);
+      // 열기 — 경고/회전 시 판 전체가 달아오릅니다.
+      if (warn || on > 0) {
+        const gl = g.createRadialGradient(cx, cy, 1, cx, cy, TS * 0.75);
+        gl.addColorStop(0, on > 0 ? "rgba(255,200,90,0.32)" : "rgba(255,150,60,0.24)");
+        gl.addColorStop(1, "rgba(255,120,40,0)");
+        g.fillStyle = gl; g.fillRect(x, y, TS, TS);
+      }
+      // 테두리 — 대기 강철 → 경고 점멸 주황 → 회전 적색
+      const edge = warn ? "rgba(255,92,52," + (0.6 + 0.35 * Math.sin(time * 20)) + ")"
+        : (on > 0 ? "#ff7a36" : "#3f6e76");
+      g.strokeStyle = edge; g.lineWidth = on > 0 ? 2.5 : (warn ? 2 : 1.5);
+      g.strokeRect(x + 1.5, y + 1.5, TS - 3, TS - 3);
+
+      // 기어 본체 — 이빨 10개, 상태별 색
       g.save();
       g.translate(cx, cy);
-      g.rotate(on > 0 ? time * 13 : time * 0.5);
-      g.fillStyle = on > 0 ? "#d8e2ea" : "#8fa0a8";
-      for (let i = 0; i < 8; i++) {
-        g.save(); g.rotate(i * Math.PI / 4);
-        g.fillRect(-2, -TS * 0.44, 4, TS * 0.16);
+      g.rotate(on > 0 ? time * 14 : time * 0.45);
+      const toothCol = on > 0 ? "#ffe9a8" : (warn ? "#ffbe78" : "#9db2ba");
+      g.fillStyle = toothCol;
+      for (let i = 0; i < 10; i++) {
+        g.save(); g.rotate(i * Math.PI / 5);
+        g.fillRect(-TS * 0.055, -TS * 0.46, TS * 0.11, TS * 0.17);
         g.restore();
       }
-      g.beginPath(); g.arc(0, 0, TS * 0.28, 0, Math.PI * 2);
-      g.fillStyle = on > 0 ? "#eef4f8" : "#9fb0b8";
+      g.beginPath(); g.arc(0, 0, TS * 0.31, 0, Math.PI * 2);
+      g.fillStyle = on > 0 ? "#ffce62" : (warn ? "#e8a05a" : "#8ba0a8");
       g.fill();
-      g.fillStyle = "#38484e";
-      g.beginPath(); g.arc(0, 0, TS * 0.1, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#0d171b"; g.lineWidth = Math.max(1.5, TS * 0.05); g.stroke();
+      g.beginPath(); g.arc(0, 0, TS * 0.105, 0, Math.PI * 2);
+      g.fillStyle = "#18242a"; g.fill();
+      // 중앙 볼트 십자
+      g.fillStyle = "#4c6068";
+      g.fillRect(-TS * 0.055, -1, TS * 0.11, 2);
+      g.fillRect(-1, -TS * 0.055, 2, TS * 0.11);
       g.restore();
-      if (warn) {
-        g.strokeStyle = "rgba(255,120,90," + (0.35 + 0.35 * Math.sin(time * 22)) + ")";
-        g.lineWidth = 2;
-        g.strokeRect(x + 1.5, y + 1.5, TS - 3, TS - 3);
-      }
+
+      // 회전 잔상 호 — 도는 중임을 한눈에
       if (on > 0) {
-        g.strokeStyle = "rgba(255,240,180,0.22)";
-        g.lineWidth = 1.5;
-        g.beginPath(); g.arc(cx, cy, TS * 0.62, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = "rgba(255,236,170," + (0.32 + 0.24 * Math.sin(time * 30)) + ")";
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(cx, cy, TS * 0.5, time * 9, time * 9 + 1.4); g.stroke();
+        g.beginPath(); g.arc(cx, cy, TS * 0.5, time * 9 + Math.PI, time * 9 + Math.PI + 1.4); g.stroke();
+      }
+      // 경고 — 우상단 주황 느낌표 배지
+      if (warn) {
+        const bx = x + TS - TS * 0.2, by = y + TS * 0.2;
+        g.globalAlpha = 0.65 + 0.35 * Math.sin(time * 18);
+        g.fillStyle = "#1a0c06";
+        g.beginPath(); g.arc(bx, by, TS * 0.15, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#ff8a3a"; g.lineWidth = 1; g.stroke();
+        g.fillStyle = "#ffd9a0";
+        g.fillRect(bx - 1, by - TS * 0.075, 2, TS * 0.095);
+        g.fillRect(bx - 1, by + TS * 0.04, 2, 2);
+        g.globalAlpha = 1;
       }
     } else if (k === K.BEDROCK) {
       g.fillStyle = "#141b1e"; g.fillRect(x, y, TS, TS);

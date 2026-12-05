@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "1.6.0";
+  D.VER = "1.7.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -78,6 +78,29 @@ window.DCM = window.DCM || {};
     { min: 1100, tag: "V", name: "심장 도둑", rew: { value: 0.03 }, rewText: "광물 정산 +3%" },
     { min: 1300, tag: "VI", name: "지하의 주인", rew: { fuel: 10 }, rewText: "최대 연료 +10" }
   ];
+  // 심연 심도 곡선 — 300m(한 구간)마다 위험 밀도와 광물 가치가 함께 오릅니다.
+  D.ABYSS_VALUE_STEP = 0.06;
+  D.abyssCycle = function (depth) {
+    return Math.max(0, Math.floor((depth - D.CORE_DEPTH) / 300));
+  };
+  D.abyssValueMult = function (depth) {
+    if (depth <= D.CORE_DEPTH) return 1;
+    return 1 + Math.min(12, D.abyssCycle(depth)) * D.ABYSS_VALUE_STEP;
+  };
+  D.abyssValuePct = function (depth) {
+    return Math.round((D.abyssValueMult(depth) - 1) * 100);
+  };
+  D.abyssHazardTier = function (depth) {
+    return Math.min(6, D.abyssCycle(depth));
+  };
+  // 그 깊이가 속한 심연 지층 — 승강구·HUD·안내가 같은 이름을 씁니다.
+  D.abyssLayerAt = function (depth) {
+    if (depth <= D.CORE_DEPTH) return D.ABYSS_LAYERS[0];
+    const row = D.rowOfDepth(depth);
+    const i = Math.max(0, Math.floor((row - D.BASE_H) / D.ABYSS_CHUNK));
+    return D.ABYSS_LAYERS[i % D.ABYSS_LAYERS.length];
+  };
+
   D.abyssGrade = function (depth) {
     let g = D.ABYSS_GRADES[0];
     D.ABYSS_GRADES.forEach(x => { if (depth >= x.min) g = x; });
@@ -187,7 +210,10 @@ window.DCM = window.DCM || {};
     // 심연 승강구 — 심연 구간이 열릴 때 배치됩니다.
     { depth: 650, row: 0, col: 0, name: "650m 심연 승강구", abyss: true },
     { depth: 800, row: 0, col: 0, name: "800m 심연 승강구", abyss: true },
-    { depth: 950, row: 0, col: 0, name: "950m 심연 승강구", abyss: true }
+    { depth: 950, row: 0, col: 0, name: "950m 심연 승강구", abyss: true },
+    // 1100·1300m — 깊은 순환에서도 돌아올 길이 있도록 승강구를 이어 둡니다.
+    { depth: 1100, row: 0, col: 0, name: "1100m 심연 승강구", abyss: true },
+    { depth: 1300, row: 0, col: 0, name: "1300m 심연 승강구", abyss: true }
   ];
 
   D.ACHIEVEMENTS = [
@@ -214,7 +240,10 @@ window.DCM = window.DCM || {};
     { id: "abyss3", name: "나락의 눈", desc: "심연 800m에 닿았습니다" },
     { id: "abyss5", name: "심장 도둑", desc: "심연 1100m에 닿았습니다" },
     { id: "void20", name: "심연 수집가", desc: "심연 수정을 20개 캐냈습니다" },
-    { id: "abyss_relic4", name: "심연의 유물", desc: "심연 유물 4종을 모두 각성했습니다" }
+    { id: "abyss_relic4", name: "심연의 유물", desc: "심연 유물 4종을 모두 각성했습니다" },
+    { id: "set_path", name: "탐사대의 유산", desc: "유물 세트 '탐사대의 유산'을 완성했습니다" },
+    { id: "set_bulwark", name: "불굴의 선체", desc: "유물 세트 '불굴의 선체'를 완성했습니다" },
+    { id: "set_covenant", name: "심연의 계약", desc: "유물 세트 '심연의 계약'을 완성했습니다" }
   ];
 
   // 고대 유물 8종 — 발굴하는 순간 영구 패시브가 각성됩니다.
@@ -252,6 +281,41 @@ window.DCM = window.DCM || {};
       desc: "소나 지속 +60% · 소나 연료 3" }
   ];
   D.ALL_RELICS = D.RELICS.concat(D.ABYSS_RELICS);
+
+  // 유물 세트 — 같은 계열 3종을 모으면 세트 효과가 발동합니다.
+  // 수치는 statsFor()가 실제 스탯에 반영하고, 도감·상점·검증 스크립트가 같은 정의를 씁니다.
+  D.RELIC_SETS = [
+    {
+      id: "pathfinder", name: "탐사대의 유산", tag: "광맥의 길", color: "#7ce8ff", ach: "set_path",
+      members: ["magnet", "sonar", "value"],
+      lines: ["자석 반경 +0.4칸", "소나 범위 +2칸", "정산 가치 +5%"],
+      eff: { magnet: 0.4, sonar: 2, value: 0.05 }
+    },
+    {
+      id: "bulwark", name: "불굴의 선체", tag: "부서지지 않는 몸", color: "#ff9a4a", ach: "set_bulwark",
+      members: ["lava", "hull", "anchor"],
+      lines: ["위험 피해 -12%", "선체 최대 +15", "연료 소모 -5%"],
+      eff: { hazardCut: 0.12, hp: 15, fuelSave: 0.05 }
+    },
+    {
+      id: "covenant", name: "심연의 계약", tag: "어둠과의 약속", color: "#d47bff", ach: "set_covenant",
+      members: ["lantern", "cooler", "echo"],
+      lines: ["위험 피해 -10%", "소나 범위 +1칸", "시야 반경 +10%"],
+      eff: { hazardCut: 0.10, sonar: 1, light: 0.10 }
+    }
+  ];
+  D.relicById = function (id) {
+    return D.ALL_RELICS.find(r => r.id === id) || null;
+  };
+  D.setCount = function (set) {
+    return set.members.filter(id => D.hasRelic && D.hasRelic(id)).length;
+  };
+  D.setActive = function (set) {
+    return D.setCount(set) >= set.members.length;
+  };
+  D.activeSets = function () {
+    return D.RELIC_SETS.filter(s => D.setActive(s));
+  };
   // 금고 타일의 변형값으로 어떤 유물인지 정합니다 (100 이상 = 심연 유물).
   D.relicAt = function (v) {
     if (v === undefined || v === null) return D.RELICS[0];
@@ -277,7 +341,7 @@ window.DCM = window.DCM || {};
     { id: "vault", name: "유물 금고", desc: "금빛 틈이 보이는 암반입니다. 뚫으면 고대 유물이 나옵니다." },
     { id: "sand", name: "함몰 모래", desc: "심연의 무른 모래층입니다. 파면 위쪽 모래가 무너져 내립니다." },
     { id: "vent", name: "용암 분출구", desc: "심연 바닥의 균열입니다. 붉게 달아오르면 곧 불기둥이 솟습니다." },
-    { id: "saw", name: "회전 톱니", desc: "고대 기계의 톱니입니다. 돌기 시작하면 붙어 있지 마세요." }
+    { id: "saw", name: "회전 톱니", desc: "고대 기계의 톱니입니다. 붉게 경고한 뒤 1초간 돌며, 맞닿은 칸에 8 피해를 줍니다." }
   ];
 
   D.TIPS = [
@@ -296,7 +360,9 @@ window.DCM = window.DCM || {};
     "용암 분출구가 붉게 달아오르면 그 위를 비켜 지나가세요.",
     "고대 기계 폐허의 톱니는 돌기 직전에 낮게 웅웅거립니다.",
     "심연에 들어가면 보급소에 심연 드릴·탱크·장갑이 열립니다.",
-    "심연 등급에 닿으면 연료·선체 같은 영구 보상이 붙습니다."
+    "심연 등급에 닿으면 연료·선체 같은 영구 보상이 붙습니다.",
+    "심연은 300m마다 더 위험해지고 광물 값도 6%씩 오릅니다.",
+    "같은 계열 유물 3종을 모으면 세트 효과가 발동합니다 — 도감 > 유물에서 확인하세요."
   ];
 
   // ── 업그레이드 표기 단일 소스 ─────────────────────────
@@ -342,16 +408,23 @@ window.DCM = window.DCM || {};
   D.relicNow = function (id) {
     const owned = D.hasRelic && D.hasRelic(id);
     if (!owned) return null;
+    const st = D.statsFor ? D.statsFor() : null;
     switch (id) {
-      case "magnet":  return "지금 반경 1.6칸 · 최대 2개 흡입";
+      case "magnet":  return "지금 반경 " + (st ? st.magnet.toFixed(1) : "1.6") + "칸 · 최대 2개 흡입";
       case "lava":    return "지금 용암 피해 -60%";
       case "drill":   return "지금 굴착 시간 -11%";
       case "fuel":    return "지금 연료 소모 -12%";
-      case "value":   return "지금 정산 가치 +15%";
-      case "hull":    return "지금 선체 최대 " + (D.statsFor ? D.statsFor().maxHp : 100) + " (+30)";
+      case "value":   return "지금 정산 가치 +" + (st ? Math.round((st.valueBonus - 1) * 100) : 15) + "%";
+      case "hull": {
+        const setHp = st && st.sets ? st.sets.hp : 0;
+        return "지금 선체 최대 " + (st ? st.maxHp : 100) + " (+30" + (setHp ? " · 세트 +" + setHp : "") + ")";
+      }
       case "beacon":  return "지금 비콘 " + (D.S ? (D.S.beaconMax || 2) : 2) + "개 · 화물 손실 15%";
-      case "sonar":   return "지금 소나 " + (D.statsFor ? D.statsFor().sonar : 6) + "칸 · 연료 5";
-      case "lantern": return "지금 시야 반경 +25%";
+      case "sonar": {
+        const setSonar = st && st.sets ? st.sets.sonar : 0;
+        return "지금 소나 " + (st ? st.sonar : 6) + "칸 · 연료 5" + (setSonar ? " · 세트 +" + setSonar : "");
+      }
+      case "lantern": return "지금 시야 반경 +" + (st ? Math.round((st.light - 1) * 100) : 25) + "%";
       case "anchor":  return "지금 모래·낙석 피해 -50%";
       case "cooler":  return "지금 용암 분출 피해 -50%";
       case "echo":    return "지금 소나 지속 +60% · 연료 3";

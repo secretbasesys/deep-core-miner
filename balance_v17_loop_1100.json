@@ -1,0 +1,30 @@
+{
+ "1100": {
+  "steps": 200000,
+  "uiScreen": "game",
+  "depth": 1180,
+  "deepest": 1195,
+  "gold": 26125,
+  "trips": [
+   {
+    "g": 17125,
+    "d": 0,
+    "t": 37
+   }
+  ],
+  "tripN": 1,
+  "tripSum": 17125,
+  "fuel": 280,
+  "maxFuel": 360,
+  "cargo": 19,
+  "hp": 296,
+  "unlocked": [
+   "1100"
+  ],
+  "deaths": 0,
+  "mode": "mine",
+  "plan": 0,
+  "wall": 14.0,
+  "errs": []
+ }
+}

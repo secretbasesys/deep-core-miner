@@ -401,6 +401,39 @@ window.DCM = window.DCM || {};
       }
     }
 
+    // 심도 곡선 — 300m 순환마다 위험 밀도와 광맥이 함께 늘어납니다(최대 6단계).
+    const tier = D.abyssHazardTier(D.depthOfRow(r0));
+    if (tier > 0) {
+      if (layer.id === "sink") {
+        blob(tier * 2, K.SAND); blob(tier, K.UNSTABLE);
+      } else if (layer.id === "nest") {
+        for (let i = 0; i < tier * 2; i++) {
+          for (let tries = 0; tries < 20; tries++) {
+            const c = 3 + ((rnd() * (W - 6)) | 0);
+            const r = r0 + 2 + ((rnd() * (D.ABYSS_CHUNK - 5)) | 0);
+            if (get(c, r) === K.EMPTY) { spawns.push({ type: "bug", c: c, r: r }); break; }
+          }
+        }
+      } else if (layer.id === "vent") {
+        for (let i = 0; i < tier * 2; i++) {
+          const c = 3 + ((rnd() * (W - 6)) | 0);
+          const r = r0 + 3 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
+          if (get(c, r) === K.DIRT) set(c, r, K.VENT);
+        }
+        blob(tier, K.UNSTABLE);
+      } else if (layer.id === "vein") {
+        blob(tier, K.GAS); blob(tier, K.UNSTABLE);
+      } else {
+        for (let i = 0; i < tier * 2; i++) {
+          const c = 3 + ((rnd() * (W - 6)) | 0);
+          const r = r0 + 3 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
+          if (get(c, r) === K.DIRT) set(c, r, K.SAW);
+        }
+      }
+      // 깊은 순환일수록 광맥도 더 몰려 있습니다 — 값은 collect에서 심도 배율을 받습니다.
+      blob(2 + tier, K.ORE, voidIdx);
+    }
+
     // 심연 유물 금고 — 구간마다 2개, 심연 유물 4종이 순환합니다.
     const vRelicIdx = D.ORES.findIndex(o => o.id === "relic");
     for (let i = 0; i < 2; i++) {

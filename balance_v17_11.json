@@ -1,0 +1,87 @@
+{
+ "wall": 12.4,
+ "steps": 300000,
+ "seed": 11,
+ "start": 520,
+ "target": 1400,
+ "state": {
+  "steps": 100000,
+  "trips": [
+   {
+    "n": 1,
+    "gain": 13147,
+    "gold": 73147,
+    "depth": 525,
+    "upgrades": "{\"drill\":4,\"jet\":4,\"fuel\":5,\"cargo\":5,\"hull\":4,\"util\":3}",
+    "t": 60
+   },
+   {
+    "n": 2,
+    "gain": 3145,
+    "gold": 11662,
+    "depth": 525,
+    "upgrades": "{\"drill\":5,\"jet\":5,\"fuel\":5,\"cargo\":5,\"hull\":5,\"util\":5,\"atank\":1,\"ahull\":1}",
+    "t": 84
+   },
+   {
+    "n": 3,
+    "gain": 3007,
+    "gold": 14669,
+    "depth": 525,
+    "upgrades": "{\"drill\":5,\"jet\":5,\"fuel\":5,\"cargo\":5,\"hull\":5,\"util\":5,\"atank\":1,\"ahull\":1}",
+    "t": 112
+   },
+   {
+    "n": 4,
+    "gain": 19826,
+    "gold": 34535,
+    "depth": 525,
+    "upgrades": "{\"drill\":5,\"jet\":5,\"fuel\":5,\"cargo\":5,\"hull\":5,\"util\":5,\"atank\":1,\"ahull\":1}",
+    "t": 158
+   },
+   {
+    "n": 5,
+    "gain": 1702,
+    "gold": 36277,
+    "depth": 525,
+    "upgrades": "{\"drill\":5,\"jet\":5,\"fuel\":5,\"cargo\":5,\"hull\":5,\"util\":5,\"atank\":1,\"ahull\":1}",
+    "t": 417
+   }
+  ],
+  "screen": "game",
+  "uiScreen": "game",
+  "paused": false,
+  "depth": 350,
+  "deepest": 525,
+  "gold": 36277,
+  "totalGold": 340947,
+  "fuel": 320,
+  "maxFuel": 360,
+  "cargo": 0,
+  "maxCargo": 28,
+  "hp": 101,
+  "upgrades": {
+   "drill": 5,
+   "jet": 5,
+   "fuel": 5,
+   "cargo": 5,
+   "hull": 5,
+   "util": 5,
+   "atank": 1,
+   "ahull": 1
+  },
+  "endless": true,
+  "best": 525,
+  "relics": 7,
+  "comboBest": 2,
+  "log": [
+   "TRIP 1 +13147G total 73147 depth 525 up {\"drill\":4,\"jet\":4,\"fuel\":5,\"cargo\":5,\"hull\":4,\"util\":3}",
+   "TRIP 2 +3145G total 11662 depth 525 up {\"drill\":5,\"jet\":5,\"fuel\":5,\"cargo\":5,\"hull\":5,\"util\":5,\"atank\":1,\"ahull\":1}",
+   "TRIP 3 +3007G total 14669 depth 525 up {\"drill\":5,\"jet\":5,\"fuel\":5,\"cargo\":5,\"hull\":5,\"util\":5,\"atank\":1,\"ahull\":1}",
+   "TRIP 4 +19826G total 34535 depth 525 up {\"drill\":5,\"jet\":5,\"fuel\":5,\"cargo\":5,\"hull\":5,\"util\":5,\"atank\":1,\"ahull\":1}",
+   "TRIP 5 +1702G total 36277 depth 525 up {\"drill\":5,\"jet\":5,\"fuel\":5,\"cargo\":5,\"hull\":5,\"util\":5,\"atank\":1,\"ahull\":1}"
+  ],
+  "crash": "Page.evaluate: Target crashed "
+ },
+ "errs": []
+}

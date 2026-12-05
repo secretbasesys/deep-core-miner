@@ -99,9 +99,9 @@ b,strong{font-weight:700}
 .objective.gone{opacity:0}
 .toasts.muted{opacity:0}
 
-.toasts{position:absolute;top:calc(110px + var(--safe-t));transition:opacity .25s;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:max-content;max-width:92vw}
+.toasts{position:absolute;top:calc(108px + var(--safe-t));transition:opacity .25s;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:max-content;max-width:92vw;pointer-events:none}
 .toast{font-size:12px;padding:6px 12px;border-radius:3px;background:rgba(9,22,24,.92);border:1px solid #31555a;
-  color:#e9f4ec;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:toastIn .18s ease-out;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+  color:#e9f4ec;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:toastIn .18s ease-out;white-space:normal;line-height:1.35;text-align:center;max-width:92vw}
 .toast.good{border-color:#4f8f5e;color:#c8ffd6;background:rgba(10,32,22,.94)}
 .toast.warn{border-color:#a05a2c;color:#ffd9b0;background:rgba(34,18,8,.94)}
 .toast.bad{border-color:#a03a2c;color:#ffc1b6;background:rgba(38,12,10,.94)}
@@ -241,6 +241,27 @@ b,strong{font-weight:700}
 .rs-empty{font-size:11px;color:#8faeaa;padding:2px 0}
 .rs-ab{color:#c79bff}
 .rs-sub{margin-top:6px;padding-top:5px;border-top:1px solid #33264e;font-size:10px;color:#a58bd0;letter-spacing:.3px}
+.rs-set{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:11px;min-width:0;opacity:.82}
+.rs-set i{width:9px;height:9px;flex:0 0 9px;transform:rotate(45deg);border-radius:1px;border:1px solid rgba(0,0,0,.4)}
+.rs-set b{color:#c8bfa8;font-weight:400;flex:0 0 110px}
+.rs-set span{color:#8faeaa;font-size:11px;margin-left:auto}
+.rs-set.on{opacity:1}
+.rs-set.on b{color:#fff1c8}
+.rs-set.on span{color:#ffd76a}
+.cx-sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:10px}
+.cx-set{padding:8px 10px;background:#0f1c23;border:1px solid #24424b;border-left:3px solid var(--sc,#31555a);border-radius:4px}
+.cx-set .cs-head{display:flex;align-items:center;gap:8px}
+.cx-set .cs-head b{font-size:12px;color:#d9d0bc;font-weight:400}
+.cx-set .cs-head em{font-style:normal;margin-left:auto;font-size:10px;color:#8faeaa}
+.cx-set .cs-mem{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
+.cx-set .cs-mem i{font-style:normal;font-size:9px;padding:2px 6px;border-radius:2px;background:#0a1418;border:1px dashed #2c4149;color:#5f7672}
+.cx-set .cs-mem i.on{border-style:solid;border-color:var(--sc,#31555a);color:#e9f4ec;background:#132028}
+.cx-set .cs-eff{font-size:10px;color:#9dbab4;line-height:1.45}
+.cx-set.on{background:#131f1a;border-color:#4f7a5e;border-left-color:var(--sc,#ffd06b);box-shadow:inset 0 0 18px rgba(255,208,107,.06)}
+.cx-set.on .cs-head b{color:#fff1c8}
+.cx-set.on .cs-head em{color:#ffd76a}
+.cx-set.on .cs-eff{color:#cfe0bd}
+.abyss-note{margin:0 0 8px;font-size:10px;line-height:1.5;color:#a08fbc;background:rgba(30,18,48,.55);border:1px solid #34244e;border-radius:4px;padding:6px 9px}
 .cx-sub{margin:12px 0 8px;font-size:11px;color:#b48ce8;border-top:1px dashed #3a2a52;padding-top:8px}
 .up-buy{flex:0 0 auto;text-align:right}
 .up-buy button{display:flex;align-items:center;gap:4px;padding:7px 9px;border-radius:3px;font-size:12px;
@@ -405,6 +426,10 @@ b,strong{font-weight:700}
 .rb-kicker{display:block;font-size:9px;letter-spacing:4px;color:#c9a15a}
 .rb-name{display:block;font-size:19px;color:#fff1c8;margin:3px 0 2px;text-shadow:0 2px 0 #4a2c08,0 0 18px var(--rc,#ffd06b)}
 .rb-line{display:block;margin:0;font-size:11px;color:#dcc9a4}
+.set-banner{top:24%;background:linear-gradient(rgba(28,20,8,.95),rgba(12,8,16,.97))}
+.set-banner .rb-kicker{color:#ffd06b;letter-spacing:3px}
+.set-banner .rb-name{font-size:17px;color:#fff6d2;text-shadow:0 2px 0 #4a2c08,0 0 22px var(--rc,#ffd06b)}
+.set-banner .rb-line{font-size:10px;color:#e8dcc0;line-height:1.5;max-width:74vw}
 @keyframes relicIn{0%{opacity:0;transform:translate(-50%,6px) scale(.9)}60%{opacity:1;transform:translate(-50%,0) scale(1.04)}100%{transform:translate(-50%,0) scale(1)}}
 .relic-banner.show{animation:relicIn .5s cubic-bezier(.2,1.5,.4,1) both}
 

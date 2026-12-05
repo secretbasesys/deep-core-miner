@@ -19,6 +19,12 @@
     <p class="rb-line"></p>
   </div>
 
+  <div class="relic-banner set-banner hidden" id="setBanner" aria-live="polite">
+    <span class="rb-kicker">RELIC SET COMPLETE</span>
+    <b class="rb-name">세트</b>
+    <p class="rb-line"></p>
+  </div>
+
   <div id="hud" class="hidden">
     <div class="hud-top">
       <div class="gauges">
@@ -232,6 +238,7 @@
         <button class="x-btn" data-close="abyss" aria-label="닫기">✕</button>
       </header>
       <div class="abyss-body">
+        <p class="abyss-note">깊어질수록 위험이 늘고 광물 값이 오릅니다 — 300m마다 광물 가치 +6% · 위험 밀도 ↑</p>
         <div class="abyss-layers" id="abyssLayers"></div>
         <div class="abyss-grades" id="abyssGrades"></div>
         <button class="btn brass big" id="btnAbyssGo">심연으로 내려간다</button>

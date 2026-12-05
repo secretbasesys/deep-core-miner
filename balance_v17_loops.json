@@ -1,0 +1,108 @@
+{
+ "650": {
+  "steps": 80000,
+  "uiScreen": "game",
+  "depth": 750,
+  "deepest": 780,
+  "gold": 29599,
+  "trips": [
+   {
+    "g": 3308,
+    "d": 0,
+    "t": 57
+   },
+   {
+    "g": 1291,
+    "d": 0,
+    "t": 62
+   }
+  ],
+  "tripN": 2,
+  "tripSum": 4599,
+  "fuel": 274,
+  "maxFuel": 370,
+  "cargo": 17,
+  "hp": 275,
+  "unlocked": [
+   "100",
+   "650"
+  ],
+  "deaths": 0,
+  "mode": "mine",
+  "plan": 0,
+  "wall": 4.1,
+  "errs": []
+ },
+ "800": {
+  "steps": 80000,
+  "uiScreen": "game",
+  "depth": 800,
+  "deepest": 815,
+  "gold": 40000,
+  "trips": [],
+  "tripN": 0,
+  "tripSum": 0,
+  "fuel": 272,
+  "maxFuel": 320,
+  "cargo": 8,
+  "hp": 290,
+  "unlocked": [
+   "800"
+  ],
+  "deaths": 0,
+  "mode": "mine",
+  "plan": 0,
+  "wall": 3.1,
+  "errs": []
+ },
+ "1100": {
+  "steps": 80000,
+  "uiScreen": "game",
+  "depth": 1040,
+  "deepest": 1110,
+  "gold": 40120,
+  "trips": [],
+  "tripN": 0,
+  "tripSum": 0,
+  "fuel": 131,
+  "maxFuel": 320,
+  "cargo": 21,
+  "hp": 264,
+  "unlocked": [
+   "1100"
+  ],
+  "deaths": 0,
+  "mode": "mine",
+  "plan": 0,
+  "wall": 3.5,
+  "errs": []
+ },
+ "1300": {
+  "steps": 80000,
+  "uiScreen": "game",
+  "depth": 1220,
+  "deepest": 1495,
+  "gold": 32876,
+  "trips": [
+   {
+    "g": 23876,
+    "d": 0,
+    "t": 41
+   }
+  ],
+  "tripN": 1,
+  "tripSum": 23876,
+  "fuel": 312,
+  "maxFuel": 370,
+  "cargo": 8,
+  "hp": 300,
+  "unlocked": [
+   "1300"
+  ],
+  "deaths": 0,
+  "mode": "mine",
+  "plan": 0,
+  "wall": 5.1,
+  "errs": []
+ }
+}

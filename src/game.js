@@ -53,18 +53,28 @@ window.DCM = window.DCM || {};
     const B = D.upBase;
     const ab = S.abyssBonus || {};
     const aup = { adrill: lv.adrill || 0, atank: lv.atank || 0, ahull: lv.ahull || 0 };
+    // 유물 세트 — 완성된 세트의 효과를 같은 곳에서 합산합니다.
+    const se = { magnet: 0, sonar: 0, value: 0, hp: 0, fuelSave: 0, hazardCut: 0, light: 0 };
+    D.activeSets().forEach(s => {
+      const e = s.eff;
+      se.magnet += e.magnet || 0; se.sonar += e.sonar || 0; se.value += e.value || 0;
+      se.hp += e.hp || 0; se.fuelSave += e.fuelSave || 0; se.hazardCut += e.hazardCut || 0; se.light += e.light || 0;
+    });
     return {
       maxFuel: B.fuel(lv.fuel) + aup.atank * 40 + (ab.fuel || 0),
       maxCargo: B.cargo(lv.cargo),
-      maxHp: B.hull(lv.hull) + (D.hasRelic("hull") ? 30 : 0) + aup.ahull * 25 + (ab.hp || 0),
+      maxHp: B.hull(lv.hull) + (D.hasRelic("hull") ? 30 : 0) + aup.ahull * 25 + (ab.hp || 0) + se.hp,
       drill: B.drill(lv.drill) * (1 + aup.adrill * 0.15 + (ab.drill || 0)) * (D.hasRelic("drill") ? 1.12 : 1),
       drillLvl: lv.drill,
       speed: B.jet(lv.jet),
-      fuelSave: (0.92 ** (lv.jet - 1)) * (D.hasRelic("fuel") ? 0.88 : 1),
-      sonar: B.sonar(lv.util) + (S.mods.sonar || 0) + (D.hasRelic("sonar") ? 3 : 0),
+      fuelSave: (0.92 ** (lv.jet - 1)) * (D.hasRelic("fuel") ? 0.88 : 1) * (1 - se.fuelSave),
+      sonar: B.sonar(lv.util) + (S.mods.sonar || 0) + (D.hasRelic("sonar") ? 3 : 0) + se.sonar,
       dynMax: B.dyn(lv.util),
-      valueBonus: (D.hasRelic("value") ? 1.15 : 1) * (1 + (ab.value || 0)),
-      magnet: D.hasRelic("magnet") ? 1.6 : 0,
+      valueBonus: 1 + (D.hasRelic("value") ? 0.15 : 0) + (ab.value || 0) + se.value,
+      magnet: D.hasRelic("magnet") ? 1.6 + se.magnet : 0,
+      hazardCut: Math.min(0.4, se.hazardCut),
+      light: (D.hasRelic("lantern") ? 1.25 : 1) * (1 + se.light),
+      sets: se,
       aup: aup
     };
   };
@@ -161,9 +171,9 @@ window.DCM = window.DCM || {};
   }
   D.addPart = addPart;
 
-  function toast(text, kind) {
+  function toast(text, kind, key) {
     S.toast = { text: text, kind: kind || "info", t: 2.6 };
-    if (D.ui) D.ui.toast(text, kind);
+    if (D.ui) D.ui.toast(text, kind, key);
   }
   D.toast = toast;
 
@@ -217,7 +227,7 @@ window.DCM = window.DCM || {};
     S.startHint = true;
     S.bugsKilled = 0; S.relics = 0; S.noHitTrip = true;
     S.combo = { n: 0, t: 0, mult: 1, best: 1, bestN: 0 };
-    S.lightBoost = D.hasRelic("lantern") ? 1.25 : 1;
+    S.lightBoost = D.statsFor().light;
     S.coreCracks = 0; S.coreFx = 0; S.coreFxT = 0; S._coreEndingShown = false;
     S.relicFx = null; S.vents = []; S.saws = []; S.abyssLayer = null; S._lastGrade = null;
     S.endingShown = false;
@@ -263,7 +273,7 @@ window.DCM = window.DCM || {};
       S.parts = []; S.falls = []; S.damage = {}; S.armed = {};
       S.sonar = { t: 0, radius: 0 };
       S.bugs = []; S.golems = [];
-      S.lightBoost = D.hasRelic("lantern") ? 1.25 : 1;
+      S.lightBoost = D.statsFor().light;
       S.relicFx = null;
       scanVents();
       S.abyssChunkIdx = Math.floor((S.pod.y - D.BASE_H) / D.ABYSS_CHUNK);
@@ -465,7 +475,7 @@ window.DCM = window.DCM || {};
       const firstSand = !S.codex.hazard.sand;
       setTile(tc, tr, K.EMPTY);
       S.codex.hazard.sand = true;
-      if (firstSand) { toast("함몰 모래 — 파면 위쪽 모래가 무너집니다", "warn"); D.audio.warn(); }
+      if (firstSand) { toast("함몰 모래 — 파면 위쪽 모래가 무너집니다", "warn", "sand"); D.audio.warn(); }
       let n = 0;
       for (let up = 1; up <= 4; up++) {
         if (tileAt(tc, tr - up) !== K.SAND) break;
@@ -564,6 +574,7 @@ window.DCM = window.DCM || {};
 
   function awakenRelic(type, tc, tr) {
     if (!type || S.relicsOwned[type.id]) return false;
+    const beforeSets = D.activeSets().map(s => s.id);
     S.relicsOwned[type.id] = true;
     const st = D.statsFor();
     if (type.id === "hull" && S.pod) {
@@ -573,6 +584,25 @@ window.DCM = window.DCM || {};
     }
     if (type.id === "beacon") { S.beaconMax = 2; S.beacons = Math.min(2, (S.beacons || 0) + 1); }
     if (type.id === "fuel") { S.maxFuel = Math.round(D.statsFor().maxFuel * (S.mods.fuel || 1)); S.fuel = S.maxFuel; }
+    // 세트 완성 — 이번 각성으로 마지막 조각이 맞춰졌다면 한 번만 알립니다.
+    D.activeSets().forEach(s => {
+      if (beforeSets.indexOf(s.id) >= 0) return;
+      S.setFx = { id: s.id, color: s.color, t: 2.2 };
+      S.shake = Math.max(S.shake, 14);
+      for (let i = 0; i < 28; i++) {
+        const a = Math.random() * Math.PI * 2, rr = 0.8 + Math.random() * 2.8;
+        addPart({
+          t: "rune", x: (tc === undefined ? S.pod.x + 0.5 : tc + 0.5) + Math.cos(a) * rr,
+          y: (tr === undefined ? S.pod.y + 0.5 : tr + 0.5) + Math.sin(a) * rr * 0.6,
+          vx: 0, vy: -0.6 - Math.random(), color: s.color, size: 2.4 + Math.random() * 2.2,
+          life: 1.0 + Math.random() * 0.8, max: 1.8, ang: Math.random() * Math.PI
+        });
+      }
+      addPart({ t: "ring", x: (tc === undefined ? S.pod.x + 0.5 : tc + 0.5), y: (tr === undefined ? S.pod.y + 0.5 : tr + 0.5), size: D.render.ts() * 4.6, color: s.color, life: 0.7, max: 0.7, vx: 0, vy: 0 });
+      D.audio.upgrade();
+      if (s.ach && !S.ach[s.ach]) { S.ach[s.ach] = true; D.ui.achieve(s.ach); }
+      if (D.ui && D.ui.setBanner) D.ui.setBanner(s);
+    });
     if (D.relicCount() >= D.RELICS.length && !S.ach.relic_all) { S.ach.relic_all = true; D.ui.achieve("relic_all"); }
     if (D.abyssRelicCount() >= D.ABYSS_RELICS.length && !S.ach.abyss_relic4) { S.ach.abyss_relic4 = true; D.ui.achieve("abyss_relic4"); }
     // 각성 연출 — 빛 기둥·룬 흡수·전용 SFX·배너
@@ -631,7 +661,9 @@ window.DCM = window.DCM || {};
     if (!opt.silent) bumpCombo(tc, tr, rich);
     const mult = opt.silent ? 1 : S.combo.mult;
     const richMult = rich ? 2.2 : 1;
-    const val = Math.round(ore.value * mult * richMult * st.valueBonus);
+    // 심도 곡선 — 500m 아래 300m마다 광물 가치 +6% (최대 +72%).
+    const depthMult = D.abyssValueMult(D.depthOfRow(tr));
+    const val = Math.round(ore.value * mult * richMult * st.valueBonus * depthMult);
     for (let i = 0; i < ore.w; i++) S.cargo.push({ id: ore.id, value: val });
     const n = S.cargo.length;
     addPart({
@@ -693,7 +725,7 @@ window.DCM = window.DCM || {};
     const bNow = D.biomeAt(d);
     if (S._biome !== bNow.id) {
       if (S._biome && d > 0) {
-        toast(bNow.name + " · " + d + "m", "info");
+        toast(bNow.name + " · " + d + "m", "info", "biome");
         D.audio.warn();
       }
       S._biome = bNow.id;
@@ -731,12 +763,12 @@ window.DCM = window.DCM || {};
           const st2 = D.statsFor();
           if (gr.rew.fuel) { S.maxFuel = Math.round(st2.maxFuel * (S.mods.fuel || 1)); S.fuel = S.maxFuel; }
           if (gr.rew.hp && S.pod) { S.pod.maxHp = st2.maxHp; S.pod.hp = Math.min(st2.maxHp, S.pod.hp + gr.rew.hp); }
-          toast("심연 " + gr.tag + " 달성 — " + gr.rewText, "good");
+          toast("심연 " + gr.tag + " 달성 — " + gr.rewText, "good", "grade");
           D.audio.upgrade();
           D.saveMeta();
           D.ui.syncHud();
         } else if (d > D.CORE_DEPTH + 2) {
-          toast("심연 " + gr.tag + " · " + gr.name + " — " + d + "m", "good");
+          toast("심연 " + gr.tag + " · " + gr.name + " — " + d + "m", "good", "grade");
           D.audio.warn();
         }
       }
@@ -751,7 +783,7 @@ window.DCM = window.DCM || {};
     D.LIFTS.forEach(l => {
       if (!S.unlocked[l.depth] && Math.abs(S.pod.x - l.col) <= 1 && Math.abs(S.pod.y - (l.row + 1)) <= 1) {
         S.unlocked[l.depth] = true;
-        toast(l.name + " 해금 — 여기서 지상으로 바로 오를 수 있습니다", "good");
+        toast(l.name + " 해금 — 여기서 지상으로 바로 오를 수 있습니다", "good", "lift");
         D.audio.lift();
         D.ui.syncHud();
         D.saveMeta();
@@ -778,7 +810,7 @@ window.DCM = window.DCM || {};
     if (S.armed[key]) return;
     S.armed[key] = { t: 0.9 };
     if (!S._rockToast || S.time - S._rockToast > 4) {
-      toast("낙석이 흔들립니다 — 물러나세요", "warn");
+      toast("낙석이 흔들립니다 — 물러나세요", "warn", "rock");
       S._rockToast = S.time;
     }
     D.audio.warn();
@@ -845,6 +877,7 @@ window.DCM = window.DCM || {};
     setTile(c, r, K.EMPTY);
   }
 
+  const HAZARD_DMG = { "용암": 1, "모래 함몰": 1, "낙석": 1, "용암 분출": 1, "회전 톱니": 1, "가스 폭발": 1, "딱정벌레": 1, "고대 골렘": 1 };
   function damage(n, src) {
     if (n <= 0) return;
     const p = S.pod;
@@ -853,6 +886,9 @@ window.DCM = window.DCM || {};
     if (src === "용암" && D.hasRelic("lava")) n = n * 0.4;
     if ((src === "모래 함몰" || src === "낙석") && D.hasRelic("anchor")) n = n * 0.5;
     if (src === "용암 분출" && D.hasRelic("cooler")) n = n * 0.5;
+    // 세트 효과 — 위험 피해 감소는 자연 피해에만 적용됩니다(자기 폭약 제외).
+    const cut = D.statsFor().hazardCut || 0;
+    if (cut > 0 && HAZARD_DMG[src]) n = n * (1 - cut);
     S.invT = 0.55;
     p.hp = Math.max(0, p.hp - n);
     p.hurtFlash = 0.35;
@@ -944,7 +980,7 @@ window.DCM = window.DCM || {};
       D.saveMeta();
     } else {
       floatText(c, r, "코어 균열 " + stage + "/3", "#ffe9a8", 17);
-      toast("태양의 심장에 균열 " + stage + "/3 — 한 번 더!", "warn");
+      toast("태양의 심장에 균열 " + stage + "/3 — 한 번 더!", "warn", "core");
     }
   }
 
@@ -952,8 +988,17 @@ window.DCM = window.DCM || {};
   D.ensureAbyss = function () {
     if (!S.grid) return;
     S.endless = true;
+    const firstOpen = S.grid.h <= D.BASE_H;
     let guard = 0;
     while (S.pod.y > S.grid.h - 30 && guard++ < 30) extendGrid();
+    // 코어가 무너지며 심연으로 통하는 수직 굴이 열립니다 —
+    // 500m 경계의 암반 벽에 갇히지 않도록 코어 바로 아래를 뚫어 둡니다.
+    if (firstOpen) {
+      const c0 = S.grid.core ? S.grid.core.c : Math.floor(D.W / 2);
+      const r0 = D.rowOfDepth(D.CORE_DEPTH) + 4;
+      for (let r = r0; r <= D.BASE_H + 2; r++)
+        for (let c = c0 - 1; c <= c0 + 1; c++) setTile(c, r, K.EMPTY);
+    }
   };
 
   function extendGrid() {
@@ -996,7 +1041,11 @@ window.DCM = window.DCM || {};
       }
     }
     const depth = D.depthOfRow(H);
-    toast("심연 " + (chunkIdx + 1) + "구간 — " + res.layer.name + " · " + depth + "m부터", "info");
+    const cyc = D.abyssCycle(depth);
+    let line = "심연 " + (chunkIdx + 1) + "구간 — " + res.layer.name + " · " + depth + "m부터";
+    if (cyc > 0) line += " · 위험 ↑ 광물 +" + D.abyssValuePct(depth) + "%";
+    // 같은 key의 토스트는 새 줄을 쌓지 않고 내용만 갱신합니다(구간 여러 개가 한꺼번에 열려도 한 줄).
+    toast(line, cyc > 0 ? "warn" : "info", "abyss-layer");
     if (D.ui && D.ui.rebuildRail) D.ui.rebuildRail();
     D.audio.warn();
   }
@@ -1023,7 +1072,7 @@ window.DCM = window.DCM || {};
   function ventErupt(c, r, forced) {
     const firstVent = !S.codex.hazard.vent;
     S.codex.hazard.vent = true;
-    if (firstVent) { toast("용암 분출구 — 붉게 달아오르면 곧 터집니다", "warn"); D.audio.ventWarn(); }
+    if (firstVent) { toast("용암 분출구 — 붉게 달아오르면 곧 터집니다", "warn", "vent"); D.audio.ventWarn(); }
     const ts = D.render.ts();
     for (let i = 1; i <= 3; i++) {
       if (tileAt(c, r - i) !== K.EMPTY) break;
@@ -1053,7 +1102,7 @@ window.DCM = window.DCM || {};
     S.fuel -= cost;
     S.sonar = { t: D.hasRelic("echo") ? 1.6 : 1, radius: st.sonar };
     D.audio.sonar();
-    S.lightBoost = D.hasRelic("lantern") ? 1.25 : 1;
+    S.lightBoost = D.statsFor().light;
     D.ui.syncHud();
   };
 
@@ -1306,7 +1355,7 @@ window.DCM = window.DCM || {};
         D.ui.syncHud();
         if (S.pod.hp <= 0) rescue("연료 고갈");
       }
-      if (S.emptyT > 0.05 && !S.fuelWarned) { S.fuelWarned = true; toast("연료 고갈 — 선체가 손상됩니다", "warn"); D.audio.warn(); }
+      if (S.emptyT > 0.05 && !S.fuelWarned) { S.fuelWarned = true; toast("연료 고갈 — 선체가 손상됩니다", "warn", "fuel"); D.audio.warn(); }
     } else {
       S.emptyT = 0; S.fuelWarned = false;
     }
