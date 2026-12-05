@@ -2393,12 +2393,12 @@ window.DCM = window.DCM || {};
   // probe_audio_v31.py가 실제 출력단(AnalyserNode)에서 잰 피크를 목표 대역에 맞춘 값입니다.
   // 목표(출력 피크): 잦은 채굴 -25, 획득 -17, 피해 -12, 큰 사건(격파·인장·각성) -8, BGM 바닥 -30.
   const MASTER_VOL = 0.85;
-  const SFX_BUS = 1.0;
-  const MUS_BUS = 0.36;
+  const SFX_BUS = 1.26;
+  const MUS_BUS = 0.455;
   const SFXVOL = {
-    tick: 0.7, dig: 1.08, digTough: 1.2, breakRock: 0.8, collect: 1.0, sell: 0.9, coin: 0.85,
-    hurt: 1.35, lava: 1.75, explode: 1.35, sonar: 2.85, lift: 1.85, upgrade: 1.95, deny: 1.35,
-    combo: 1.6, relic: 2.35, relicAwaken: 1.25, ventWarn: 1.75, saw: 1.28, sawWarn: 1.2,
+    tick: 0.7, dig: 1.08, digTough: 1.35, breakRock: 0.8, collect: 1.0, sell: 0.9, coin: 0.85,
+    hurt: 1.35, lava: 1.75, explode: 1.35, sonar: 3.6, lift: 1.85, upgrade: 1.95, deny: 1.35,
+    combo: 1.6, relic: 2.35, relicAwaken: 1.25, ventWarn: 1.35, saw: 1.28, sawWarn: 1.2,
     coreHit: 1.15, click: 1.0, warn: 1.65, rescue: 1.15, seal: 1.21, ending: 1.8
   };
   let trimK = 1; // 지금 울리는 효과음의 배율 — tone/noise가 읽고, 음악에는 적용하지 않습니다.
@@ -2410,10 +2410,16 @@ window.DCM = window.DCM || {};
       if (!C) return null;
       ctx = new C();
       master = ctx.createGain(); master.gain.value = muted ? 0 : MASTER_VOL;
-      // 겹치는 소리(격파+피해+경고)가 찌그러지지 않게 마지막에 가벼운 리미터.
-      limiter = ctx.createDynamicsCompressor();
-      limiter.threshold.value = -6; limiter.knee.value = 6; limiter.ratio.value = 12;
-      limiter.attack.value = 0.003; limiter.release.value = 0.2;
+      // 겹치는 소리(격파+피해+경고)가 0 dBFS를 넘지 않게 마지막에 소프트 리미터.
+      // -4.2 dBFS 아래는 그대로 두고, 그 위만 부드럽게 눌러 1.0에서 멈춥니다(찌그러짐 없음).
+      limiter = ctx.createWaveShaper();
+      const LN = 2048, curve = new Float32Array(LN);
+      for (let i = 0; i < LN; i++) {
+        const x = (i / (LN - 1)) * 2 - 1, a = Math.abs(x);
+        const y = (a <= 0.62 ? a : 0.62 + 0.38 * Math.tanh((a - 0.62) / 0.38)) * 0.95;
+        curve[i] = x < 0 ? -y : y;
+      }
+      limiter.curve = curve; limiter.oversample = "2x";
       master.connect(limiter); limiter.connect(ctx.destination);
       sfx = ctx.createGain(); sfx.gain.value = SFX_BUS; sfx.connect(master);
       mus = ctx.createGain(); mus.gain.value = musicOn ? MUS_BUS : 0; mus.connect(master);
