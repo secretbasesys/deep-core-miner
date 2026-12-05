@@ -1051,7 +1051,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.6.2";
+  D.VER = "2.6.3";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -6114,7 +6114,7 @@ window.DCM = window.DCM || {};
       const abyss = d > D.CORE_DEPTH;
       const parts = ["현재 " + d + "m"];
       if (abyss) { const gr = D.abyssGrade(d); parts.push(gr.tag + " " + gr.name); }
-      if (!abyss || (S.best || 0) > d) parts.push("최고 " + (S.best || 0) + "m");
+      if ((S.best || 0) > 0 && (!abyss || (S.best || 0) > d)) parts.push("최고 " + (S.best || 0) + "m");
       if (abyss) parts.push(D.riskNow().tag);
       $("#pauseDepth").textContent = parts.join(" · ");
       UI.showScreen("pause");

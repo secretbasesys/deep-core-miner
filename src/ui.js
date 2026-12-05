@@ -454,7 +454,7 @@ window.DCM = window.DCM || {};
       const abyss = d > D.CORE_DEPTH;
       const parts = ["현재 " + d + "m"];
       if (abyss) { const gr = D.abyssGrade(d); parts.push(gr.tag + " " + gr.name); }
-      if (!abyss || (S.best || 0) > d) parts.push("최고 " + (S.best || 0) + "m");
+      if ((S.best || 0) > 0 && (!abyss || (S.best || 0) > d)) parts.push("최고 " + (S.best || 0) + "m");
       if (abyss) parts.push(D.riskNow().tag);
       $("#pauseDepth").textContent = parts.join(" · ");
       UI.showScreen("pause");
