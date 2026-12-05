@@ -143,6 +143,7 @@ window.DCM = window.DCM || {};
     _ctrlRects = null;
     _ctrlAt = 0;
     const vw = window.innerWidth, vh = window.innerHeight;
+    UI.narrow = vw <= 420;
     applyTitleArt();
     const ts = Math.max(26, Math.min(42, Math.round(Math.min(vw / 10.6, vh / 17))));
     D.render.resize(ts);
@@ -477,6 +478,8 @@ window.DCM = window.DCM || {};
     } else {
       el.hint.classList.add("hidden");
     }
+    // 첫 원정 — 타이틀에서 바로 굴착까지 두 번의 누름(새 채굴 시작 → 바로 시작).
+    UI.coach("dig", "▼ 버튼으로 아래를 파면 광물이 나옵니다", "#pad .pad-btn.down");
   }
 
   // ── HUD ──────────────────────────────────────────────
@@ -498,11 +501,15 @@ window.DCM = window.DCM || {};
     S.depth = d;
     el.depth.textContent = Math.round(d);
     const abyss = d > D.CORE_DEPTH;
-    el.biome.textContent = abyss ? "심연 " + D.abyssGrade(d).tag + " · " + D.abyssLayerAt(d).name : D.biomeAt(d).name;
+    // 좁은 화면에서는 지층 이름을 한 단어로 줄여 칩이 바 옆으로 밀고 나가지 않게 합니다.
+    el.biome.textContent = abyss
+      ? ("심연 " + D.abyssGrade(d).tag + (UI.narrow ? "" : " · " + D.abyssLayerAt(d).name))
+      : D.biomeAt(d).name;
     if (el.depthTag) {
       if (abyss) {
         const rk = D.riskNow();
-        el.depthTag.innerHTML = '<u style="background:' + rk.color + '"></u>' + rk.name + ' · 심도 +' + D.abyssValuePct(d) + '%';
+        const pct = D.abyssValuePct(d);
+        el.depthTag.innerHTML = '<u style="background:' + rk.color + '"></u>' + rk.name + ' 계약 · ' + (pct > 0 ? "심도 +" + pct + "%" : "심도 기본");
         el.depthTag.classList.remove("hidden");
         el.depthTag.style.setProperty("--rc", rk.color);
       } else {
@@ -544,7 +551,7 @@ window.DCM = window.DCM || {};
                 '<div><span>연료</span><b>' + ts.fuel + ' L</b><i>이번 원정</i></div>' +
                 '<div><span>순이익</span><b>+' + gold + ' G</b><i>무상 보급</i></div>' +
               '</div>') +
-          (g && (!compact || g.ok) ? '<div class="tc-line goal">이번 목표 — ' + g.label + ' <b class="' + (g.ok ? "ok" : "no") + '">' + (g.ok ? "달성" : "미달") + '</b></div>' : '') +
+          (g && (!compact || g.ok) && (g.ok || g.type !== "core") ? '<div class="tc-line goal">이번 목표 — ' + g.label + ' <b class="' + (g.ok ? "ok" : "no") + '">' + (g.ok ? "달성" : "미달") + '</b></div>' : '') +
           (r && r.inPlay ? '<div class="tc-line risk"' + (compact ? ' style="padding-top:2px"' : '') + '><i style="background:' + r.color + '"></i>' + r.tag + ' · ' + r.target + 'm <b class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "달성" : "미달") + '</b></div>' : '') +
           (ts.seal ? '<div class="tc-line seal" style="--rc:' + ts.seal.color + '"><em class="tc-seal"></em>' + ts.seal.name + ' 획득 — ' + ts.seal.line + '</div>' : '') +
           '<div class="tc-line next">' + (r && r.inPlay && !r.ok ? '다음 원정 — ' : '다음 목표 — ') + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 해금' : '')) + '</div>' +
@@ -560,6 +567,9 @@ window.DCM = window.DCM || {};
       }
     }
     UI.syncCombo();
+    // 첫 원정(정산 전)에는 층 레일·연쇄 칩을 접어 화면에 남는 정보를 줄입니다.
+    if (el.hud) el.hud.classList.toggle("first-trip", !(S.guide && S.guide.sale));
+    if (S.coach && S.coach.until && Date.now() > S.coach.until) UI.clearCoach();
     if (el.objective) {
       const surf = S.pod.y <= D.SKY - 1;
       const full = S.cargo.length >= st.maxCargo;
@@ -570,20 +580,27 @@ window.DCM = window.DCM || {};
           .sort((a, b) => a.row - b.row)[0];
         if (near) liftHint = "승강구 " + near.depth + "m가 " + Math.max(5, (near.row + 1 - S.pod.y) * 5) + "m 아래 — 지나가며 해금하세요";
       }
-      let txt = "";
+      let txt = "", urgent = false;
       if (surf) txt = S.sellQueue ? "광물 정산 중…" : "지상 기지 · 아래로 파고들어 광물을 캐세요";
-      else if (full) txt = "가방이 가득 찼습니다 — 지상으로 귀환하세요";
-      else if (S.fuel / S.maxFuel < 0.25) txt = "연료가 얼마 남지 않았습니다 — 귀환을 준비하세요";
-      else if (liftHint) txt = liftHint;
-      else if (d > D.CORE_DEPTH) {
+      if (S.sellQueue) urgent = true;
+      if (full) { txt = "가방이 가득 찼습니다 — 지상으로 귀환하세요"; urgent = true; }
+      else if (S.fuel / S.maxFuel < 0.25) { txt = "연료가 얼마 남지 않았습니다 — 귀환을 준비하세요"; urgent = true; }
+      else if (!surf && liftHint) txt = liftHint;
+      else if (!surf && d > D.CORE_DEPTH) {
         // 심연에서는 지층 이름 대신 '다음 등급까지'를 보여 줍니다 — HUD 지층 표시와 겹치지 않게.
         const pr = D.abyssProgress(d);
         txt = pr.next
           ? "심연 " + pr.next.tag + " " + pr.next.name + "까지 " + Math.max(0, pr.next.min - d) + "m · " + (pr.next.rewText || "")
           : "최심부 — 승강구로 돌아가 정산하세요";
       }
+      // 한 줄 코치 — 급한 경고나 코앞의 승강구 안내가 없을 때만 목표 줄을 대신합니다.
+      let coach = false;
+      const blocked = urgent || (!!liftHint && !surf);
+      if (!blocked && S.note && Date.now() < S.note.until) { txt = S.note.text; coach = true; }
+      else if (!blocked && S.coach && S.coach.text) { txt = S.coach.text; coach = true; }
       el.objective.textContent = txt;
-      el.objective.classList.toggle("gone", !txt || (!surf && !full && S.time > 26 && d <= D.CORE_DEPTH));
+      el.objective.classList.toggle("coach", coach);
+      el.objective.classList.toggle("gone", !txt || (!coach && !surf && !full && S.time > 26 && d <= D.CORE_DEPTH));
     }
     // 가방 슬롯
     if (el.cargoSlots.children.length !== st.maxCargo) {
@@ -595,6 +612,28 @@ window.DCM = window.DCM || {};
   };
 
   UI.syncAll = function () { UI.syncHud(); syncSoundLabels(); };
+
+  // ── 한 줄 코치 ────────────────────────────────────────
+  // 처음 하는 동작마다 목표 줄 자리에 한 줄만 보여 주고, 가리킬 버튼을 금빛으로 맥동시킵니다.
+  // key는 계정에 한 번만(S.guide, 저장됨) — 두 번째 원정부터는 다시 뜨지 않습니다.
+  UI.coach = function (key, text, sel, ms) {
+    if (!S.guide) S.guide = {};
+    if (key && S.guide[key]) return false;
+    if (key) S.guide[key] = 1;
+    UI.clearCoach();
+    S.coach = { key: key, text: text, sel: sel || "", until: ms ? Date.now() + ms : 0 };
+    if (sel) $$(sel).forEach(e => e.classList.add("coach-target"));
+    D.saveMeta();
+    UI.syncHud();
+    return true;
+  };
+  UI.clearCoach = function () {
+    if (S.coach && S.coach.sel) $$(S.coach.sel).forEach(e => e.classList.remove("coach-target"));
+    S.coach = null;
+  };
+  // 지층이 바뀌는 순간 — 좁은 화면에서는 칩에 지층 이름이 다 들어가지 않으므로
+  // 목표 줄에 잠깐 지층 이름을 띄워 줍니다(토스트를 쌓지 않고 한 줄만).
+  UI.layerNote = function (text) { S.note = { text: text, until: Date.now() + 4500 }; };
 
   UI.syncCombo = function () {
     if (!el.comboChip) return;
@@ -649,9 +688,14 @@ window.DCM = window.DCM || {};
     if (key) d.dataset.key = key;
     el.toasts.appendChild(d);
     toastCur = d;
+    if (el.hud) el.hud.classList.add("toasting");
     const life = kind === "good" ? 2200 : 1850;
     toastT1 = setTimeout(() => { d.style.transition = "opacity .35s"; d.style.opacity = "0"; }, life);
-    toastT2 = setTimeout(() => { d.remove(); if (toastCur === d) toastCur = null; nextToast(); }, life + 420);
+    toastT2 = setTimeout(() => {
+      d.remove(); if (toastCur === d) toastCur = null;
+      if (el.hud && !el.toasts.firstChild) el.hud.classList.remove("toasting");
+      nextToast();
+    }, life + 420);
   }
   function nextToast() {
     if (toastCur || !toastQ.length) return;
@@ -1190,6 +1234,8 @@ window.DCM = window.DCM || {};
   UI.enterAbyss = function () {
     S.screen = "game";
     S.paused = false;
+    // 코어가 깨질 때의 잔상이 심연에서 다시 터지지 않게 정리합니다.
+    S.coreFx = 0; S.coreFxT = 0;
     // 심연 진입 정비 — 연료·선체·폭약을 만충하고 내려갑니다.
     S.fuel = S.maxFuel;
     if (S.pod) S.pod.hp = S.pod.maxHp;
@@ -1201,6 +1247,19 @@ window.DCM = window.DCM || {};
     UI.showScreen("game");
     UI.syncAll();
     UI.toast("심연이 열렸습니다 — 정비 완료, 아래로 내려가세요", "good");
+    // 처음 내려갈 때만 — 화면에 심연 타이틀을 짧게 띄웁니다(코어 격파 → 심연으로 이어지는 하이라이트).
+    if (S.guide && !S.guide.abyss) {
+      S.guide.abyss = 1;
+      D.saveMeta();
+      const card = $("#abyssCard");
+      if (card) {
+        card.classList.remove("hidden");
+        card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+        clearTimeout(UI._abT);
+        UI._abT = setTimeout(() => card.classList.add("hidden"), 2450);
+      }
+      D.audio.warn();
+    }
   };
 
   // ── 구조/엔딩 ────────────────────────────────────────
@@ -1215,6 +1274,8 @@ window.DCM = window.DCM || {};
 
   UI.showEnding = function () {
     S.paused = true;
+    // 엔딩으로 넘어가면 코어 폭발 잔상은 끝냅니다 — 심연 재개 시 다시 터지지 않게.
+    S.coreFx = 0; S.coreFxT = 0;
     const art = (window.DCM_ASSETS && (window.DCM_ASSETS.key_wide || window.DCM_ASSETS.key_title)) || "assets/key_wide.webp";
     $("#scrEnding").style.setProperty("--end-art", "url('" + art + "')");
     $("#endDepth").textContent = (S.best || 500) + "m";

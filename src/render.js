@@ -837,7 +837,9 @@ window.DCM = window.DCM || {};
     if (pod.face === "down") rot = Math.PI / 2;
     if (pod.face === "up") rot = -0.18;
     const bob = pod.moving ? Math.sin(time * 22) * 0.02 : Math.sin(time * 2) * 0.012;
-    g.rotate(rot + (pod.tilt || 0) + bob);
+    // 굴착 중에는 드릴이 물린 듯 짧게 떨립니다 — 손맛만큼만.
+    const jit = pod.drilling ? Math.sin(time * 62) * 0.012 : 0;
+    g.rotate(rot + (pod.tilt || 0) + bob + jit);
     if (pod.hurtFlash > 0) g.globalAlpha = 0.55 + 0.45 * Math.sin(time * 40);
     if (im) {
       g.drawImage(im, -size * 0.52, -size * 0.4, size, size * 0.8);
@@ -855,6 +857,16 @@ window.DCM = window.DCM || {};
     }
     g.globalAlpha = 1;
     g.restore();
+
+    // 굴착 접점 — 드릴 끝에서 돌가루가 튀는 한 줄기
+    if (pod.drilling) {
+      const tip = { down: [0, 0.52], up: [0, -0.36], left: [-0.46, 0.1], right: [0.46, 0.1] }[pod.face] || [0, 0.5];
+      g.fillStyle = "rgba(226,206,170,0.55)";
+      for (let i = 0; i < 2; i++) {
+        const a = Math.random() * Math.PI * 2, rr = TS * (0.1 + Math.random() * 0.16);
+        g.fillRect(sx + tip[0] * TS + Math.cos(a) * rr, sy + tip[1] * TS + Math.sin(a) * rr, 2, 2);
+      }
+    }
 
     // 피격 표시
     if (pod.hurtFlash > 0) {
@@ -1188,7 +1200,9 @@ window.DCM = window.DCM || {};
 
   function drawCoreCracks(st) {
     const n = st.coreCracks || 0;
-    if (!n || !st.grid) return;
+    // 1·2단계 균열만 코어 타일 위에 남깁니다 — 3단계에서 코어가 부서진 뒤에는
+    // 폭발 연출만 남기고, 심연으로 내려간 뒤에도 금이 화면에 걸려 있지 않게 합니다.
+    if (!n || n >= 3 || !st.grid) return;
     const core = st.grid.core;
     const cc = core ? core.c : st.pod.x, cr = core ? core.r : st.pod.y;
     const x = (cc + 0.5) * TS - R.camX, y = (cr + 0.5) * TS - R.camY;

@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.6.4";
+  D.VER = "2.7.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -226,7 +226,7 @@ window.DCM = window.DCM || {};
   D.UPGRADES = [
     {
       id: "drill", name: "드릴 출력", desc: "단단한 암석을 더 빨리 뚫습니다", icon: "drill",
-      cost: [260, 860, 3500, 7800, 23000],
+      cost: [230, 860, 3500, 7800, 23000],
       levels: [
         { label: "출력 1", note: "기본 드릴" },
         { label: "출력 2", note: "굴착 +22%" },
@@ -237,7 +237,7 @@ window.DCM = window.DCM || {};
     },
     {
       id: "jet", name: "제트팩 추력", desc: "상승이 빨라지고 연료를 덜 씁니다", icon: "jet",
-      cost: [220, 700, 2840, 6350, 18600],
+      cost: [190, 700, 2840, 6350, 18600],
       levels: [
         { label: "추력 1", note: "기본 부양" },
         { label: "추력 2", note: "속도 +12%" },
@@ -248,7 +248,7 @@ window.DCM = window.DCM || {};
     },
     {
       id: "fuel", name: "연료 탱크", desc: "더 깊이 내려갔다 돌아올 수 있습니다", icon: "fuel",
-      cost: [290, 900, 3700, 8100, 23800],
+      cost: [240, 900, 3700, 8100, 23800],
       levels: [
         { label: "120 L", note: "기본 탱크" },
         { label: "160 L", note: "연료 +40" },
@@ -259,7 +259,7 @@ window.DCM = window.DCM || {};
     },
     {
       id: "cargo", name: "가방 용량", desc: "한 번에 더 많은 광물을 싣습니다", icon: "cargo",
-      cost: [240, 770, 3240, 7020, 20800],
+      cost: [200, 770, 3240, 7020, 20800],
       levels: [
         { label: "8칸", note: "기본 가방" },
         { label: "12칸", note: "가방 +4" },
@@ -270,7 +270,7 @@ window.DCM = window.DCM || {};
     },
     {
       id: "hull", name: "선체 장갑", desc: "용암과 낙석을 더 많이 버팁니다", icon: "hull",
-      cost: [250, 800, 3300, 7300, 22000],
+      cost: [210, 800, 3300, 7300, 22000],
       levels: [
         { label: "장갑 1", note: "내구 100" },
         { label: "장갑 2", note: "내구 125" },
@@ -281,7 +281,7 @@ window.DCM = window.DCM || {};
     },
     {
       id: "util", name: "소나 · 다이너마이트", desc: "탐지 범위와 폭약 수량이 늘어납니다", icon: "util",
-      cost: [300, 950, 3850, 8370, 24500],
+      cost: [250, 950, 3850, 8370, 24500],
       levels: [
         { label: "등급 1", note: "소나 6칸 · 폭약 2" },
         { label: "등급 2", note: "소나 8칸 · 폭약 3" },

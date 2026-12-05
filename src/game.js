@@ -35,6 +35,7 @@ window.DCM = window.DCM || {};
     abyssBonus: { fuel: 0, hp: 0, drill: 0, value: 0 }, gradeRewards: {},
     riskId: "std", trip: null, bestTripGold: 0,
     tripLog: [], contractSeals: {},
+    guide: {}, coach: null,
     frostCount: 0, mythCount: 0,
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
@@ -98,6 +99,7 @@ window.DCM = window.DCM || {};
         abyssBonus: S.abyssBonus || {}, gradeRewards: S.gradeRewards || {}, voidCount: S.voidCount || 0,
         riskId: S.riskId || "std", bestTripGold: S.bestTripGold || 0, riskBest: S.riskBest || {},
         tripLog: (S.tripLog || []).slice(0, 10), contractSeals: S.contractSeals || {},
+        guide: S.guide || {},
         muted: D.audio.isMuted(), music: D.audio.isMusicOn()
       }));
     } catch (e) {}
@@ -131,6 +133,7 @@ window.DCM = window.DCM || {};
       // 옛 저장에서 최고 정산이 0으로 남아 연대기 헤더만 0이 되던 문제 — 기록에서 되살립니다.
       S.tripLog.forEach(e => { if ((e.g || 0) > S.bestTripGold) S.bestTripGold = e.g || 0; });
       S.contractSeals = m.contractSeals || {};
+      S.guide = m.guide || {};
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;
       if (m.muted) D.audio.setMute(true);
@@ -596,6 +599,8 @@ window.DCM = window.DCM || {};
       S.shake = Math.max(S.shake, 3);
     }
     burst(tc, tr, k === K.ROCK ? 9 : 6, k === K.ROCK ? "#aab6bb" : "#b48a58", "spark", 2.2);
+    // 타일 하나를 뚫는 손맛 — 암석은 조금 더 묵직하게(금방 잦아드는 작은 흔들림).
+    S.shake = Math.max(S.shake, k === K.ROCK ? 2.4 : 1.2);
     D.audio.breakRock();
     if (S.mods.rocks && Math.random() < 0.12 * S.mods.rocks) {
       // 균열 지대: 추가 낙석
@@ -741,6 +746,11 @@ window.DCM = window.DCM || {};
     const val = Math.round(ore.value * mult * richMult * st.valueBonus * depthMult * riskMult);
     for (let i = 0; i < ore.w; i++) S.cargo.push({ id: ore.id, value: val });
     const n = S.cargo.length;
+    // 첫 채굴·첫 가방 가득 — 한 줄 코치(계정당 한 번).
+    if (D.ui && D.ui.coach) {
+      D.ui.coach("mine", "광물을 캤습니다 — 가방이 차면 지상으로 돌아오세요", "#cargoChip", 14000);
+      if (S.cargo.length >= st.maxCargo) D.ui.coach("home", "가방이 가득 찼습니다 — 지상으로 돌아가면 자동으로 팔립니다", ".act-btn.home");
+    }
     addPart({
       t: "gem", x: tc + 0.5, y: tr + 0.5, ore: ore,
       tx: S.pod.x + 0.5, ty: S.pod.y + 0.5, life: 0.45, max: 0.45, size: D.render.ts() * 0.5
@@ -803,10 +813,17 @@ window.DCM = window.DCM || {};
       if (S._biome && d > 0) {
         // 지층 이름은 고정 HUD 칩이 이미 보여 줍니다 — 토스트를 쌓지 않고 칩을 짧게 점멸.
         if (D.ui.biomeFlash) D.ui.biomeFlash();
+        if (D.ui.layerNote) D.ui.layerNote(bNow.name + " — " + bNow.desc);
         D.audio.warn();
       }
       S._biome = bNow.id;
     }
+    // 심연 지층(함몰·둥지·분출구…)은 이름이 길어 칩에 다 못 들어갑니다 — 바뀰 때만 한 줄로.
+    if (d > D.CORE_DEPTH) {
+      const lnow = D.abyssLayerAt(d);
+      if (S._layerId && S._layerId !== lnow.id && D.ui.layerNote) D.ui.layerNote("심연 — " + lnow.name);
+      S._layerId = lnow.id;
+    } else S._layerId = null;
     S.depth = d;
     if (S.trip && S.trip.active && d > (S.trip.maxDepth || 0)) S.trip.maxDepth = d;
     // 원정 목표는 달성하는 순간 다음 목표로 넘어갑니다(정산에는 마지막 달성 목표를 남깁니다).
@@ -1388,6 +1405,10 @@ window.DCM = window.DCM || {};
           S.tripSummary.recent = S.tripLog.length;
           S.tripSummary.best = S.bestTripGold || 0;
           S.trips = (S.trips || 0) + 1;
+          // 첫 판매 — 정산이 끝난 뒤 보급소로 이어지는 한 줄 코치(계정당 한 번).
+          if (D.ui && D.ui.coach) {
+            D.ui.coach("sale", "정산 +" + (S.saleTotal || 0).toLocaleString("ko-KR") + " G — 보급소에서 장비를 강화해 보세요", "#btnShop", 20000);
+          }
           if (S.daily) saveDailyRecord(S.saleTotal || 0);
           D.saveMeta();
           D.ui.syncAll();
@@ -1769,6 +1790,8 @@ window.DCM = window.DCM || {};
     D.ui.syncHud();
     D.ui.renderShop();
     toast(def.name + " 강화 — " + def.levels[lv].label, "good");
+    // 첫 강화 — 상점을 닫고 다시 내려가는 다음 동작을 한 줄로 알려 줍니다.
+    if (D.ui && D.ui.coach) D.ui.coach("upgrade", "강화 완료 — '돌아가기'를 누르고 다시 내려가 보세요", ".sheet-foot .btn[data-close='shop']", 20000);
     return true;
   };
 

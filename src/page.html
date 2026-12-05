@@ -27,6 +27,12 @@
 
   <div class="seal-fx hidden" id="sealFx" aria-hidden="true"></div>
 
+  <div class="abyss-card hidden" id="abyssCard" aria-hidden="true">
+    <span>ABYSS</span>
+    <b>심연</b>
+    <p>500m 아래 — 이제 끝은 정해져 있지 않습니다</p>
+  </div>
+
   <div class="relic-banner seal-banner hidden" id="sealBanner" aria-live="polite">
     <span class="rb-kicker">CONTRACT SEAL</span>
     <b class="rb-name">인장</b>
@@ -45,12 +51,12 @@
           <span class="g-ico" id="icoHull"></span>
           <div class="g-track"><i class="g-fill hull"></i><span class="g-lbl">선체</span></div><b class="g-val">100</b>
         </div>
+        <div class="depth-tag hidden" id="depthTag"></div>
       </div>
 
       <div class="depth-chip">
         <b id="depthNum">0</b><span>m</span>
         <em id="biomeName">햇살 토양층</em>
-        <i class="depth-tag hidden" id="depthTag"></i>
       </div>
 
       <div class="right-top">
@@ -106,11 +112,16 @@
 
     <div class="hint-first hidden" id="hintFirst">
       <div class="hf-card">
-        <b>이동</b>
-        <p>화면에서 포드 기준 <span>상·하·좌·우</span>를 터치해 누르고 있으면 그 방향으로 이동·굴착합니다. <span>데스크톱</span>은 WASD·방향키, <span>Space</span> 폭약, <span>E</span> 소나, <span>R</span> 귀환.</p>
-        <b>목표</b>
-        <p>광물을 캐 <span>지상(0m)</span>으로 돌아오면 자동으로 정산됩니다. 500m 아래 태양의 심장을 찾으세요. 코어를 깨면 <span>심연</span>이 열리고, 함몰 모래·수정 벌레·용암 분출이 기다립니다.</p>
-        <button id="btnHintOk">알겠습니다</button>
+        <span class="hf-kicker">DEEP CORE MINER</span>
+        <h3>이렇게 파면 됩니다</h3>
+        <ol class="hf-steps">
+          <li><b>▼</b> 로 아래를 파고 <span>광물</span>을 캡니다</li>
+          <li><b>↑</b> 로 <span>지상(0m)</span>에 돌아오면 자동으로 팔립니다</li>
+          <li><b class="g">G</b> 보급소에서 <span>드릴·연료·가방</span>을 강화합니다</li>
+        </ol>
+        <p class="hf-goal">목표 — 500m 아래 <span>태양의 심장</span></p>
+        <p class="hf-keys">데스크톱 WASD·방향키 · Space 폭약 · E 소나 · R 귀환</p>
+        <button id="btnHintOk">바로 시작</button>
       </div>
     </div>
   </div>
@@ -125,6 +136,7 @@
         <span class="logo-en two">MINER</span>
         <h1>딥 코어 마이너</h1>
         <p>500m 지하, 태양의 심장을 파내라</p>
+        <em class="logo-genre">파고 · 캐고 · 팔고 · 강화한다</em>
       </div>
       <div class="title-btns">
         <button class="btn brass big" id="btnResume" hidden>이어서 채굴</button>

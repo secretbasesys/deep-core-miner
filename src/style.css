@@ -52,9 +52,11 @@ b,strong{font-weight:700}
 
 /* ── HUD ──────────────────────────────────── */
 #hud{position:absolute;inset:0;pointer-events:none;z-index:5}
+/* 상단 HUD — 연료·선체 바 / 깊이 칩 / 골드·메뉴가 같은 줄에 정렬됩니다.
+   폭이 모자라면 바 열만 줄어들고, 칩과 골드는 자기 크기를 지킵니다. */
 .hud-top{position:absolute;top:calc(8px + var(--safe-t));left:calc(8px + var(--safe-l));right:calc(10px + var(--safe-r));
   display:flex;align-items:flex-start;gap:10px}
-.gauges{display:flex;flex-direction:column;gap:6px;width:172px;flex:0 0 auto}
+.gauges{display:flex;flex-direction:column;gap:6px;flex:1 1 172px;min-width:84px;max-width:240px}
 .gauge{display:flex;align-items:center;gap:6px}
 .g-val{flex:0 0 24px;text-align:right;font-size:11px;color:#ffe9a8;text-shadow:0 1px 0 #000}
 .g-ico{width:18px;height:18px;flex:0 0 18px;display:block;image-rendering:pixelated}
@@ -68,21 +70,23 @@ b,strong{font-weight:700}
 
 @keyframes blink{50%{filter:brightness(1.5)}}
 
-.depth-chip{margin-left:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+.depth-chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:linear-gradient(rgba(10,24,26,.88),rgba(8,18,20,.92));border:2px solid #0a1517;
-  box-shadow:inset 0 0 0 1px #2b4c50,0 3px 10px rgba(0,0,0,.4);border-radius:4px;padding:4px 12px 3px;min-width:92px}
-.depth-chip b{font-size:21px;line-height:1;color:#fff3d0;text-shadow:0 2px 0 #6b3d10}
+  box-shadow:inset 0 0 0 1px #2b4c50,0 3px 10px rgba(0,0,0,.4);border-radius:4px;padding:4px 12px 3px;min-width:92px;
+  max-width:44vw;min-width:0}
+.depth-chip b{font-size:21px;line-height:1;color:#fff3d0;text-shadow:0 2px 0 #6b3d10;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .depth-chip span{font-size:10px;color:#d9b681;margin-top:1px}
-.depth-chip em{font-style:normal;font-size:9px;color:#9fc3bd;margin-top:2px;letter-spacing:.4px;white-space:nowrap}
+.depth-chip em{font-style:normal;font-size:9px;color:#9fc3bd;margin-top:2px;letter-spacing:.4px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .depth-chip{transition:box-shadow .2s,border-color .2s}
-.depth-chip .depth-tag{display:flex;align-items:center;gap:4px;font-style:normal;font-size:8.5px;line-height:1.1;
-  color:#e2c8ff;margin-top:2px;letter-spacing:.2px;white-space:nowrap;opacity:.92}
-.depth-chip .depth-tag u{width:5px;height:5px;border-radius:50%;background:var(--rc,#d47bff);box-shadow:0 0 5px var(--rc,#d47bff)}
+/* 계약·심도 태그 — 연료·선체 바와 같은 열에 왼쪽 정렬로 둡니다(칩 옆에서 겹치지 않게). */
+.depth-tag{display:flex;align-items:center;gap:5px;font-style:normal;font-size:9px;line-height:1.1;
+  color:#e2c8ff;margin-top:1px;letter-spacing:.2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;opacity:.92}
+.depth-tag u{width:5px;height:5px;border-radius:50%;background:var(--rc,#d47bff);box-shadow:0 0 5px var(--rc,#d47bff);flex:0 0 5px}
 .depth-chip.flash{border-color:#ffd76a;box-shadow:inset 0 0 0 1px #ffd76a,0 0 14px rgba(255,215,106,.55)}
 .depth-chip.grade-flash{border-color:#d47bff;box-shadow:inset 0 0 0 1px #d47bff,0 0 18px rgba(180,110,255,.65);animation:gradePop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes gradePop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
 
-.right-top{display:flex;align-items:center;gap:6px;margin-left:4px}
+.right-top{flex:0 0 auto;margin-left:auto;display:flex;align-items:center;gap:6px;min-width:0}
 .gold-chip{display:flex;align-items:center;gap:5px;padding:5px 9px;background:linear-gradient(rgba(12,26,28,.9),rgba(8,18,20,.94));
   border:2px solid #0a1517;box-shadow:inset 0 0 0 1px #2b4c50;border-radius:4px;font-size:14px}
 .gold-chip b{color:#ffe08a;font-size:15px}
@@ -104,6 +108,15 @@ b,strong{font-weight:700}
   font-size:11px;color:#cfe7df;background:rgba(7,18,19,.72);border:1px solid #28474a;padding:5px 10px;border-radius:20px;
   white-space:nowrap;max-width:86vw;overflow:hidden;text-overflow:ellipsis;transition:opacity .5s}
 .objective.gone{opacity:0}
+.objective.coach{border-color:#7fbfa8;background:rgba(10,28,24,.85);color:#e8fff4;font-weight:700}
+/* 토스트가 뜨는 동안에는 목표 pill을 비켜 세워 두 줄이 동시에 차지하지 않게 합니다. */
+#hud.toasting .objective{opacity:0}
+/* 첫 원정에서는 덜 중요한 층 레일·연쇄 칩을 접습니다. */
+#hud.first-trip .depth-rail,#hud.first-trip .combo-chip{display:none}
+/* 코치가 가리키는 버튼 — 금빛으로 천천히 맥동 */
+.coach-target{animation:coachPulse 1.15s ease-in-out infinite}
+@keyframes coachPulse{0%,100%{box-shadow:0 0 0 2px rgba(143,240,207,.55),0 0 12px rgba(143,240,207,.22)}
+  50%{box-shadow:0 0 0 3px rgba(255,217,138,.9),0 0 20px rgba(255,217,138,.45)}}
 .toasts.muted{opacity:0}
 
 .toasts{position:absolute;top:calc(132px + var(--safe-t));transition:opacity .25s;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:max-content;max-width:92vw;pointer-events:none}
@@ -241,10 +254,18 @@ b,strong{font-weight:700}
 .act-ico.home:after{content:"";position:absolute;left:7px;top:3px;width:6px;height:6px;background:#9fd8ff;transform:rotate(45deg)}
 
 .hint-first{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,10,12,.62);pointer-events:auto;padding:18px}
-.hf-card{width:min(420px,100%);background:linear-gradient(#12262c,#0b191d);border:2px solid #0a1517;
-  box-shadow:inset 0 0 0 2px #2e5257,0 18px 40px rgba(0,0,0,.6);border-radius:6px;padding:18px}
-.hf-card b{display:block;color:#ffd98a;font-size:13px;margin:0 0 4px}
-.hf-card p{margin:0 0 12px;font-size:13px;line-height:1.55;color:#d6e6de}
+.hf-card{width:min(400px,100%);background:linear-gradient(#12262c,#0b191d);border:2px solid #0a1517;
+  box-shadow:inset 0 0 0 2px #2e5257,0 18px 40px rgba(0,0,0,.6);border-radius:6px;padding:16px 18px 18px}
+.hf-kicker{display:block;font-size:9px;letter-spacing:3px;color:#8faeaa}
+.hf-card h3{margin:4px 0 12px;font-size:17px;color:#ffe3a8;letter-spacing:.5px}
+.hf-steps{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.hf-steps li{position:relative;padding-left:30px;font-size:13px;line-height:1.45;color:#d6e6de}
+.hf-steps li b{position:absolute;left:0;top:-1px;width:22px;height:22px;border-radius:4px;background:#1b3a43;
+  box-shadow:inset 0 0 0 1px #35636b;color:#ffe08a;font-size:12px;line-height:22px;text-align:center}
+.hf-steps li:nth-child(2) b{color:#8ff0cf}
+.hf-steps li b.g{color:#ffd76a;font-size:11px}
+.hf-goal{margin:0 0 4px;font-size:12px;color:#cfe7df}
+.hf-keys{margin:0 0 12px;font-size:10px;color:#8faeaa;letter-spacing:.2px}
 .hf-card span{color:#8ff0cf}
 .hf-card button{width:100%;padding:12px;background:linear-gradient(#ffcf7a,#e8a244);color:#2a1a06;border-radius:4px;font-size:14px;font-weight:700;border:2px solid #0a1517}
 
@@ -483,6 +504,16 @@ b,strong{font-weight:700}
 .ab-grade.on b{color:#e0c8ff}
 .ab-grade.on em{color:#c79bff}
 
+/* 심연 진입 타이틀 — 코어를 깨고 처음 내려갈 때 한 번 */
+.abyss-card{position:absolute;inset:0;z-index:16;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  pointer-events:none;background:radial-gradient(circle at 50% 46%,rgba(24,10,40,.72),rgba(6,4,12,.9) 70%);
+  animation:abyssCard 2.4s ease-in-out both}
+.abyss-card span{font-size:10px;letter-spacing:8px;color:#c79bff;opacity:.85}
+.abyss-card b{font-size:38px;letter-spacing:14px;color:#f0e2ff;margin:6px 0 8px;text-indent:14px;
+  text-shadow:0 0 26px rgba(180,120,255,.65),0 2px 0 #2a1a3d}
+.abyss-card p{margin:0;font-size:11px;color:#c8b6e0;letter-spacing:.3px}
+@keyframes abyssCard{0%{opacity:0}18%{opacity:1}72%{opacity:1}100%{opacity:0}}
+
 /* 계약 인장 배너 */
 .relic-banner.seal-banner{top:46%}
 @media (max-width:420px){ .relic-banner.seal-banner{top:52%} }
@@ -587,6 +618,8 @@ b,strong{font-weight:700}
 .logo-en.two{margin-bottom:8px}
 .logo h1{margin:0;font-size:clamp(16px,3.4vw,22px);letter-spacing:6px;color:#f5e6c6;text-shadow:0 2px 0 #2a1a08}
 .logo p{margin:7px 0 0;font-size:12px;color:#e2c79a;letter-spacing:.4px;text-shadow:0 1px 2px #000}
+.logo-genre{display:inline-block;margin-top:7px;padding:3px 8px;font-style:normal;font-size:10px;letter-spacing:1.5px;
+  color:#8ff0cf;background:rgba(10,26,26,.55);border:1px solid rgba(95,216,189,.45);border-radius:3px;text-shadow:0 1px 0 #000}
 .title-btns{display:flex;flex-direction:column;gap:8px;width:min(360px,100%);margin:0 auto}
 .title-meta{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;color:#cdb992;padding-top:2px}
 .title-meta b{color:#ffe08a}
@@ -633,10 +666,11 @@ b,strong{font-weight:700}
 /* 데스크톱 */
 @media (min-width:900px){
   .pad{display:none}
-  .gauges{width:240px}
+  .hud-top{gap:14px}
+  .gauges{flex:0 0 240px;max-width:240px}
   .g-track{height:26px}
   .g-val{font-size:13px;flex:0 0 30px}
-  .depth-chip{margin:0 auto;min-width:124px;padding:6px 16px 4px}
+  .depth-chip{position:absolute;left:50%;transform:translateX(-50%);top:0;min-width:124px;padding:6px 16px 4px;max-width:none}
   .depth-chip b{font-size:30px}
   .depth-chip em{font-size:10px}
   .actions{bottom:20px;right:20px;gap:10px}
@@ -657,21 +691,31 @@ b,strong{font-weight:700}
   .shop-body{grid-template-columns:1fr 1fr}
 }
 @media (max-width:420px){
-  .gauges{width:140px}
+  .hud-top{gap:6px}
+  .gauges{flex:1 1 140px;min-width:80px;gap:5px}
   .g-track{height:20px}
-  .g-val{font-size:11px}
-  .depth-chip{min-width:66px;padding:3px 6px 2px}
+  .g-val{font-size:11px;flex:0 0 20px}
+  .depth-chip{min-width:58px;padding:3px 7px 2px}
   .depth-chip b{font-size:18px}
-  .depth-chip em{display:none}
-  .gold-chip{padding:4px 6px;font-size:11px;gap:3px}
-  .gold-chip b{font-size:13px}
+  .depth-chip em{font-size:8.5px;margin-top:1px;letter-spacing:.2px}
+  .depth-tag{font-size:8.5px;gap:4px}
+  .gold-chip{padding:3px 5px;font-size:10px;gap:3px}
+  .gold-chip b{font-size:12px}
+  .gold-chip .coin{width:11px;height:11px}
   .cargo-chip{font-size:11px;padding:5px 9px;bottom:calc(178px + var(--safe-b));gap:5px}
   .cargo-slots i{width:4px;height:9px}
   .trip-chip{top:calc(116px + var(--safe-t));bottom:auto;max-width:calc(100vw - 26px);font-size:10px;padding:6px 10px;gap:4px;white-space:normal;max-height:calc(100vh - 270px)}
   .trip-chip b{font-size:13px}
   .trip-chip span{font-size:10px;overflow:hidden;text-overflow:ellipsis}
   .shop-body{display:flex;flex-direction:column;gap:7px}
-  .sheet-head h2{font-size:16px}
+  /* 좁은 화면 시트 머리 — 초상·골드·닫기를 줄여 제목이 한 줄에 들어가게 합니다. */
+  .sheet-head{gap:8px;padding:11px 12px 10px}
+  .sheet-head h2{font-size:15px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sheet-head p{font-size:10px;margin-top:2px}
+  .npc-wrap{width:42px;height:42px;flex:0 0 42px}
+  .head-gold{font-size:12px;padding:4px 7px;gap:4px;flex:0 0 auto}
+  .head-gold b{font-size:12px}
+  #shopLine{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .up-card{padding:8px}
   .up-eff{white-space:normal;line-height:1.35}
   .up-buy button{padding:6px 7px}
