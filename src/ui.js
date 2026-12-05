@@ -493,9 +493,9 @@ window.DCM = window.DCM || {};
         return;
       }
     }
-    // 1.5초 안에 같은 문구가 이미 떠 있으면 새 줄을 만들지 않습니다.
-    const dup = Array.prototype.find.call(el.toasts.children, c => c.textContent === text && !c._t1);
-    if (dup) { armToast(dup); return; }
+    // 같은 문구가 이미 떠 있으면 새 줄을 만들지 않고 수명만 늘립니다.
+    const dup = Array.prototype.find.call(el.toasts.children, c => c.textContent === text);
+    if (dup) { dup.className = "toast " + (kind || ""); armToast(dup); return; }
     const d = document.createElement("div");
     d.className = "toast " + (kind || "");
     d.textContent = text;
@@ -842,7 +842,8 @@ window.DCM = window.DCM || {};
     UI._rbT = setTimeout(() => {
       b.classList.remove("show");
       b.classList.add("hidden");
-      if (el.toasts) el.toasts.classList.remove("muted");
+      const sb = document.querySelector("#setBanner");
+      if (el.toasts && !(sb && sb.classList.contains("show"))) el.toasts.classList.remove("muted");
     }, 2700);
   };
 

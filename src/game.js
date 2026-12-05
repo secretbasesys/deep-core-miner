@@ -988,17 +988,15 @@ window.DCM = window.DCM || {};
   D.ensureAbyss = function () {
     if (!S.grid) return;
     S.endless = true;
-    const firstOpen = S.grid.h <= D.BASE_H;
     let guard = 0;
     while (S.pod.y > S.grid.h - 30 && guard++ < 30) extendGrid();
     // 코어가 무너지며 심연으로 통하는 수직 굴이 열립니다 —
-    // 500m 경계의 암반 벽에 갇히지 않도록 코어 바로 아래를 뚫어 둡니다.
-    if (firstOpen) {
-      const c0 = S.grid.core ? S.grid.core.c : Math.floor(D.W / 2);
-      const r0 = D.rowOfDepth(D.CORE_DEPTH) + 4;
-      for (let r = r0; r <= D.BASE_H + 2; r++)
-        for (let c = c0 - 1; c <= c0 + 1; c++) setTile(c, r, K.EMPTY);
-    }
+    // 500m 경계의 암반 벽에 갇히지 않도록 코어 바로 아래를 뚫어 둡니다(여러 번 불러도 안전).
+    const c0 = S.grid.core ? S.grid.core.c : Math.floor(D.W / 2);
+    const r0 = D.rowOfDepth(D.CORE_DEPTH) + 4;
+    for (let r = r0; r <= D.BASE_H + 2; r++)
+      for (let c = c0 - 1; c <= c0 + 1; c++)
+        if (S.grid.k[r * S.grid.w + c] !== K.EMPTY) setTile(c, r, K.EMPTY);
   };
 
   function extendGrid() {
