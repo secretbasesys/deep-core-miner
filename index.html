@@ -114,9 +114,9 @@ b,strong{font-weight:700}
 .rail-marks u{position:absolute;left:-4px;width:15px;height:1px;background:rgba(240,220,180,.35)}
 .rail-pod{position:absolute;left:-5px;width:17px;height:5px;background:#ffe9a8;border-radius:1px;box-shadow:0 0 8px #ffcf6b,0 0 2px #fff}
 
-.objective{position:absolute;top:calc(78px + var(--safe-t));left:50%;transform:translateX(-50%);
+.objective{position:absolute;top:calc(78px + var(--safe-t));left:0;right:0;margin:0 auto;width:max-content;
   font-size:11px;color:#e4f6ee;background:rgba(7,18,19,.94);border:1px solid #3a6064;padding:5px 11px;border-radius:16px;
-  white-space:normal;text-align:center;line-height:1.35;max-width:min(88vw,520px);
+  white-space:normal;text-align:center;line-height:1.35;max-width:min(92vw,520px);
   box-shadow:0 3px 10px rgba(0,0,0,.45);transition:opacity .5s}
 .objective.gone{opacity:0}
 .objective.coach{border-color:#7fbfa8;background:rgba(10,28,24,.85);color:#e8fff4;font-weight:700}
@@ -188,7 +188,10 @@ b,strong{font-weight:700}
 .trip-chip .tc-line.seal{color:var(--rc,#ffb060);font-weight:700;font-size:10px}
 .trip-chip .tc-seal{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--rc,#ffb060);
   box-shadow:0 0 7px var(--rc,#ffb060),inset 0 0 0 2px rgba(10,10,10,.45)}
-.trip-chip .tc-foot{display:flex;align-items:center;gap:8px;font-size:9px;color:#8fb9a2;padding-top:4px;border-top:1px dashed rgba(140,200,160,.2)}
+.trip-chip .tc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:9px;color:#8fb9a2;padding-top:4px;border-top:1px dashed rgba(140,200,160,.2)}
+.trip-chip .tc-foot>span{white-space:nowrap}
+.trip-chip .tc-foot .tc-log{order:2}
+.trip-chip .tc-foot .tc-retry{order:3}
 .trip-chip .tc-foot .tc-log{display:inline-flex;align-items:center;min-height:26px;font-size:9.5px;padding:3px 10px;border-radius:4px;color:#0c2018;background:#8fd6c4;font-weight:700}
 .trip-chip .tc-foot .tc-retry{display:inline-flex;align-items:center;min-height:28px;margin-left:auto;font-size:9.5px;padding:4px 10px;border-radius:4px;color:#2a1a06;background:linear-gradient(#ffd07a,#e8a244);font-weight:700;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 2px 0 #071012}
@@ -1118,7 +1121,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.8.1";
+  D.VER = "2.9.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -4326,7 +4329,6 @@ window.DCM = window.DCM || {};
     push("dyn10", S.dynUsed || 0, 10, r => r + "번");
     push("rich10", S.richCount || 0, 10, r => r + "개");
     push("relic5", S.relics || 0, 5, r => r + "개");
-    push("combo20", (S.combo && S.combo.best) || 1, 2, r => "×" + r.toFixed(1));
     push("lift4", D.LIFTS.filter(l => S.unlocked[l.depth]).length, D.LIFTS.length, r => r + "곳");
     push("ore_all", Object.keys((S.codex && S.codex.ore) || {}).length, D.ORES.length, r => r + "종");
     out.sort((a, b) => b.ratio - a.ratio || a.need - b.need);
@@ -5732,7 +5734,7 @@ window.DCM = window.DCM || {};
     // 승강구 이동처럼 포드가 화면 밖으로 크게 점프하면 카메라를 바로 붙입니다 —
     // 따라가는 동안 HUD 깊이와 화면의 깊이 눈금이 서로 다른 구간을 보이던 문제를 없앱니다.
     const jumpX = Math.abs(tx - S.cam.x) > sz.w * 1.2;
-    const jumpY = Math.abs(ty - S.cam.y) > sz.h * 1.2;
+    const jumpY = Math.abs(ty - S.cam.y) > sz.h * 0.6;
     if (jumpX || jumpY) { S.cam.x = tx; S.cam.y = ty; }
     else {
       S.cam.x += (tx - S.cam.x) * Math.min(1, dt * 7.5);
@@ -6395,7 +6397,9 @@ window.DCM = window.DCM || {};
           (g && (!compact || g.ok) && (g.ok || g.type !== "core") ? '<div class="tc-line goal">이번 목표 — ' + g.label + ' <b class="' + (g.ok ? "ok" : "no") + '">' + (g.ok ? "달성" : "미달") + '</b></div>' : '') +
           (r && r.inPlay ? '<div class="tc-line risk"' + (compact ? ' style="padding-top:2px"' : '') + '><i style="background:' + r.color + '"></i>' + r.tag + ' · ' + r.target + 'm <b class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "달성" : "미달") + '</b></div>' : '') +
           (ts.seal ? '<div class="tc-line seal" style="--rc:' + ts.seal.color + '"><em class="tc-seal"></em>' + ts.seal.name + ' 획득 — ' + ts.seal.line + '</div>' : '') +
-          '<div class="tc-line next">' + (r && r.inPlay && !r.ok ? '다음 원정 — ' : '다음 목표 — ') + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 해금' : '')) + '</div>' +
+          '<div class="tc-line next">' + ((g && !g.ok && g.label === ts.next.label)
+            ? '다음 목표 — 한 번 더 도전합니다'
+            : (r && r.inPlay && !r.ok ? '다음 원정 — ' : '다음 목표 — ') + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 열립니다' : ''))) + '</div>' +
           achLine +
           '<div class="tc-foot"><span>지난 원정 ' + (ts.recent || 0) + '회</span><span>최고 정산 ' + (ts.best || 0).toLocaleString("ko-KR") + ' G</span>' +
             (UI.retryLabel() ? '<button class="tc-retry" data-tcretry="1">' + UI.retryLabel() + '</button>' : '') +
@@ -6832,7 +6836,7 @@ window.DCM = window.DCM || {};
     } else {
       const got = D.ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
       // 달성률이 낮게 느껴지는 초반에도 다음 한 걸음이 보이게, 가장 가까운 업적 두 개를 머리에 적습니다.
-      const near = (D.nearAch ? D.nearAch(2) : []).map(a => a.name + ' <em style="font-style:normal;color:#8ff0cf">' + a.rem + '</em>').join(' · ');
+      const near = (D.nearAch ? D.nearAch(2) : []).map(a => a.name + ' <em style="font-style:normal;color:#8ff0cf">' + a.rem + ' 남음</em>').join(' · ');
       // 업적 정리 — 다섯 묶음으로 나눠 묶음별 달성 수를 함께 보여 줍니다.
       const cats = D.ACH_CATS || ["업적"];
       const rows = cats.map(cat => {
