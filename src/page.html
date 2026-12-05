@@ -25,6 +25,12 @@
     <p class="rb-line"></p>
   </div>
 
+  <div class="relic-banner seal-banner hidden" id="sealBanner" aria-live="polite">
+    <span class="rb-kicker">CONTRACT SEAL</span>
+    <b class="rb-name">인장</b>
+    <p class="rb-line"></p>
+  </div>
+
   <div id="hud" class="hidden">
     <div class="hud-top">
       <div class="gauges">
@@ -41,6 +47,7 @@
       <div class="depth-chip">
         <b id="depthNum">0</b><span>m</span>
         <em id="biomeName">햇살 토양층</em>
+        <i class="depth-tag hidden" id="depthTag"></i>
       </div>
 
       <div class="right-top">
@@ -192,6 +199,7 @@
           <button class="btn line" id="btnPauseCodex">도감</button>
         </div>
         <button class="btn line" id="btnPauseLift">승강구 — 해금한 깊이로 이동</button>
+        <button class="btn line" id="btnPauseLog">원정 연대기</button>
         <div class="row2">
           <button class="btn line" id="btnPauseSound">소리 켜짐</button>
           <button class="btn line" id="btnPauseMusic">음악 켜짐</button>
@@ -239,12 +247,15 @@
         <button class="x-btn" data-close="abyss" aria-label="닫기">✕</button>
       </header>
       <div class="abyss-body">
-        <p class="abyss-note">깊어질수록 위험이 늘고 광물 값이 오릅니다 — 300m마다 광물 가치 +6% · 위험 밀도 ↑</p>
+        <p class="abyss-note">깊어질수록 위험이 늘고 광물 값이 오릅니다 — 300m마다 광물 가치 +6%</p>
         <div class="abyss-risk" id="abyssRisk"></div>
-        <div class="abyss-layers" id="abyssLayers"></div>
-        <div class="abyss-lifts" id="abyssLifts"></div>
-        <div class="abyss-grades" id="abyssGrades"></div>
-        <button class="btn brass big" id="btnAbyssGo">심연으로 내려간다</button>
+        <div class="ab-tabs" id="abyssTabs">
+          <button class="ab-tab on" data-ab="layer">지층</button>
+          <button class="ab-tab" data-ab="lift">승강구</button>
+          <button class="ab-tab" data-ab="grade">등급 보상</button>
+        </div>
+        <div class="ab-tab-body" id="abyssTabBody"></div>
+        <button class="btn brass big" id="btnAbyssGo">표준 계약으로 내려간다</button>
       </div>
     </div>
   </section>
@@ -279,6 +290,21 @@
       </header>
       <div class="lift-risk" id="liftRisk"></div>
       <div class="lift-body" id="liftBody"></div>
+    </div>
+  </section>
+
+  <!-- 원정 연대기 -->
+  <section class="screen sheet" id="scrChronicle">
+    <div class="sheet-panel chron-panel">
+      <header class="sheet-head">
+        <div class="head-txt"><h2>원정 연대기</h2><p id="chronSub">최근 10회</p></div>
+        <button class="x-btn" data-close="chronicle" aria-label="닫기">✕</button>
+      </header>
+      <div class="chron-body" id="chronList"></div>
+      <footer class="sheet-foot">
+        <span class="foot-note">정산할 때마다 최근 10회까지 남습니다 · 최고 정산은 따로 보관</span>
+        <button class="btn brass" data-close="chronicle">돌아가기</button>
+      </footer>
     </div>
   </section>
 

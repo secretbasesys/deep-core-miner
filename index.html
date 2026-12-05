@@ -84,6 +84,13 @@ b,strong{font-weight:700}
 .depth-chip b{font-size:21px;line-height:1;color:#fff3d0;text-shadow:0 2px 0 #6b3d10}
 .depth-chip span{font-size:10px;color:#d9b681;margin-top:1px}
 .depth-chip em{font-style:normal;font-size:9px;color:#9fc3bd;margin-top:2px;letter-spacing:.4px;white-space:nowrap}
+.depth-chip{transition:box-shadow .2s,border-color .2s}
+.depth-chip .depth-tag{display:flex;align-items:center;gap:4px;font-style:normal;font-size:8.5px;line-height:1.1;
+  color:#e2c8ff;margin-top:2px;letter-spacing:.2px;white-space:nowrap;opacity:.92}
+.depth-chip .depth-tag u{width:5px;height:5px;border-radius:50%;background:var(--rc,#d47bff);box-shadow:0 0 5px var(--rc,#d47bff)}
+.depth-chip.flash{border-color:#ffd76a;box-shadow:inset 0 0 0 1px #ffd76a,0 0 14px rgba(255,215,106,.55)}
+.depth-chip.grade-flash{border-color:#d47bff;box-shadow:inset 0 0 0 1px #d47bff,0 0 18px rgba(180,110,255,.65);animation:gradePop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gradePop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
 
 .right-top{display:flex;align-items:center;gap:6px;margin-left:4px}
 .gold-chip{display:flex;align-items:center;gap:5px;padding:5px 9px;background:linear-gradient(rgba(12,26,28,.9),rgba(8,18,20,.94));
@@ -109,9 +116,10 @@ b,strong{font-weight:700}
 .objective.gone{opacity:0}
 .toasts.muted{opacity:0}
 
-.toasts{position:absolute;top:calc(108px + var(--safe-t));transition:opacity .25s;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:max-content;max-width:92vw;pointer-events:none}
+.toasts{position:absolute;top:calc(132px + var(--safe-t));transition:opacity .25s;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:max-content;max-width:92vw;pointer-events:none}
 .toast{font-size:12px;padding:6px 12px;border-radius:3px;background:rgba(9,22,24,.92);border:1px solid #31555a;
-  color:#e9f4ec;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:toastIn .18s ease-out;white-space:normal;line-height:1.35;text-align:center;max-width:92vw}
+  max-width:88vw;text-align:center;white-space:normal;line-height:1.35;color:#e9f4ec;
+  box-shadow:0 4px 12px rgba(0,0,0,.35);animation:toastIn .18s ease-out}
 .toast.good{border-color:#4f8f5e;color:#c8ffd6;background:rgba(10,32,22,.94)}
 .toast.warn{border-color:#a05a2c;color:#ffd9b0;background:rgba(34,18,8,.94)}
 .toast.bad{border-color:#a03a2c;color:#ffc1b6;background:rgba(38,12,10,.94)}
@@ -128,11 +136,13 @@ b,strong{font-weight:700}
 .bag{width:13px;height:13px;background:#c98a3c;border:1px solid #6b3d10;border-radius:2px 2px 3px 3px;position:relative}
 .bag:before{content:"";position:absolute;left:2px;right:2px;top:-3px;height:3px;border:1px solid #6b3d10;border-bottom:0;border-radius:2px 2px 0 0}
 
-.trip-chip{position:absolute;left:50%;bottom:calc(56px + var(--safe-b));transform:translateX(-50%);
-  display:flex;flex-direction:column;gap:4px;width:min(340px,calc(100vw - 24px));padding:8px 11px 9px;border-radius:5px;font-size:12px;color:#ffe9b0;
+/* 정산 카드 — HUD 아래 상단에 붙어 조작부·월드를 가리지 않습니다. */
+.trip-chip{position:absolute;left:50%;top:calc(126px + var(--safe-t));bottom:auto;transform:translateX(-50%);
+  display:flex;flex-direction:column;gap:4px;width:min(340px,calc(100vw - 22px));padding:8px 11px 9px;border-radius:5px;font-size:12px;color:#ffe9b0;
   background:linear-gradient(rgba(24,42,32,.97),rgba(10,22,16,.97));border:1px solid #4f8f5e;
-  box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,220,140,.15);animation:tripIn .35s cubic-bezier(.2,1.4,.4,1);pointer-events:auto;cursor:pointer}
-.trip-chip .tc-head{display:flex;align-items:baseline;gap:7px;padding-bottom:4px;border-bottom:1px solid rgba(140,200,160,.22)}
+  box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,220,140,.15);animation:tripIn .35s cubic-bezier(.2,1.4,.4,1);pointer-events:auto;cursor:pointer;
+  max-height:calc(100vh - 300px);overflow:auto;overscroll-behavior:contain}
+.trip-chip .tc-head{position:relative;display:flex;align-items:baseline;gap:7px;padding:0 18px 4px 0;border-bottom:1px solid rgba(140,200,160,.22)}
 .trip-chip .tc-head span{font-size:10px;letter-spacing:.12em;color:#8fc8a2}
 .trip-chip .tc-head b{font-size:17px;color:#ffe9a8;line-height:1}
 .trip-chip .tc-head em{font-style:normal;font-size:10px;color:#a9d9b9;margin-left:auto}
@@ -149,15 +159,32 @@ b,strong{font-weight:700}
 .trip-chip .tc-line b.no{color:#2a0e08;background:#ff9a7a}
 .trip-chip .tc-line.risk i{width:7px;height:7px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 5px currentColor}
 .trip-chip .tc-line.next{color:#ffe9a8;font-weight:700}
+.trip-chip .tc-x{position:absolute;right:0;top:0;width:18px;height:18px;border-radius:3px;font-size:10px;line-height:1;
+  color:#a9d9b9;background:#0d1f16;border:1px solid #2f5a3e;pointer-events:auto}
+.trip-chip .tc-mini{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.trip-chip .tc-mini span{font-size:10px;color:#8fb9a2}
+.trip-chip .tc-mini b{font-size:14px;color:#ffd76a}
+.trip-chip .tc-mini i{font-style:normal;font-size:9.5px;color:#7fa892}
+.trip-chip .tc-line.seal{color:var(--rc,#ffb060);font-weight:700;font-size:10px}
+.trip-chip .tc-seal{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--rc,#ffb060);
+  box-shadow:0 0 7px var(--rc,#ffb060),inset 0 0 0 2px rgba(10,10,10,.45)}
+.trip-chip .tc-foot{display:flex;align-items:center;gap:8px;font-size:9px;color:#8fb9a2;padding-top:4px;border-top:1px dashed rgba(140,200,160,.2)}
+.trip-chip .tc-foot .tc-log{margin-left:auto;font-size:9px;padding:2px 7px;border-radius:3px;color:#0c2018;background:#8fd6c4;font-weight:700}
+.trip-chip.compact{top:calc(126px + var(--safe-t));padding:7px 10px 7px;gap:3px}
+.trip-chip.compact .tc-head b{font-size:15px}
+.trip-chip.compact .tc-line{font-size:9.5px}
+.trip-chip.sealed{border-color:var(--rc,#ffb060);box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,220,140,.15),0 0 18px rgba(255,176,96,.22)}
 #hud.reporting .cargo-chip,#hud.reporting .shop-btn{opacity:0;pointer-events:none;transition:opacity .2s}
+#hud.reporting .objective,#hud.reporting .toasts{opacity:0;pointer-events:none}
 @media (max-width:420px){
-  .trip-chip{bottom:calc(190px + var(--safe-b));font-size:10px;padding:7px 9px 8px;gap:3px}
+  .trip-chip{top:calc(118px + var(--safe-t));bottom:auto;font-size:10px;padding:6px 9px 7px;gap:3px}
+  .trip-chip .tc-head em{display:none}
   .trip-chip .tc-head b{font-size:15px}
   .trip-chip .tc-grid b{font-size:11px}
   .trip-chip .tc-grid i{font-size:8.5px}
   .trip-chip .tc-line{font-size:9.5px}
 }
-@keyframes tripIn{from{opacity:0;transform:translate(-50%,10px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes tripIn{from{opacity:0;transform:translate(-50%,-10px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 
 /* 연쇄 콤보 */
 .combo-chip{position:absolute;right:calc(12px + var(--safe-r));bottom:calc(84px + var(--safe-b));
@@ -422,11 +449,17 @@ b,strong{font-weight:700}
 /* 심연 안내 */
 .abyss-panel{max-width:520px}
 .abyss-body{padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
-.abyss-layers{display:flex;flex-direction:column;gap:6px}
-.ab-layer{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#141026;border:1px solid #3a2a52;border-radius:4px}
-.ab-layer i{width:10px;height:10px;flex:0 0 10px;transform:rotate(45deg);border-radius:1px;box-shadow:0 0 8px rgba(180,120,255,.45)}
-.ab-layer b{font-size:12px;color:#e8dcf4}
-.ab-layer span{display:block;font-size:10px;color:#a08fbc;margin-top:2px}
+.abyss-layers{display:flex;flex-direction:column;gap:5px}
+.ab-layer{display:flex;align-items:center;flex-wrap:wrap;gap:1px 8px;padding:5px 9px;background:#141026;border:1px solid #3a2a52;border-radius:4px;min-width:0}
+.ab-layer i{width:9px;height:9px;flex:0 0 9px;transform:rotate(45deg);border-radius:1px;box-shadow:0 0 7px rgba(180,120,255,.45)}
+.ab-layer b{font-size:11.5px;color:#e8dcf4;flex:0 0 auto}
+.ab-layer span{flex:0 1 auto;min-width:0;max-width:64%;font-size:9.5px;color:#a08fbc;margin-left:auto;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.ab-tab{padding:7px 4px;font-size:11px;color:#9b8ab8;background:#0d0917;border:1px solid #34244e;border-radius:4px}
+.ab-tab.on{color:#ffe9a8;background:linear-gradient(#2a1c46,#180f2a);border-color:#8a5fd0;box-shadow:inset 0 0 0 1px rgba(180,120,255,.4)}
+.ab-tab-body{min-height:0}
+.rk-pick{display:block;font-style:normal;font-size:8px;letter-spacing:.3px;color:#7f6fa0;margin-top:2px}
+.rk-chip.on .rk-pick{color:var(--rc,#8fd6c4)}
 .abyss-grades{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:6px}
 .ab-grade{display:flex;flex-direction:column;gap:1px;padding:6px 8px;background:#0f0b1a;border:1px solid #2e2246;border-radius:4px}
 .ab-grade b{font-size:12px;color:#7a6a92}
@@ -435,6 +468,32 @@ b,strong{font-weight:700}
 .ab-grade.on{border-color:#8a5fd0;background:#1a1030}
 .ab-grade.on b{color:#e0c8ff}
 .ab-grade.on em{color:#c79bff}
+
+/* 계약 인장 배너 */
+.relic-banner.seal-banner{top:46%}
+@media (max-width:420px){ .relic-banner.seal-banner{top:52%} }
+.seal-banner .rb-kicker{color:#ffd0a0;letter-spacing:3px}
+.seal-banner .rb-name{font-size:18px;color:#fff4e2;text-shadow:0 2px 0 #4a2c08,0 0 20px var(--rc,#ffb060)}
+.seal-banner .rb-line{font-size:10.5px;color:#f0dcc0}
+
+/* 원정 연대기 */
+.chron-panel{max-width:520px}
+.chron-body{padding:12px 14px 6px;overflow:auto;flex:1}
+.chron-empty{margin:6px 0 14px;font-size:11px;color:#9dbab4;line-height:1.6}
+.chron-row{display:grid;grid-template-columns:64px 62px 1fr auto;align-items:center;gap:8px;
+  padding:7px 9px;margin-bottom:5px;background:#0d2229;border:1px solid #274a52;border-radius:4px;font-size:11px}
+.chron-row.now{border-color:#8a5fd0;background:#1a1230}
+.chr-when{font-size:9.5px;color:#8fb9b2;letter-spacing:.2px;white-space:nowrap}
+.chr-depth{font-size:10px;color:#a9d9b9}
+.chr-depth b{font-size:14px;color:#ffe9a8}
+.chr-gold{font-size:11.5px;color:#ffd76a;font-weight:700;white-space:nowrap}
+.chr-gold i{font-style:normal;font-size:8px;color:#2a1a06;background:#ffd76a;border-radius:3px;padding:1px 4px;margin-left:4px}
+.chr-risk{display:flex;align-items:center;gap:4px;font-size:9px;color:#c9b8e2;white-space:nowrap}
+.chr-risk i{width:6px;height:6px;border-radius:50%;background:var(--rc,#8fd6c4);box-shadow:0 0 5px var(--rc,#8fd6c4)}
+@media (max-width:420px){
+  .chron-row{grid-template-columns:52px 52px 1fr;grid-template-areas:"when depth gold" "risk risk risk";gap:2px 8px}
+  .chr-when{grid-area:when}.chr-depth{grid-area:depth}.chr-gold{grid-area:gold}.chr-risk{grid-area:risk;justify-content:flex-end}
+}
 
 /* 상점 심연 강화 */
 .abyss-strip{grid-column:1/-1;margin-top:2px;padding:10px 12px;border-radius:4px;min-width:0;
@@ -550,7 +609,7 @@ b,strong{font-weight:700}
   .gold-chip b{font-size:13px}
   .cargo-chip{font-size:11px;padding:5px 9px;bottom:calc(178px + var(--safe-b));gap:5px}
   .cargo-slots i{width:4px;height:9px}
-  .trip-chip{bottom:calc(224px + var(--safe-b));max-width:calc(100vw - 26px);font-size:10px;padding:6px 10px;gap:6px;white-space:nowrap}
+  .trip-chip{top:calc(116px + var(--safe-t));bottom:auto;max-width:calc(100vw - 26px);font-size:10px;padding:6px 10px;gap:4px;white-space:normal;max-height:calc(100vh - 270px)}
   .trip-chip b{font-size:13px}
   .trip-chip span{font-size:10px;overflow:hidden;text-overflow:ellipsis}
   .shop-body{grid-template-columns:1fr}
@@ -588,6 +647,12 @@ b,strong{font-weight:700}
     <p class="rb-line"></p>
   </div>
 
+  <div class="relic-banner seal-banner hidden" id="sealBanner" aria-live="polite">
+    <span class="rb-kicker">CONTRACT SEAL</span>
+    <b class="rb-name">인장</b>
+    <p class="rb-line"></p>
+  </div>
+
   <div id="hud" class="hidden">
     <div class="hud-top">
       <div class="gauges">
@@ -604,6 +669,7 @@ b,strong{font-weight:700}
       <div class="depth-chip">
         <b id="depthNum">0</b><span>m</span>
         <em id="biomeName">햇살 토양층</em>
+        <i class="depth-tag hidden" id="depthTag"></i>
       </div>
 
       <div class="right-top">
@@ -755,6 +821,7 @@ b,strong{font-weight:700}
           <button class="btn line" id="btnPauseCodex">도감</button>
         </div>
         <button class="btn line" id="btnPauseLift">승강구 — 해금한 깊이로 이동</button>
+        <button class="btn line" id="btnPauseLog">원정 연대기</button>
         <div class="row2">
           <button class="btn line" id="btnPauseSound">소리 켜짐</button>
           <button class="btn line" id="btnPauseMusic">음악 켜짐</button>
@@ -802,12 +869,15 @@ b,strong{font-weight:700}
         <button class="x-btn" data-close="abyss" aria-label="닫기">✕</button>
       </header>
       <div class="abyss-body">
-        <p class="abyss-note">깊어질수록 위험이 늘고 광물 값이 오릅니다 — 300m마다 광물 가치 +6% · 위험 밀도 ↑</p>
+        <p class="abyss-note">깊어질수록 위험이 늘고 광물 값이 오릅니다 — 300m마다 광물 가치 +6%</p>
         <div class="abyss-risk" id="abyssRisk"></div>
-        <div class="abyss-layers" id="abyssLayers"></div>
-        <div class="abyss-lifts" id="abyssLifts"></div>
-        <div class="abyss-grades" id="abyssGrades"></div>
-        <button class="btn brass big" id="btnAbyssGo">심연으로 내려간다</button>
+        <div class="ab-tabs" id="abyssTabs">
+          <button class="ab-tab on" data-ab="layer">지층</button>
+          <button class="ab-tab" data-ab="lift">승강구</button>
+          <button class="ab-tab" data-ab="grade">등급 보상</button>
+        </div>
+        <div class="ab-tab-body" id="abyssTabBody"></div>
+        <button class="btn brass big" id="btnAbyssGo">표준 계약으로 내려간다</button>
       </div>
     </div>
   </section>
@@ -845,6 +915,21 @@ b,strong{font-weight:700}
     </div>
   </section>
 
+  <!-- 원정 연대기 -->
+  <section class="screen sheet" id="scrChronicle">
+    <div class="sheet-panel chron-panel">
+      <header class="sheet-head">
+        <div class="head-txt"><h2>원정 연대기</h2><p id="chronSub">최근 10회</p></div>
+        <button class="x-btn" data-close="chronicle" aria-label="닫기">✕</button>
+      </header>
+      <div class="chron-body" id="chronList"></div>
+      <footer class="sheet-foot">
+        <span class="foot-note">정산할 때마다 최근 10회까지 남습니다 · 최고 정산은 따로 보관</span>
+        <button class="btn brass" data-close="chronicle">돌아가기</button>
+      </footer>
+    </div>
+  </section>
+
   <div class="rotate-hint" id="rotateHint">가로 화면에서도 즐길 수 있습니다</div>
 </div>
 
@@ -864,7 +949,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.1.0";
+  D.VER = "2.2.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -918,16 +1003,31 @@ window.DCM = window.DCM || {};
     { id: "relic",    name: "고대 유물",  from: 428, to: 500, value: 700, w: 2, hard: 1.9, color: "#ffd06b", light: "#fff3c4", dark: "#a07421", shape: "relic" },
     // 심연 전용 — 500m 아래에서만 나옵니다.
     { id: "void",     name: "심연 수정",  from: 500, to: 9999, value: 660, w: 1, hard: 1.85, color: "#9a6bff", light: "#dcc4ff", dark: "#4a2a86", shape: "cluster", abyss: true },
-    { id: "ember",    name: "용암 핵",    from: 500, to: 9999, value: 840, w: 1, hard: 2.35, color: "#ff7a2a", light: "#ffd08a", dark: "#8a2a06", shape: "nugget", abyss: true }
+    { id: "ember",    name: "용암 핵",    from: 500, to: 9999, value: 840, w: 1, hard: 2.35, color: "#ff7a2a", light: "#ffd08a", dark: "#8a2a06", shape: "nugget", abyss: true },
+    { id: "frost",    name: "심연 빙정",  from: 700, to: 9999, value: 1150, w: 1, hard: 2.5, color: "#6fe8ff", light: "#d2faff", dark: "#1d7a96", shape: "crystal", abyss: true },
+    { id: "myth",     name: "공허 정동",  from: 1000, to: 9999, value: 1520, w: 1, hard: 2.9, color: "#ff6bd6", light: "#ffc9ef", dark: "#8a2468", shape: "cluster", abyss: true }
   ];
 
   // 심연 구간 — 60행(300m)마다 성격이 바뀝니다.
   D.ABYSS_LAYERS = [
-    { id: "sink", name: "함몰 지대", desc: "모래가 무너지는 지층", danger: "함몰 모래" },
-    { id: "nest", name: "수정 벌레 둥지", desc: "벌레 떼가 광맥을 지킨다", danger: "수정 벌레 떼" },
-    { id: "vent", name: "용암 분출 지대", desc: "바닥에서 불기둥이 솟는다", danger: "용암 분출구" },
-    { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다", danger: "가스 · 불안정 낙석" },
-    { id: "machine", name: "고대 기계 폐허", desc: "회전 톱니가 광맥을 지킨다", danger: "회전 톱니" }
+    { id: "sink", name: "함몰 지대", desc: "모래가 무너지는 지층", danger: "함몰 모래",
+      ore: ["void", "ember"], color: "#c9a56e", note: "모래 사이에 심연 수정이 박혀 있습니다" },
+    { id: "nest", name: "수정 벌레 둥지", desc: "벌레 떼가 광맥을 지킨다", danger: "수정 벌레 떼",
+      ore: ["void", "frost"], color: "#9a6bff", note: "벌레가 지키는 둥지에 빙정이 자랍니다" },
+    { id: "vent", name: "용암 분출 지대", desc: "바닥에서 불기둥이 솟는다", danger: "용암 분출구",
+      ore: ["ember", "myth"], color: "#ff7a2a", note: "식은 용암 틈에 핵과 정동이 굳어 있습니다" },
+    { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다", danger: "가스 · 불안정 낙석",
+      ore: ["void", "frost", "myth"], color: "#d47bff", note: "한 구간에 광맥이 가장 몰리는 곳" },
+    { id: "machine", name: "고대 기계 폐허", desc: "회전 톱니가 광맥을 지킨다", danger: "회전 톱니",
+      ore: ["ember", "myth"], color: "#8fa8b8", note: "톱니 사이에 기계가 삼킨 광물이 남아 있습니다" }
+  ];
+  // 지층 순환이 한 바퀴 돌면(2040m부터) 같은 지층이 이름과 빛을 바꿔 반복됩니다 — 깊은 순환의 변주.
+  D.ABYSS_LAYER_VARIANTS = [
+    { prefix: "뒤틀린", tint: "#a06bd8", line: "지층이 비틀려 광맥이 어긋나 있습니다" },
+    { prefix: "결정화된", tint: "#6fd8e8", line: "모든 것이 결정으로 굳어 있습니다" },
+    { prefix: "불타는", tint: "#ff8a4a", line: "바닥까지 열기가 올라옵니다" },
+    { prefix: "메아리치는", tint: "#8f9bff", line: "발소리가 몇 겹으로 돌아옵니다" },
+    { prefix: "정지된", tint: "#c8c8d8", line: "먼지조차 떨어지지 않습니다" }
   ];
 
   // 심연 등급 — 깊이 기록에 이름을 붙입니다. 등급에 닿으면 영구 보상이 붙습니다.
@@ -956,6 +1056,22 @@ window.DCM = window.DCM || {};
   D.riskNow = function () {
     return D.riskMeta((D.S && D.S.riskId) || "std");
   };
+  // 계약 이행의 흔적 — 목표를 달성한 계약마다 한 번씩 남는 인장 보상.
+  D.CONTRACT_SEALS = {
+    hard: { id: "hard", name: "험난의 인장", value: 0.02, fuel: 20, color: "#ffb060",
+      line: "광물 가치 +2% · 연료 +20 (영구)", short: "험난 800m 달성" },
+    deep: { id: "deep", name: "심연의 인장", value: 0.03, fuel: 30, color: "#d47bff",
+      line: "광물 가치 +3% · 연료 +30 (영구)", short: "심연 1100m 달성" }
+  };
+  // 계약을 못 채웠을 때 다음 원정 목표로 이어지는 재도전 문구.
+  D.contractRetry = function (risk, tripDepth) {
+    const remain = Math.max(0, risk.target - (tripDepth || 0));
+    return { label: risk.name + " 계약 재도전 — " + risk.target + "m", target: risk.target, remain: remain, type: "risk" };
+  };
+  // 계약별 BGM 무드 — 표준/험난/심연이 서로 다른 저음을 깝니다.
+  D.riskMood = function (id) {
+    return id === "hard" ? "abyss_hard" : id === "deep" ? "abyss_deep" : "abyss";
+  };
 
   // 심연 심도 곡선 — 300m(한 구간)마다 위험 밀도와 광물 가치가 함께 오릅니다.
   D.ABYSS_VALUE_STEP = 0.06;
@@ -973,12 +1089,22 @@ window.DCM = window.DCM || {};
     return Math.min(6, D.abyssCycle(depth));
   };
   // 그 깊이가 속한 심연 지층 — 승강구·HUD·안내가 같은 이름을 씁니다.
+  // 2000m 아래에서는 같은 지층이 '뒤틀린 함몰 지대'처럼 변주된 이름으로 돌아옵니다.
   D.abyssLayerAt = function (depth) {
     if (depth <= D.CORE_DEPTH) return D.ABYSS_LAYERS[0];
     const row = D.rowOfDepth(depth);
     const i = Math.max(0, Math.floor((row - D.BASE_H) / D.ABYSS_CHUNK));
-    return D.ABYSS_LAYERS[i % D.ABYSS_LAYERS.length];
+    const base = D.ABYSS_LAYERS[i % D.ABYSS_LAYERS.length];
+    const cyc = Math.floor(i / D.ABYSS_LAYERS.length);
+    if (cyc < 1) return base;
+    const v = D.ABYSS_LAYER_VARIANTS[(cyc - 1) % D.ABYSS_LAYER_VARIANTS.length];
+    return {
+      id: base.id, name: v.prefix + " " + base.name, desc: v.line, danger: base.danger,
+      ore: base.ore, color: base.color, note: base.note, variant: v
+    };
   };
+  // 순환 변주가 붙는 첫 깊이 — 안내·도감이 같은 숫자를 씁니다.
+  D.ABYSS_VARIANT_FROM = 2040;
   // 그 지층이 처음 놓이는 깊이 구간 — 도감·안내 카드가 같은 숫자를 씁니다.
   D.abyssLayerBand = function (i) {
     const a = D.depthOfRow(D.BASE_H + i * D.ABYSS_CHUNK);
@@ -1125,6 +1251,8 @@ window.DCM = window.DCM || {};
     { id: "abyss3", name: "나락의 눈", desc: "심연 800m에 닿았습니다" },
     { id: "abyss5", name: "심장 도둑", desc: "심연 1100m에 닿았습니다" },
     { id: "void20", name: "심연 수집가", desc: "심연 수정을 20개 캐냈습니다" },
+    { id: "frost10", name: "빙정 채집가", desc: "심연 빙정을 10개 캐냈습니다" },
+    { id: "myth5", name: "공허의 손", desc: "공허 정동을 5개 캐냈습니다" },
     { id: "abyss_relic4", name: "심연의 유물", desc: "심연 유물 4종을 모두 각성했습니다" },
     { id: "set_path", name: "탐사대의 유산", desc: "유물 세트 '탐사대의 유산'을 완성했습니다" },
     { id: "set_bulwark", name: "불굴의 선체", desc: "유물 세트 '불굴의 선체'를 완성했습니다" },
@@ -1250,7 +1378,10 @@ window.DCM = window.DCM || {};
     "심연에 들어가면 보급소에 심연 드릴·탱크·장갑이 열립니다.",
     "심연 등급에 닿으면 연료·선체 같은 영구 보상이 붙습니다.",
     "심연은 300m마다 더 위험해지고 광물 값도 6%씩 오릅니다.",
-    "같은 계열 유물 3종을 모으면 세트 효과가 발동합니다 — 도감 > 유물에서 확인하세요."
+    "같은 계열 유물 3종을 모으면 세트 효과가 발동합니다 — 도감 > 유물에서 확인하세요.",
+    "1500m 아래에서는 광맥이 희귀 광맥으로 무리 지어 나옵니다 — 한 번에 크게 벌 기회입니다.",
+    "험난·심연 계약 목표를 채우면 인장이 남아 광물 가치와 연료가 영구히 오릅니다.",
+    "계약을 못 채워도 괜찮습니다 — 다음 원정 목표가 그 계약의 재도전으로 이어집니다."
   ];
 
   // ── 업그레이드 표기 단일 소스 ─────────────────────────
@@ -1612,6 +1743,9 @@ window.DCM = window.DCM || {};
     const layer = D.ABYSS_LAYERS[layerIdx % D.ABYSS_LAYERS.length];
     const voidIdx = D.ORES.findIndex(o => o.id === "void");
     const emberIdx = D.ORES.findIndex(o => o.id === "ember");
+    const frostIdx = D.ORES.findIndex(o => o.id === "frost");
+    const mythIdx = D.ORES.findIndex(o => o.id === "myth");
+    const dBase = D.depthOfRow(r0);
     const spawns = [];
 
     for (let r = r0; r < H; r++) {
@@ -1775,6 +1909,21 @@ window.DCM = window.DCM || {};
       }
       // 깊은 순환일수록 광맥도 더 몰려 있습니다 — 값은 collect에서 심도 배율을 받습니다.
       blob(2 + tier, K.ORE, voidIdx);
+    }
+
+    // 지층 표기 광물 — 각 지층이 대표 광물을 조금 더 품고 있습니다(도감의 '지층별 광물'과 같은 정의).
+    const layerOre = (layer.ore && layer.ore[0]) ? D.ORES.findIndex(o => o.id === layer.ore[0]) : voidIdx;
+    if (layerOre >= 0) blob(2, K.ORE, layerOre);
+
+    // 심연 광물 확장 — 700m부터 심연 빙정, 1000m부터 공허 정동이 새로 나옵니다.
+    if (dBase >= 700) blob(2 + (dBase >= 900 ? 1 : 0), K.ORE, frostIdx);
+    if (dBase >= 1000) blob(1 + (dBase >= 1200 ? 1 : 0), K.ORE, mythIdx);
+
+    // 1500m 아래 반복감 완화 — 희귀 광맥이 무리 지어 나오고, 깊을수록 잎이 커집니다.
+    if (dBase >= 1400) {
+      const rareN = 1 + Math.min(3, Math.floor((dBase - 1400) / 300) + (layer.id === "vein" ? 1 : 0));
+      for (let i = 0; i < rareN; i++) blob(2, K.RICH, dBase >= 1000 ? mythIdx : frostIdx);
+      blob(2 + (tier >= 5 ? 1 : 0), K.ORE, dBase >= 1000 ? mythIdx : frostIdx);
     }
 
     // 심연 유물 금고 — 구간마다 2개, 심연 유물 4종이 순환합니다.
@@ -1967,18 +2116,28 @@ window.DCM = window.DCM || {};
       const arpDeep = [261.63, 311.13, 392, 311.13, 233.08, 293.66, 349.23, 293.66];
       const bassAbyss = [55, 55, 61.74, 61.74, 49, 49, 73.42, 73.42];
       const arpAbyss = [220, 261.63, 329.63, 261.63, 196, 233.08, 293.66, 246.94];
+      // 계약 변주 — 험난은 단단한 장3도, 심연은 반음 어긋난 불협으로 더 깊게 깔립니다.
+      const bassHard = [55, 55, 65.41, 65.41, 55, 55, 82.41, 82.41];
+      const arpHard = [220, 277.18, 329.63, 277.18, 220, 261.63, 329.63, 293.66];
+      const bassDeepC = [49, 49, 58.27, 58.27, 46.25, 46.25, 69.3, 69.3];
+      const arpDeepC = [196, 233.08, 311.13, 246.94, 185, 220, 277.18, 233.08];
+      const abyssMood = mood === "abyss" || mood === "abyss_hard" || mood === "abyss_deep";
+      const bassSet = abyssMood ? (mood === "abyss_deep" ? bassDeepC : mood === "abyss_hard" ? bassHard : bassAbyss) : (mood === "surface" ? bassSurf : bassDeep);
+      const arpSet = abyssMood ? (mood === "abyss_deep" ? arpDeepC : mood === "abyss_hard" ? arpHard : arpAbyss) : (mood === "surface" ? arpSurf : arpDeep);
+      const stepMs = abyssMood ? (mood === "abyss_deep" ? 330 : mood === "abyss_hard" ? 285 : 300) : 250;
       A._timer = setInterval(() => {
         if (!musicOn) return;
         const s = A._step++;
         const surf = mood === "surface";
-        const bass = (surf ? bassSurf : mood === "abyss" ? bassAbyss : bassDeep)[s % 8];
-        const arp = (surf ? arpSurf : mood === "abyss" ? arpAbyss : arpDeep)[s % 8];
+        const bass = bassSet[s % 8];
+        const arp = arpSet[s % 8];
         if (s % 2 === 0) tone(bass, 0.34, "triangle", 0.09, 1, mus);
         if (s % 2 === 1) tone(arp, 0.2, "square", 0.03, 1, mus);
         if (s % 8 === 4) tone(arp * 2, 0.3, "sine", 0.03, 1, mus);
         if (!surf && s % 4 === 0) noise(0.3, 0.02, 200, 0.4, "lowpass");
-        if (mood === "abyss" && s % 8 === 0) { tone(41.2, 1.4, "sine", 0.05, 1, mus); noise(0.9, 0.02, 120, 0.4, "lowpass"); }
-      }, mood === "abyss" ? 300 : 250);
+        if (abyssMood && s % 8 === 0) { tone(41.2, 1.4, "sine", 0.05, 1, mus); noise(0.9, 0.02, 120, 0.4, "lowpass"); }
+        if (mood === "abyss_deep" && s % 8 === 4) tone(38.9, 1.1, "sine", 0.04, 1, mus);
+      }, stepMs);
     },
     stopBgm() { if (A._timer) { clearInterval(A._timer); A._timer = null; } }
   };
@@ -3528,6 +3687,8 @@ window.DCM = window.DCM || {};
     abyssBest: 0, abyssLayer: null, relicFx: null, vents: [], saws: [],
     abyssBonus: { fuel: 0, hp: 0, drill: 0, value: 0 }, gradeRewards: {},
     riskId: "std", trip: null, bestTripGold: 0,
+    tripLog: [], contractSeals: {},
+    frostCount: 0, mythCount: 0,
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
     moveCd: 0, fallCd: 0,
@@ -3589,6 +3750,7 @@ window.DCM = window.DCM || {};
         relicsOwned: S.relicsOwned, abyssBest: S.abyssBest || 0,
         abyssBonus: S.abyssBonus || {}, gradeRewards: S.gradeRewards || {}, voidCount: S.voidCount || 0,
         riskId: S.riskId || "std", bestTripGold: S.bestTripGold || 0,
+        tripLog: (S.tripLog || []).slice(0, 10), contractSeals: S.contractSeals || {},
         muted: D.audio.isMuted(), music: D.audio.isMusicOn()
       }));
     } catch (e) {}
@@ -3617,6 +3779,8 @@ window.DCM = window.DCM || {};
       S.voidCount = m.voidCount || 0;
       S.riskId = m.riskId || "std";
       S.bestTripGold = m.bestTripGold || 0;
+      S.tripLog = Array.isArray(m.tripLog) ? m.tripLog.slice(0, 10) : [];
+      S.contractSeals = m.contractSeals || {};
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;
       if (m.muted) D.audio.setMute(true);
@@ -4192,6 +4356,14 @@ window.DCM = window.DCM || {};
       S.voidCount = (S.voidCount || 0) + ore.w;
       if (S.voidCount >= 20 && !S.ach.void20) { S.ach.void20 = true; D.ui.achieve("void20"); }
     }
+    if (ore.id === "frost") {
+      S.frostCount = (S.frostCount || 0) + ore.w;
+      if (S.frostCount >= 10 && !S.ach.frost10) { S.ach.frost10 = true; D.ui.achieve("frost10"); }
+    }
+    if (ore.id === "myth") {
+      S.mythCount = (S.mythCount || 0) + ore.w;
+      if (S.mythCount >= 5 && !S.ach.myth5) { S.ach.myth5 = true; D.ui.achieve("myth5"); }
+    }
     if (S.daily) {
       try {
         const k = "dcm_daily_best_" + D.dailySeed();
@@ -4222,8 +4394,9 @@ window.DCM = window.DCM || {};
     if (rich) {
       S.richCount = (S.richCount || 0) + 1;
       if (S.richCount >= 10 && !S.ach.rich10) { S.ach.rich10 = true; D.ui.achieve("rich10"); }
-      floatText(tc, tr - 0.6, "황금 광맥 +" + val, "#ffe08a", 16);
-      burst(tc, tr, 12, "#ffd76a", "spark", 3);
+      const rare = D.depthOfRow(tr) >= 1400;
+      floatText(tc, tr - 0.6, (rare ? "희귀 광맥 +" : "황금 광맥 +") + val, rare ? "#ffb0f0" : "#ffe08a", 16);
+      burst(tc, tr, 12, rare ? "#ff8ad8" : "#ffd76a", "spark", 3);
       S.pod.magnet = 1;
     } else if (mult > 1) {
       floatText(tc, tr + 0.1, ore.name + " ×" + mult.toFixed(1), "#ffe08a", 14);
@@ -4273,7 +4446,8 @@ window.DCM = window.DCM || {};
     const bNow = D.biomeAt(d);
     if (S._biome !== bNow.id) {
       if (S._biome && d > 0) {
-        toast(bNow.name + " · " + d + "m", "info", "biome");
+        // 지층 이름은 고정 HUD 칩이 이미 보여 줍니다 — 토스트를 쌓지 않고 칩을 짧게 점멸.
+        if (D.ui.biomeFlash) D.ui.biomeFlash();
         D.audio.warn();
       }
       S._biome = bNow.id;
@@ -4327,14 +4501,16 @@ window.DCM = window.DCM || {};
           D.saveMeta();
           D.ui.syncHud();
         } else if (d > D.CORE_DEPTH + 2) {
-          toast("심연 " + gr.tag + " · " + gr.name + " — " + d + "m", "good", "grade");
+          // 등급 통과만으로는 토스트를 쓰지 않습니다 — HUD 등급 칩을 점멸시킵니다.
+          if (D.ui.gradeFlash) D.ui.gradeFlash();
           D.audio.warn();
         }
       }
-      // 심연에서는 더 낮고 느린 BGM
-      if (D.audio._mood !== "abyss") D.audio.bgm("abyss");
-    } else if (d > 0 && D.audio._mood === "abyss") {
-      D.audio.bgm(d > D.CORE_DEPTH ? "abyss" : "cave");
+      // 심연에서는 계약별로 다른 낮고 느린 BGM
+      const mood = D.riskMood(S.riskId);
+      if (D.audio._mood !== mood) D.audio.bgm(mood);
+    } else if (d > 0 && D.audio._mood && D.audio._mood.indexOf("abyss") === 0) {
+      D.audio.bgm(d > D.CORE_DEPTH ? D.riskMood(S.riskId) : "cave");
     }
     if (d < S.deepest) { /* descending back */ }
     D.ui.syncHud();
@@ -4802,23 +4978,42 @@ window.DCM = window.DCM || {};
           const tripDepth = tr ? Math.max(tr.maxDepth || 0, S.depth || 0) : (S.deepest || 0);
           const goal = tr ? (tr.doneGoal || tr.goal) : null;
           const goalOk = tr ? (!!tr.doneGoal || goalDone(tr.goal, tr.maxDepth || 0)) : false;
-          const next = nextGoal();
           const risk = D.riskMeta(tr ? tr.riskId : (S.riskId || "std"));
+          // 계약은 심연 원정에서만 효력을 가집니다 — 짧은 지상 원정에 '미달'을 붙이지 않습니다.
+          const riskInPlay = tripDepth > D.CORE_DEPTH;
+          const riskOk = riskInPlay && tripDepth >= risk.target;
+          // 계약 인장 — 목표를 채운 계약마다 한 번만 남는 영구 보상.
+          S.contractSeals = S.contractSeals || {};
+          let seal = null;
+          const sealDef = D.CONTRACT_SEALS[risk.id];
+          if (riskOk && sealDef && !S.contractSeals[risk.id]) {
+            S.contractSeals[risk.id] = true;
+            const ab = S.abyssBonus || (S.abyssBonus = { fuel: 0, hp: 0, drill: 0, value: 0 });
+            ab.value = (ab.value || 0) + sealDef.value;
+            ab.fuel = (ab.fuel || 0) + sealDef.fuel;
+            const st2 = D.statsFor();
+            S.maxFuel = Math.round(st2.maxFuel * (S.mods.fuel || 1));
+            if (S.pod) { S.pod.maxHp = st2.maxHp; S.pod.hp = Math.min(st2.maxHp, S.pod.hp); }
+            seal = sealDef;
+          }
+          // 목표를 못 채웠으면 다음 원정 목표가 그 계약의 재도전으로 이어집니다.
+          const next = (!riskInPlay || riskOk) ? nextGoal() : D.contractRetry(risk, tripDepth);
           S.tripSummary = {
             t: 7.2, gold: S.saleTotal || 0, count: S.saleCount || 0, depth: tripDepth,
+            compact: tripDepth <= 50,
             bonus: D.abyssValuePct(tripDepth), combo: S.combo.best || 1, comboN: S.combo.bestN || 0,
             fuel: Math.round((tr && tr.fuelUsed) || 0),
             goal: goal ? { label: goal.label, ok: goalOk, type: goal.type } : null,
-            risk: { id: risk.id, name: risk.name, tag: risk.tag, target: risk.target, ok: tripDepth >= risk.target, color: risk.color },
+            risk: { id: risk.id, name: risk.name, tag: risk.tag, target: risk.target, ok: riskOk, color: risk.color, inPlay: riskInPlay },
+            seal: seal ? { id: seal.id, name: seal.name, line: seal.line, color: seal.color } : null,
             record: false,
             next: { label: next.label, remain: Math.max(0, (next.target || 0) - tripDepth), target: next.target || 0, type: next.type }
           };
           if (tr) tr.active = false;
           // 계약 이행 업적 — 서명한 계약의 목표 깊이에 닿았을 때 한 번만.
-          const rs = S.tripSummary.risk;
-          if (rs && rs.ok) {
-            if (rs.id === "hard" && !S.ach.contract_hard) { S.ach.contract_hard = true; D.ui.achieve("contract_hard"); }
-            if (rs.id === "deep" && !S.ach.contract_deep) { S.ach.contract_deep = true; D.ui.achieve("contract_deep"); }
+          if (riskOk) {
+            if (risk.id === "hard" && !S.ach.contract_hard) { S.ach.contract_hard = true; D.ui.achieve("contract_hard"); }
+            if (risk.id === "deep" && !S.ach.contract_deep) { S.ach.contract_deep = true; D.ui.achieve("contract_deep"); }
           }
           // 한 원정 최고 정산 기록 — 이전 기록이 있을 때만 '경신'으로 표시합니다.
           const prevBest = S.bestTripGold || 0;
@@ -4829,10 +5024,16 @@ window.DCM = window.DCM || {};
               if (!S.ach.trip_best) { S.ach.trip_best = true; D.ui.achieve("trip_best"); }
             }
           }
+          // 원정 연대기 — 최근 10회의 깊이·정산·계약·시각을 남깁니다.
+          S.tripLog = [{ d: tripDepth, g: S.tripSummary.gold || 0, r: risk.id, ok: riskOk, at: Date.now() }]
+            .concat(S.tripLog || []).slice(0, 10);
+          S.tripSummary.recent = S.tripLog.length;
+          S.tripSummary.best = S.bestTripGold || 0;
           S.trips = (S.trips || 0) + 1;
           if (S.daily) saveDailyRecord(S.saleTotal || 0);
           D.saveMeta();
           D.ui.syncAll();
+          if (seal && D.ui.sealBanner) D.ui.sealBanner(seal);
         }
       }
     }
@@ -5358,6 +5559,7 @@ window.DCM = window.DCM || {};
     el.fuelFill = $("#gFuel .g-fill"); el.fuelVal = $("#gFuel .g-val");
     el.hullFill = $("#gHull .g-fill"); el.hullVal = $("#gHull .g-val");
     el.gold = $("#goldNum"); el.depth = $("#depthNum"); el.biome = $("#biomeName");
+    el.depthTag = $("#depthTag");
     el.railPod = $("#railPod"); el.railMarks = $("#railMarks");
     el.cargoNum = $("#cargoNum"); el.cargoVal = $("#cargoVal"); el.cargoSlots = $("#cargoSlots");
     el.toasts = $("#toasts"); el.objective = $("#objective");
@@ -5365,7 +5567,11 @@ window.DCM = window.DCM || {};
     el.comboChip = $("#comboChip");
     el.shopBtn = $("#btnShop");
     el.tripChip = $("#tripChip");
-    if (el.tripChip) el.tripChip.onclick = () => { if (S.tripSummary) { S.tripSummary.t = 0; UI.syncHud(); } };
+    if (el.tripChip) el.tripChip.onclick = e => {
+      const log = e.target.closest && e.target.closest("[data-tclog]");
+      if (log) { e.stopPropagation(); UI.openChronicle(); return; }
+      if (S.tripSummary) { S.tripSummary.t = 0; UI.syncHud(); }
+    };
     el.hint = $("#hintFirst");
     el.rail = $(".depth-rail");
     el.railBands = $("#railBands");
@@ -5419,7 +5625,7 @@ window.DCM = window.DCM || {};
   }
 
   // ── 화면 전환 ────────────────────────────────────────
-  const SCREENS = { title: "#scrTitle", shop: "#scrShop", codex: "#scrCodex", pause: "#scrPause", rescue: "#scrRescue", ending: "#scrEnding", daily: "#scrDaily", lift: "#scrLift", abyss: "#scrAbyss" };
+  const SCREENS = { title: "#scrTitle", shop: "#scrShop", codex: "#scrCodex", pause: "#scrPause", rescue: "#scrRescue", ending: "#scrEnding", daily: "#scrDaily", lift: "#scrLift", abyss: "#scrAbyss", chronicle: "#scrChronicle" };
   UI.showScreen = function (name) {
     Object.keys(SCREENS).forEach(k => $(SCREENS[k]).classList.toggle("on", k === name));
     el.hud.classList.toggle("hidden", !(name === "game" || name === "shop" || name === "pause" || name === "codex" || name === "daily"));
@@ -5433,6 +5639,7 @@ window.DCM = window.DCM || {};
     if (name === "daily") renderDaily();
     if (name === "lift") renderLift(UI.liftAt);
     if (name === "abyss") renderAbyssIntro();
+    if (name === "chronicle") UI.renderChronicle();
     UI.screen = name;
   };
 
@@ -5551,6 +5758,10 @@ window.DCM = window.DCM || {};
         const which = b.dataset.close;
         if (which === "codex" && UI.codexFrom === "title") { UI.showScreen("title"); return; }
         if (which === "abyss" && UI.abyssFrom === "ending") { UI.showScreen("ending"); return; }
+        if (which === "chronicle") {
+          if (UI.chronFrom === "pause") { S.paused = true; UI.showScreen("pause"); return; }
+          S.paused = false; UI.showScreen("game"); return;
+        }
         S.paused = false;
         UI.showScreen("game");
       };
@@ -5577,7 +5788,9 @@ window.DCM = window.DCM || {};
       UI.openLift(D.pod && S.pod.y > D.SKY - 1 ? Math.round(D.podDepth()) : 0);
     };
     $("#btnPauseSound").onclick = () => { D.audio.setMute(!D.audio.isMuted()); syncSoundLabels(); };
-    $("#btnPauseMusic").onclick = () => { D.audio.setMusic(!D.audio.isMusicOn()); if (D.audio.isMusicOn()) D.audio.bgm(S.pod.y > D.SKY ? "cave" : "surface"); syncSoundLabels(); };
+    $("#btnPauseMusic").onclick = () => { D.audio.setMusic(!D.audio.isMusicOn()); if (D.audio.isMusicOn()) D.audio.bgm(S.pod.y > D.SKY ? (D.podDepth() > D.CORE_DEPTH ? D.riskMood(S.riskId) : "cave") : "surface"); syncSoundLabels(); };
+    const btnLog = $("#btnPauseLog");
+    if (btnLog) btnLog.onclick = () => UI.openChronicle();
     $("#btnAbandon").onclick = () => {
       D.clearSavedRun();
       S.paused = false;
@@ -5599,6 +5812,16 @@ window.DCM = window.DCM || {};
       UI.codexTab = t.dataset.tab;
       $$("#codexTabs .tab").forEach(x => x.classList.toggle("on", x === t));
       renderCodex(UI.codexTab);
+    });
+
+    // 심연 안내 탭 — 지층·승강구·등급을 한 번에 하나씩만 보여 줍니다.
+    const abTabs = $("#abyssTabs");
+    if (abTabs) abTabs.addEventListener("click", e => {
+      const t = e.target.closest("[data-ab]");
+      if (!t) return;
+      D.audio.click();
+      abTab = t.dataset.ab;
+      renderAbyssIntro();
     });
 
     // 엔딩
@@ -5744,6 +5967,16 @@ window.DCM = window.DCM || {};
     el.depth.textContent = Math.round(d);
     const abyss = d > D.CORE_DEPTH;
     el.biome.textContent = abyss ? "심연 " + D.abyssGrade(d).tag + " · " + D.abyssLayerAt(d).name : D.biomeAt(d).name;
+    if (el.depthTag) {
+      if (abyss) {
+        const rk = D.riskNow();
+        el.depthTag.innerHTML = '<u style="background:' + rk.color + '"></u>' + rk.name + ' · 광물 +' + D.abyssValuePct(d) + '%';
+        el.depthTag.classList.remove("hidden");
+        el.depthTag.style.setProperty("--rc", rk.color);
+      } else {
+        el.depthTag.classList.add("hidden");
+      }
+    }
     if (el.rail) el.rail.classList.toggle("abyss", abyss);
     if (UI.setRailMode) UI.setRailMode(abyss ? "abyss" : "mines");
     el.railPod.style.top = (abyss
@@ -5762,17 +5995,24 @@ window.DCM = window.DCM || {};
         const ts = S.tripSummary;
         const g = ts.goal;
         const r = ts.risk;
+        const gold = (ts.gold || 0).toLocaleString("ko-KR");
+        const compact = !!ts.compact;
+        el.tripChip.className = "trip-chip" + (compact ? " compact" : "") + (ts.seal ? " sealed" : "");
         el.tripChip.innerHTML =
-          '<div class="tc-head"><span>원정 정산</span><b>' + ts.depth + 'm</b><em>광물 ' + ts.count + '개</em>' + (ts.record ? '<i class="tc-rec">최고 정산</i>' : '') + '</div>' +
-          '<div class="tc-grid">' +
-            '<div><span>판매</span><b>+' + ts.gold.toLocaleString("ko-KR") + ' G</b><i>' + (ts.bonus > 0 ? "심도 +" + ts.bonus + "%" : "심도 보정 없음") + '</i></div>' +
-            '<div><span>최고 연쇄</span><b>×' + ts.combo.toFixed(1) + '</b><i>' + (ts.comboN || 0) + '연쇄</i></div>' +
-            '<div><span>연료</span><b>' + ts.fuel + ' L</b><i>이번 원정</i></div>' +
-            '<div><span>순이익</span><b>+' + ts.gold.toLocaleString("ko-KR") + ' G</b><i>무상 보급</i></div>' +
-          '</div>' +
-          (g ? '<div class="tc-line goal">이번 목표 — ' + g.label + ' <b class="' + (g.ok ? "ok" : "no") + '">' + (g.ok ? "달성" : "미달") + '</b></div>' : '') +
-          (r ? '<div class="tc-line risk"><i style="background:' + r.color + '"></i>' + r.tag + ' · ' + r.target + 'm <b class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "달성" : "미달") + '</b></div>' : '') +
-          '<div class="tc-line next">다음 목표 — ' + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 해금' : '')) + '</div>';
+          '<div class="tc-head"><span>원정 정산</span><b>' + ts.depth + 'm</b><em>광물 ' + ts.count + '개</em>' + (ts.record ? '<i class="tc-rec">최고 정산</i>' : '') + '<button class="tc-x" aria-label="닫기">✕</button></div>' +
+          (compact
+            ? '<div class="tc-mini"><span>판매</span><b>+' + gold + ' G</b><i>연료 ' + ts.fuel + ' L</i>' + (r && r.inPlay ? '<i>' + r.name + ' ' + (r.ok ? "달성" : "미달") + '</i>' : '') + '</div>'
+            : '<div class="tc-grid">' +
+                '<div><span>판매</span><b>+' + gold + ' G</b><i>' + (ts.bonus > 0 ? "심도 +" + ts.bonus + "%" : "심도 보정 없음") + '</i></div>' +
+                '<div><span>최고 연쇄</span><b>×' + ts.combo.toFixed(1) + '</b><i>' + (ts.comboN || 0) + '연쇄</i></div>' +
+                '<div><span>연료</span><b>' + ts.fuel + ' L</b><i>이번 원정</i></div>' +
+                '<div><span>순이익</span><b>+' + gold + ' G</b><i>무상 보급</i></div>' +
+              '</div>') +
+          (g && (!compact || g.ok) ? '<div class="tc-line goal">이번 목표 — ' + g.label + ' <b class="' + (g.ok ? "ok" : "no") + '">' + (g.ok ? "달성" : "미달") + '</b></div>' : '') +
+          (r && r.inPlay ? '<div class="tc-line risk"' + (compact ? ' style="padding-top:2px"' : '') + '><i style="background:' + r.color + '"></i>' + r.tag + ' · ' + r.target + 'm <b class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "달성" : "미달") + '</b></div>' : '') +
+          (ts.seal ? '<div class="tc-line seal" style="--rc:' + ts.seal.color + '"><em class="tc-seal"></em>' + ts.seal.name + ' 획득 — ' + ts.seal.line + '</div>' : '') +
+          '<div class="tc-line next">' + (r && r.inPlay && !r.ok ? '다음 원정 — ' : '다음 목표 — ') + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 해금' : '')) + '</div>' +
+          '<div class="tc-foot"><span>지난 원정 ' + (ts.recent || 0) + '회</span><span>최고 정산 ' + (ts.best || 0).toLocaleString("ko-KR") + ' G</span><button class="tc-log" data-tclog="1">연대기</button></div>';
         el.tripChip.classList.remove("hidden");
         if (el.hud) el.hud.classList.add("reporting");
       } else {
@@ -5801,7 +6041,7 @@ window.DCM = window.DCM || {};
         const pr = D.abyssProgress(d);
         txt = pr.next
           ? "심연 " + pr.next.tag + " " + pr.next.name + "까지 " + Math.max(0, pr.next.min - d) + "m · " + (pr.next.rewText || "")
-          : "심연 VI · 최심부 — 광물 가치 +" + D.abyssValuePct(d) + "%";
+          : "최심부 — 승강구로 돌아가 정산하세요";
       }
       el.objective.textContent = txt;
       el.objective.classList.toggle("gone", !txt || (!surf && !full && S.time > 26 && d <= D.CORE_DEPTH));
@@ -5856,28 +6096,78 @@ window.DCM = window.DCM || {};
     d._t2 = setTimeout(() => d.remove(), 2500);
   }
 
-  // 토스트 — key가 같은 줄은 새로 쌓지 않고 내용만 갱신하고, 화면에는 최대 두 줄만 남깁니다.
-  UI.toast = function (text, kind, key) {
+  // 토스트 — 화면에는 한 줄만 쌓입니다(지층·깊이 안내는 고정 HUD가 맡습니다).
+  // 같은 key는 새 줄을 만들지 않고 내용만 갈아 끼우고, 업적 같은 good 소식은 앞으로 당깁니다.
+  const toastQ = [];
+  let toastCur = null, toastT1 = 0, toastT2 = 0;
+  function showToast(text, kind, key) {
     if (!el.toasts) return;
-    if (key) {
-      const same = el.toasts.querySelector('[data-key="' + key + '"]');
-      if (same) {
-        same.textContent = text;
-        same.className = "toast " + (kind || "");
-        armToast(same);
-        return;
-      }
-    }
-    // 같은 문구가 이미 떠 있으면 새 줄을 만들지 않고 수명만 늘립니다.
-    const dup = Array.prototype.find.call(el.toasts.children, c => c.textContent === text);
-    if (dup) { dup.className = "toast " + (kind || ""); armToast(dup); return; }
+    clearTimeout(toastT1); clearTimeout(toastT2);
+    el.toasts.innerHTML = "";
     const d = document.createElement("div");
-    d.className = "toast " + (kind || "");
+    d.className = "toast one " + (kind || "");
     d.textContent = text;
     if (key) d.dataset.key = key;
     el.toasts.appendChild(d);
-    armToast(d);
-    while (el.toasts.children.length > 2) el.toasts.firstChild.remove();
+    toastCur = d;
+    const life = kind === "good" ? 2200 : 1850;
+    toastT1 = setTimeout(() => { d.style.transition = "opacity .35s"; d.style.opacity = "0"; }, life);
+    toastT2 = setTimeout(() => { d.remove(); if (toastCur === d) toastCur = null; nextToast(); }, life + 420);
+  }
+  function nextToast() {
+    if (toastCur || !toastQ.length) return;
+    const t = toastQ.shift();
+    showToast(t.text, t.kind, t.key);
+  }
+  UI.toast = function (text, kind, key) {
+    if (!el.toasts) return;
+    if (toastCur && toastCur.isConnected) {
+      if ((key && toastCur.dataset.key === key) || toastCur.textContent === text) { showToast(text, kind, key); return; }
+      if (kind === "good") {
+        // 급한 소식이 앞으로 나올 때, 밀려난 줄은 지우지 않고 뒤에 다시 세웁니다.
+        if (toastQ.length < 3) toastQ.unshift({ text: toastCur.textContent, kind: (toastCur.className.split(" ")[2] || "info"), key: toastCur.dataset.key });
+        showToast(text, kind, key);
+        return;
+      }
+      if (toastQ.length < 3) toastQ.push({ text: text, kind: kind, key: key });
+      return;
+    }
+    showToast(text, kind, key);
+  };
+
+  // 지층·등급이 바뀌면 고정 HUD 칩을 짧게 밝힙니다 — 토스트를 대신합니다.
+  UI.biomeFlash = function () {
+    const c = document.querySelector(".depth-chip");
+    if (!c) return;
+    c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+    clearTimeout(UI._bioT); UI._bioT = setTimeout(() => c.classList.remove("flash"), 950);
+  };
+  UI.gradeFlash = function () {
+    const c = document.querySelector(".depth-chip");
+    if (!c) return;
+    c.classList.remove("grade-flash"); void c.offsetWidth; c.classList.add("grade-flash");
+    clearTimeout(UI._grT); UI._grT = setTimeout(() => c.classList.remove("grade-flash"), 1400);
+  };
+
+  // 계약 인장 획득 배너 — 유물 배너와 같은 자리, 계약 색으로.
+  UI.sealBanner = function (seal) {
+    const b = $("#sealBanner");
+    if (!b || !seal) return;
+    b.style.setProperty("--rc", seal.color);
+    const n = b.querySelector(".rb-name");
+    const l = b.querySelector(".rb-line");
+    if (n) n.textContent = seal.name;
+    if (l) l.textContent = seal.line;
+    b.classList.remove("hidden");
+    b.classList.remove("show");
+    void b.offsetWidth;
+    b.classList.add("show");
+    if (el.toasts) el.toasts.classList.add("muted");
+    clearTimeout(UI._slT);
+    UI._slT = setTimeout(() => {
+      b.classList.remove("show"); b.classList.add("hidden");
+      if (el.toasts) el.toasts.classList.remove("muted");
+    }, 2600);
   };
 
   UI.achieve = function (id) {
@@ -6055,13 +6345,14 @@ window.DCM = window.DCM || {};
           '<div><div class="cx-name">' + b.from + "~" + b.to + "m · " + (got ? b.name : "미탐사 지층") + '</div>' +
           '<div class="cx-desc">' + (got ? b.name + " — 이곳의 광맥을 기록했습니다." : "아직 도달하지 못했습니다") + '</div></div></div>';
       }).join("") + '</div>' +
-        '<div class="cx-sub">심연 지층 · 500m 아래 · 300m마다 순환</div>' +
+        '<div class="cx-sub">심연 지층 · 500m 아래 · 300m마다 순환 · 2000m 아래는 변주 지층</div>' +
         '<div class="cx-grid">' + D.ABYSS_LAYERS.map((l, i) => {
           const got = S.codex.abyss && S.codex.abyss[l.id];
+          const ores = (l.ore || []).map(id => (D.ORES.find(o => o.id === id) || {}).name).filter(Boolean).join(" · ");
           return '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
-            '<span class="cx-art" style="background:' + abyssCol[i % abyssCol.length] + '"></span>' +
+            '<span class="cx-art" style="background:' + (l.color || abyssCol[i % abyssCol.length]) + '"></span>' +
             '<div><div class="cx-name">' + D.abyssLayerBand(i) + ' · ' + (got ? l.name : "미탐사 지층") + '</div>' +
-            '<div class="cx-desc">' + (got ? l.desc + " · 위험: " + l.danger : "아직 도달하지 못했습니다") + '</div></div></div>';
+            '<div class="cx-desc">' + (got ? l.desc + " · 위험: " + l.danger + " · 광물: " + ores : "아직 도달하지 못했습니다") + '</div></div></div>';
         }).join("") + '</div>';
     } else {
       const got = D.ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
@@ -6124,14 +6415,52 @@ window.DCM = window.DCM || {};
     }
   }
 
+  // ── 원정 연대기 ─────────────────────────────────────
+  function fmtWhen(t) {
+    const d = new Date(t || Date.now());
+    const p = n => (n < 10 ? "0" + n : "" + n);
+    return (d.getMonth() + 1) + "." + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  UI.renderChronicle = function () {
+    const box = $("#chronList");
+    if (!box) return;
+    const log = S.tripLog || [];
+    const best = S.bestTripGold || 0;
+    const sub = $("#chronSub");
+    if (sub) sub.textContent = log.length ? "최근 " + log.length + "회 · 최고 정산 " + best.toLocaleString("ko-KR") + " G" : "아직 기록이 없습니다";
+    if (!log.length) {
+      box.innerHTML = '<p class="chron-empty">지상으로 돌아와 광물을 정산하면 첫 기록이 남습니다.</p>';
+      return;
+    }
+    box.innerHTML = log.map((e, i) => {
+      const r = D.riskMeta(e.r || "std");
+      const top = Math.max.apply(null, [S.bestTripGold || 0].concat(log.map(x => x.g || 0)));
+      const rec = (e.g || 0) > 0 && (e.g || 0) === top;
+      return '<div class="chron-row' + (i === 0 ? " now" : "") + '">' +
+        '<span class="chr-when">' + fmtWhen(e.at) + '</span>' +
+        '<span class="chr-depth"><b>' + (e.d || 0) + '</b>m</span>' +
+        '<span class="chr-gold">+' + (e.g || 0).toLocaleString("ko-KR") + ' G' + (rec ? '<i>최고</i>' : '') + '</span>' +
+        '<span class="chr-risk" style="--rc:' + r.color + '"><i></i>' + r.name + (e.ok ? " 달성" : " 미달") + '</span>' +
+        '</div>';
+    }).join("");
+  };
+  UI.openChronicle = function () {
+    if (S.tripSummary) { S.tripSummary.t = 0; UI.syncHud(); }
+    UI.chronFrom = (UI.screen === "game") ? "game" : "pause";
+    S.paused = true;
+    D.audio.click();
+    UI.showScreen("chronicle");
+  };
+
   // ── 심연 계약(위험 등급) ─────────────────────────────
   // 진입 전에 고르는 위험 등급 — 광물 가치·위험 밀도·목표가 함께 바뀝니다.
   function riskChipsHTML() {
     const cur = S.riskId || "std";
-    return '<div class="rk-head">심연 계약 <span>이번 원정의 위험 등급</span></div><div class="rk-chips">' +
+    return '<div class="rk-head">심연 계약 <span>목표와 광물 값이 다릅니다 — 하나를 고르세요</span></div><div class="rk-chips">' +
       D.ABYSS_RISKS.map(r =>
         '<button class="rk-chip' + (r.id === cur ? " on" : "") + '" data-risk="' + r.id + '" style="--rc:' + r.color + '">' +
-        '<b>' + r.name + '</b><span>' + r.desc + '</span><em>목표 ' + r.target + 'm</em></button>'
+        '<b>' + r.name + '</b><span>' + r.desc + '</span><em>목표 ' + r.target + 'm</em>' +
+        '<u class="rk-pick">' + (r.id === cur ? "✓ 선택됨" : "선택") + '</u></button>'
       ).join("") + '</div>';
   }
   UI.renderRisk = function () {
@@ -6150,37 +6479,47 @@ window.DCM = window.DCM || {};
     if (D.audio && D.audio.click) D.audio.click();
     if (S.screen === "lift") S.paused = true;
     UI.renderRisk();
+    // 고른 계약의 BGM 변주로 바로 바꿉니다(심연에 있을 때만).
+    if (S.pod && D.podDepth() > D.CORE_DEPTH) D.audio.bgm(D.riskMood(id));
+    const go = $("#btnAbyssGo");
+    if (go) go.textContent = r.name + " 계약으로 내려간다";
     UI.toast(r.tag + " — " + r.desc + " · 목표 " + r.target + "m", "info", "risk");
   };
 
   // ── 심연 안내/진입 ─────────────────────────────────
-  function renderAbyssIntro() {
-    UI.renderRisk();
-    const box = $("#abyssLayers");
-    if (box) {
-      const colors = ["#c9a56e", "#9a6bff", "#ff7a2a", "#d47bff", "#8fa8b8"];
-      box.innerHTML = D.ABYSS_LAYERS.map((l, i) =>
-        '<div class="ab-layer"><i style="background:' + colors[i % colors.length] + '"></i>' +
-        '<div><b>' + (i + 1) + '구간 · ' + l.name + '</b><span>' + l.desc + ' · 위험: ' + l.danger + '</span></div></div>'
-      ).join("");
-    }
-    const lbox = $("#abyssLifts");
-    if (lbox) {
+  // 첫 화면은 계약 3버튼 → 자세한 지층·승강구·등급은 탭으로 나눠 빽빽함을 덜었습니다.
+  let abTab = "layer";
+  function abTabBody() {
+    if (abTab === "lift") {
       const lifts = D.LIFTS.filter(l => l.abyss);
-      lbox.innerHTML = '<div class="al-head">심연 승강구 · 한 번 찾으면 바로 오르내립니다</div><div class="al-rows">' +
+      return '<div class="al-head">한 번 찾으면 바로 오르내립니다</div><div class="al-rows">' +
         lifts.map(l => {
           const on = S.unlocked && S.unlocked[l.depth];
           return '<span class="al-chip' + (on ? " on" : "") + '">' + l.depth + 'm · ' + D.abyssLayerAt(l.depth).name + (on ? " · 해금" : "") + '</span>';
         }).join("") + '</div>';
     }
-    const gbox = $("#abyssGrades");
-    if (gbox) {
+    if (abTab === "grade") {
       const best = S.abyssBest || 0;
-      gbox.innerHTML = D.ABYSS_GRADES.map(g =>
+      return '<div class="abyss-grades">' + D.ABYSS_GRADES.map(g =>
         '<div class="ab-grade' + (best >= g.min ? " on" : "") + '">' +
         '<b>' + g.tag + '</b><span>' + g.min + 'm</span><em>' + (g.rewText || g.name) + '</em></div>'
-      ).join("");
+      ).join("") + '</div>';
     }
+    return '<div class="abyss-layers">' + D.ABYSS_LAYERS.map((l, i) => {
+      const ores = (l.ore || []).slice(0, 2).map(id => (D.ORES.find(o => o.id === id) || {}).name).filter(Boolean).join(" · ");
+      return '<div class="ab-layer"><i style="background:' + l.color + '"></i>' +
+        '<b>' + (i + 1) + '구간 · ' + l.name + '</b>' +
+        '<span>' + l.danger + ' · ' + ores + '</span></div>';
+    }).join("") + '</div>';
+  }
+  function renderAbyssIntro() {
+    UI.renderRisk();
+    const tabs = $("#abyssTabs");
+    if (tabs) tabs.querySelectorAll("[data-ab]").forEach(b => b.classList.toggle("on", b.dataset.ab === abTab));
+    const body = $("#abyssTabBody");
+    if (body) body.innerHTML = abTabBody();
+    const go = $("#btnAbyssGo");
+    if (go) go.textContent = D.riskNow().name + " 계약으로 내려간다";
   }
   UI.renderAbyssIntro = renderAbyssIntro;
 
@@ -6194,7 +6533,7 @@ window.DCM = window.DCM || {};
     S.beacons = S.beaconMax || 1;
     D.ensureAbyss();
     if (D.snapCam) D.snapCam();
-    D.audio.bgm("abyss");
+    D.audio.bgm(D.riskMood(S.riskId));
     UI.showScreen("game");
     UI.syncAll();
     UI.toast("심연이 열렸습니다 — 정비 완료, 아래로 내려가세요", "good");

@@ -34,6 +34,8 @@ window.DCM = window.DCM || {};
     abyssBest: 0, abyssLayer: null, relicFx: null, vents: [], saws: [],
     abyssBonus: { fuel: 0, hp: 0, drill: 0, value: 0 }, gradeRewards: {},
     riskId: "std", trip: null, bestTripGold: 0,
+    tripLog: [], contractSeals: {},
+    frostCount: 0, mythCount: 0,
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
     moveCd: 0, fallCd: 0,
@@ -95,6 +97,7 @@ window.DCM = window.DCM || {};
         relicsOwned: S.relicsOwned, abyssBest: S.abyssBest || 0,
         abyssBonus: S.abyssBonus || {}, gradeRewards: S.gradeRewards || {}, voidCount: S.voidCount || 0,
         riskId: S.riskId || "std", bestTripGold: S.bestTripGold || 0,
+        tripLog: (S.tripLog || []).slice(0, 10), contractSeals: S.contractSeals || {},
         muted: D.audio.isMuted(), music: D.audio.isMusicOn()
       }));
     } catch (e) {}
@@ -123,6 +126,8 @@ window.DCM = window.DCM || {};
       S.voidCount = m.voidCount || 0;
       S.riskId = m.riskId || "std";
       S.bestTripGold = m.bestTripGold || 0;
+      S.tripLog = Array.isArray(m.tripLog) ? m.tripLog.slice(0, 10) : [];
+      S.contractSeals = m.contractSeals || {};
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;
       if (m.muted) D.audio.setMute(true);
@@ -698,6 +703,14 @@ window.DCM = window.DCM || {};
       S.voidCount = (S.voidCount || 0) + ore.w;
       if (S.voidCount >= 20 && !S.ach.void20) { S.ach.void20 = true; D.ui.achieve("void20"); }
     }
+    if (ore.id === "frost") {
+      S.frostCount = (S.frostCount || 0) + ore.w;
+      if (S.frostCount >= 10 && !S.ach.frost10) { S.ach.frost10 = true; D.ui.achieve("frost10"); }
+    }
+    if (ore.id === "myth") {
+      S.mythCount = (S.mythCount || 0) + ore.w;
+      if (S.mythCount >= 5 && !S.ach.myth5) { S.ach.myth5 = true; D.ui.achieve("myth5"); }
+    }
     if (S.daily) {
       try {
         const k = "dcm_daily_best_" + D.dailySeed();
@@ -728,8 +741,9 @@ window.DCM = window.DCM || {};
     if (rich) {
       S.richCount = (S.richCount || 0) + 1;
       if (S.richCount >= 10 && !S.ach.rich10) { S.ach.rich10 = true; D.ui.achieve("rich10"); }
-      floatText(tc, tr - 0.6, "황금 광맥 +" + val, "#ffe08a", 16);
-      burst(tc, tr, 12, "#ffd76a", "spark", 3);
+      const rare = D.depthOfRow(tr) >= 1400;
+      floatText(tc, tr - 0.6, (rare ? "희귀 광맥 +" : "황금 광맥 +") + val, rare ? "#ffb0f0" : "#ffe08a", 16);
+      burst(tc, tr, 12, rare ? "#ff8ad8" : "#ffd76a", "spark", 3);
       S.pod.magnet = 1;
     } else if (mult > 1) {
       floatText(tc, tr + 0.1, ore.name + " ×" + mult.toFixed(1), "#ffe08a", 14);
@@ -779,7 +793,8 @@ window.DCM = window.DCM || {};
     const bNow = D.biomeAt(d);
     if (S._biome !== bNow.id) {
       if (S._biome && d > 0) {
-        toast(bNow.name + " · " + d + "m", "info", "biome");
+        // 지층 이름은 고정 HUD 칩이 이미 보여 줍니다 — 토스트를 쌓지 않고 칩을 짧게 점멸.
+        if (D.ui.biomeFlash) D.ui.biomeFlash();
         D.audio.warn();
       }
       S._biome = bNow.id;
@@ -833,14 +848,16 @@ window.DCM = window.DCM || {};
           D.saveMeta();
           D.ui.syncHud();
         } else if (d > D.CORE_DEPTH + 2) {
-          toast("심연 " + gr.tag + " · " + gr.name + " — " + d + "m", "good", "grade");
+          // 등급 통과만으로는 토스트를 쓰지 않습니다 — HUD 등급 칩을 점멸시킵니다.
+          if (D.ui.gradeFlash) D.ui.gradeFlash();
           D.audio.warn();
         }
       }
-      // 심연에서는 더 낮고 느린 BGM
-      if (D.audio._mood !== "abyss") D.audio.bgm("abyss");
-    } else if (d > 0 && D.audio._mood === "abyss") {
-      D.audio.bgm(d > D.CORE_DEPTH ? "abyss" : "cave");
+      // 심연에서는 계약별로 다른 낮고 느린 BGM
+      const mood = D.riskMood(S.riskId);
+      if (D.audio._mood !== mood) D.audio.bgm(mood);
+    } else if (d > 0 && D.audio._mood && D.audio._mood.indexOf("abyss") === 0) {
+      D.audio.bgm(d > D.CORE_DEPTH ? D.riskMood(S.riskId) : "cave");
     }
     if (d < S.deepest) { /* descending back */ }
     D.ui.syncHud();
@@ -1308,23 +1325,42 @@ window.DCM = window.DCM || {};
           const tripDepth = tr ? Math.max(tr.maxDepth || 0, S.depth || 0) : (S.deepest || 0);
           const goal = tr ? (tr.doneGoal || tr.goal) : null;
           const goalOk = tr ? (!!tr.doneGoal || goalDone(tr.goal, tr.maxDepth || 0)) : false;
-          const next = nextGoal();
           const risk = D.riskMeta(tr ? tr.riskId : (S.riskId || "std"));
+          // 계약은 심연 원정에서만 효력을 가집니다 — 짧은 지상 원정에 '미달'을 붙이지 않습니다.
+          const riskInPlay = tripDepth > D.CORE_DEPTH;
+          const riskOk = riskInPlay && tripDepth >= risk.target;
+          // 계약 인장 — 목표를 채운 계약마다 한 번만 남는 영구 보상.
+          S.contractSeals = S.contractSeals || {};
+          let seal = null;
+          const sealDef = D.CONTRACT_SEALS[risk.id];
+          if (riskOk && sealDef && !S.contractSeals[risk.id]) {
+            S.contractSeals[risk.id] = true;
+            const ab = S.abyssBonus || (S.abyssBonus = { fuel: 0, hp: 0, drill: 0, value: 0 });
+            ab.value = (ab.value || 0) + sealDef.value;
+            ab.fuel = (ab.fuel || 0) + sealDef.fuel;
+            const st2 = D.statsFor();
+            S.maxFuel = Math.round(st2.maxFuel * (S.mods.fuel || 1));
+            if (S.pod) { S.pod.maxHp = st2.maxHp; S.pod.hp = Math.min(st2.maxHp, S.pod.hp); }
+            seal = sealDef;
+          }
+          // 목표를 못 채웠으면 다음 원정 목표가 그 계약의 재도전으로 이어집니다.
+          const next = (!riskInPlay || riskOk) ? nextGoal() : D.contractRetry(risk, tripDepth);
           S.tripSummary = {
             t: 7.2, gold: S.saleTotal || 0, count: S.saleCount || 0, depth: tripDepth,
+            compact: tripDepth <= 50,
             bonus: D.abyssValuePct(tripDepth), combo: S.combo.best || 1, comboN: S.combo.bestN || 0,
             fuel: Math.round((tr && tr.fuelUsed) || 0),
             goal: goal ? { label: goal.label, ok: goalOk, type: goal.type } : null,
-            risk: { id: risk.id, name: risk.name, tag: risk.tag, target: risk.target, ok: tripDepth >= risk.target, color: risk.color },
+            risk: { id: risk.id, name: risk.name, tag: risk.tag, target: risk.target, ok: riskOk, color: risk.color, inPlay: riskInPlay },
+            seal: seal ? { id: seal.id, name: seal.name, line: seal.line, color: seal.color } : null,
             record: false,
             next: { label: next.label, remain: Math.max(0, (next.target || 0) - tripDepth), target: next.target || 0, type: next.type }
           };
           if (tr) tr.active = false;
           // 계약 이행 업적 — 서명한 계약의 목표 깊이에 닿았을 때 한 번만.
-          const rs = S.tripSummary.risk;
-          if (rs && rs.ok) {
-            if (rs.id === "hard" && !S.ach.contract_hard) { S.ach.contract_hard = true; D.ui.achieve("contract_hard"); }
-            if (rs.id === "deep" && !S.ach.contract_deep) { S.ach.contract_deep = true; D.ui.achieve("contract_deep"); }
+          if (riskOk) {
+            if (risk.id === "hard" && !S.ach.contract_hard) { S.ach.contract_hard = true; D.ui.achieve("contract_hard"); }
+            if (risk.id === "deep" && !S.ach.contract_deep) { S.ach.contract_deep = true; D.ui.achieve("contract_deep"); }
           }
           // 한 원정 최고 정산 기록 — 이전 기록이 있을 때만 '경신'으로 표시합니다.
           const prevBest = S.bestTripGold || 0;
@@ -1335,10 +1371,16 @@ window.DCM = window.DCM || {};
               if (!S.ach.trip_best) { S.ach.trip_best = true; D.ui.achieve("trip_best"); }
             }
           }
+          // 원정 연대기 — 최근 10회의 깊이·정산·계약·시각을 남깁니다.
+          S.tripLog = [{ d: tripDepth, g: S.tripSummary.gold || 0, r: risk.id, ok: riskOk, at: Date.now() }]
+            .concat(S.tripLog || []).slice(0, 10);
+          S.tripSummary.recent = S.tripLog.length;
+          S.tripSummary.best = S.bestTripGold || 0;
           S.trips = (S.trips || 0) + 1;
           if (S.daily) saveDailyRecord(S.saleTotal || 0);
           D.saveMeta();
           D.ui.syncAll();
+          if (seal && D.ui.sealBanner) D.ui.sealBanner(seal);
         }
       }
     }

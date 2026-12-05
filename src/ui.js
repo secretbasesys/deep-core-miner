@@ -79,6 +79,7 @@ window.DCM = window.DCM || {};
     el.fuelFill = $("#gFuel .g-fill"); el.fuelVal = $("#gFuel .g-val");
     el.hullFill = $("#gHull .g-fill"); el.hullVal = $("#gHull .g-val");
     el.gold = $("#goldNum"); el.depth = $("#depthNum"); el.biome = $("#biomeName");
+    el.depthTag = $("#depthTag");
     el.railPod = $("#railPod"); el.railMarks = $("#railMarks");
     el.cargoNum = $("#cargoNum"); el.cargoVal = $("#cargoVal"); el.cargoSlots = $("#cargoSlots");
     el.toasts = $("#toasts"); el.objective = $("#objective");
@@ -86,7 +87,11 @@ window.DCM = window.DCM || {};
     el.comboChip = $("#comboChip");
     el.shopBtn = $("#btnShop");
     el.tripChip = $("#tripChip");
-    if (el.tripChip) el.tripChip.onclick = () => { if (S.tripSummary) { S.tripSummary.t = 0; UI.syncHud(); } };
+    if (el.tripChip) el.tripChip.onclick = e => {
+      const log = e.target.closest && e.target.closest("[data-tclog]");
+      if (log) { e.stopPropagation(); UI.openChronicle(); return; }
+      if (S.tripSummary) { S.tripSummary.t = 0; UI.syncHud(); }
+    };
     el.hint = $("#hintFirst");
     el.rail = $(".depth-rail");
     el.railBands = $("#railBands");
@@ -140,7 +145,7 @@ window.DCM = window.DCM || {};
   }
 
   // ── 화면 전환 ────────────────────────────────────────
-  const SCREENS = { title: "#scrTitle", shop: "#scrShop", codex: "#scrCodex", pause: "#scrPause", rescue: "#scrRescue", ending: "#scrEnding", daily: "#scrDaily", lift: "#scrLift", abyss: "#scrAbyss" };
+  const SCREENS = { title: "#scrTitle", shop: "#scrShop", codex: "#scrCodex", pause: "#scrPause", rescue: "#scrRescue", ending: "#scrEnding", daily: "#scrDaily", lift: "#scrLift", abyss: "#scrAbyss", chronicle: "#scrChronicle" };
   UI.showScreen = function (name) {
     Object.keys(SCREENS).forEach(k => $(SCREENS[k]).classList.toggle("on", k === name));
     el.hud.classList.toggle("hidden", !(name === "game" || name === "shop" || name === "pause" || name === "codex" || name === "daily"));
@@ -154,6 +159,7 @@ window.DCM = window.DCM || {};
     if (name === "daily") renderDaily();
     if (name === "lift") renderLift(UI.liftAt);
     if (name === "abyss") renderAbyssIntro();
+    if (name === "chronicle") UI.renderChronicle();
     UI.screen = name;
   };
 
@@ -272,6 +278,10 @@ window.DCM = window.DCM || {};
         const which = b.dataset.close;
         if (which === "codex" && UI.codexFrom === "title") { UI.showScreen("title"); return; }
         if (which === "abyss" && UI.abyssFrom === "ending") { UI.showScreen("ending"); return; }
+        if (which === "chronicle") {
+          if (UI.chronFrom === "pause") { S.paused = true; UI.showScreen("pause"); return; }
+          S.paused = false; UI.showScreen("game"); return;
+        }
         S.paused = false;
         UI.showScreen("game");
       };
@@ -298,7 +308,9 @@ window.DCM = window.DCM || {};
       UI.openLift(D.pod && S.pod.y > D.SKY - 1 ? Math.round(D.podDepth()) : 0);
     };
     $("#btnPauseSound").onclick = () => { D.audio.setMute(!D.audio.isMuted()); syncSoundLabels(); };
-    $("#btnPauseMusic").onclick = () => { D.audio.setMusic(!D.audio.isMusicOn()); if (D.audio.isMusicOn()) D.audio.bgm(S.pod.y > D.SKY ? "cave" : "surface"); syncSoundLabels(); };
+    $("#btnPauseMusic").onclick = () => { D.audio.setMusic(!D.audio.isMusicOn()); if (D.audio.isMusicOn()) D.audio.bgm(S.pod.y > D.SKY ? (D.podDepth() > D.CORE_DEPTH ? D.riskMood(S.riskId) : "cave") : "surface"); syncSoundLabels(); };
+    const btnLog = $("#btnPauseLog");
+    if (btnLog) btnLog.onclick = () => UI.openChronicle();
     $("#btnAbandon").onclick = () => {
       D.clearSavedRun();
       S.paused = false;
@@ -320,6 +332,16 @@ window.DCM = window.DCM || {};
       UI.codexTab = t.dataset.tab;
       $$("#codexTabs .tab").forEach(x => x.classList.toggle("on", x === t));
       renderCodex(UI.codexTab);
+    });
+
+    // 심연 안내 탭 — 지층·승강구·등급을 한 번에 하나씩만 보여 줍니다.
+    const abTabs = $("#abyssTabs");
+    if (abTabs) abTabs.addEventListener("click", e => {
+      const t = e.target.closest("[data-ab]");
+      if (!t) return;
+      D.audio.click();
+      abTab = t.dataset.ab;
+      renderAbyssIntro();
     });
 
     // 엔딩
@@ -465,6 +487,16 @@ window.DCM = window.DCM || {};
     el.depth.textContent = Math.round(d);
     const abyss = d > D.CORE_DEPTH;
     el.biome.textContent = abyss ? "심연 " + D.abyssGrade(d).tag + " · " + D.abyssLayerAt(d).name : D.biomeAt(d).name;
+    if (el.depthTag) {
+      if (abyss) {
+        const rk = D.riskNow();
+        el.depthTag.innerHTML = '<u style="background:' + rk.color + '"></u>' + rk.name + ' · 광물 +' + D.abyssValuePct(d) + '%';
+        el.depthTag.classList.remove("hidden");
+        el.depthTag.style.setProperty("--rc", rk.color);
+      } else {
+        el.depthTag.classList.add("hidden");
+      }
+    }
     if (el.rail) el.rail.classList.toggle("abyss", abyss);
     if (UI.setRailMode) UI.setRailMode(abyss ? "abyss" : "mines");
     el.railPod.style.top = (abyss
@@ -483,17 +515,24 @@ window.DCM = window.DCM || {};
         const ts = S.tripSummary;
         const g = ts.goal;
         const r = ts.risk;
+        const gold = (ts.gold || 0).toLocaleString("ko-KR");
+        const compact = !!ts.compact;
+        el.tripChip.className = "trip-chip" + (compact ? " compact" : "") + (ts.seal ? " sealed" : "");
         el.tripChip.innerHTML =
-          '<div class="tc-head"><span>원정 정산</span><b>' + ts.depth + 'm</b><em>광물 ' + ts.count + '개</em>' + (ts.record ? '<i class="tc-rec">최고 정산</i>' : '') + '</div>' +
-          '<div class="tc-grid">' +
-            '<div><span>판매</span><b>+' + ts.gold.toLocaleString("ko-KR") + ' G</b><i>' + (ts.bonus > 0 ? "심도 +" + ts.bonus + "%" : "심도 보정 없음") + '</i></div>' +
-            '<div><span>최고 연쇄</span><b>×' + ts.combo.toFixed(1) + '</b><i>' + (ts.comboN || 0) + '연쇄</i></div>' +
-            '<div><span>연료</span><b>' + ts.fuel + ' L</b><i>이번 원정</i></div>' +
-            '<div><span>순이익</span><b>+' + ts.gold.toLocaleString("ko-KR") + ' G</b><i>무상 보급</i></div>' +
-          '</div>' +
-          (g ? '<div class="tc-line goal">이번 목표 — ' + g.label + ' <b class="' + (g.ok ? "ok" : "no") + '">' + (g.ok ? "달성" : "미달") + '</b></div>' : '') +
-          (r ? '<div class="tc-line risk"><i style="background:' + r.color + '"></i>' + r.tag + ' · ' + r.target + 'm <b class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "달성" : "미달") + '</b></div>' : '') +
-          '<div class="tc-line next">다음 목표 — ' + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 해금' : '')) + '</div>';
+          '<div class="tc-head"><span>원정 정산</span><b>' + ts.depth + 'm</b><em>광물 ' + ts.count + '개</em>' + (ts.record ? '<i class="tc-rec">최고 정산</i>' : '') + '<button class="tc-x" aria-label="닫기">✕</button></div>' +
+          (compact
+            ? '<div class="tc-mini"><span>판매</span><b>+' + gold + ' G</b><i>연료 ' + ts.fuel + ' L</i>' + (r && r.inPlay ? '<i>' + r.name + ' ' + (r.ok ? "달성" : "미달") + '</i>' : '') + '</div>'
+            : '<div class="tc-grid">' +
+                '<div><span>판매</span><b>+' + gold + ' G</b><i>' + (ts.bonus > 0 ? "심도 +" + ts.bonus + "%" : "심도 보정 없음") + '</i></div>' +
+                '<div><span>최고 연쇄</span><b>×' + ts.combo.toFixed(1) + '</b><i>' + (ts.comboN || 0) + '연쇄</i></div>' +
+                '<div><span>연료</span><b>' + ts.fuel + ' L</b><i>이번 원정</i></div>' +
+                '<div><span>순이익</span><b>+' + gold + ' G</b><i>무상 보급</i></div>' +
+              '</div>') +
+          (g && (!compact || g.ok) ? '<div class="tc-line goal">이번 목표 — ' + g.label + ' <b class="' + (g.ok ? "ok" : "no") + '">' + (g.ok ? "달성" : "미달") + '</b></div>' : '') +
+          (r && r.inPlay ? '<div class="tc-line risk"' + (compact ? ' style="padding-top:2px"' : '') + '><i style="background:' + r.color + '"></i>' + r.tag + ' · ' + r.target + 'm <b class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "달성" : "미달") + '</b></div>' : '') +
+          (ts.seal ? '<div class="tc-line seal" style="--rc:' + ts.seal.color + '"><em class="tc-seal"></em>' + ts.seal.name + ' 획득 — ' + ts.seal.line + '</div>' : '') +
+          '<div class="tc-line next">' + (r && r.inPlay && !r.ok ? '다음 원정 — ' : '다음 목표 — ') + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 해금' : '')) + '</div>' +
+          '<div class="tc-foot"><span>지난 원정 ' + (ts.recent || 0) + '회</span><span>최고 정산 ' + (ts.best || 0).toLocaleString("ko-KR") + ' G</span><button class="tc-log" data-tclog="1">연대기</button></div>';
         el.tripChip.classList.remove("hidden");
         if (el.hud) el.hud.classList.add("reporting");
       } else {
@@ -522,7 +561,7 @@ window.DCM = window.DCM || {};
         const pr = D.abyssProgress(d);
         txt = pr.next
           ? "심연 " + pr.next.tag + " " + pr.next.name + "까지 " + Math.max(0, pr.next.min - d) + "m · " + (pr.next.rewText || "")
-          : "심연 VI · 최심부 — 광물 가치 +" + D.abyssValuePct(d) + "%";
+          : "최심부 — 승강구로 돌아가 정산하세요";
       }
       el.objective.textContent = txt;
       el.objective.classList.toggle("gone", !txt || (!surf && !full && S.time > 26 && d <= D.CORE_DEPTH));
@@ -577,28 +616,78 @@ window.DCM = window.DCM || {};
     d._t2 = setTimeout(() => d.remove(), 2500);
   }
 
-  // 토스트 — key가 같은 줄은 새로 쌓지 않고 내용만 갱신하고, 화면에는 최대 두 줄만 남깁니다.
-  UI.toast = function (text, kind, key) {
+  // 토스트 — 화면에는 한 줄만 쌓입니다(지층·깊이 안내는 고정 HUD가 맡습니다).
+  // 같은 key는 새 줄을 만들지 않고 내용만 갈아 끼우고, 업적 같은 good 소식은 앞으로 당깁니다.
+  const toastQ = [];
+  let toastCur = null, toastT1 = 0, toastT2 = 0;
+  function showToast(text, kind, key) {
     if (!el.toasts) return;
-    if (key) {
-      const same = el.toasts.querySelector('[data-key="' + key + '"]');
-      if (same) {
-        same.textContent = text;
-        same.className = "toast " + (kind || "");
-        armToast(same);
-        return;
-      }
-    }
-    // 같은 문구가 이미 떠 있으면 새 줄을 만들지 않고 수명만 늘립니다.
-    const dup = Array.prototype.find.call(el.toasts.children, c => c.textContent === text);
-    if (dup) { dup.className = "toast " + (kind || ""); armToast(dup); return; }
+    clearTimeout(toastT1); clearTimeout(toastT2);
+    el.toasts.innerHTML = "";
     const d = document.createElement("div");
-    d.className = "toast " + (kind || "");
+    d.className = "toast one " + (kind || "");
     d.textContent = text;
     if (key) d.dataset.key = key;
     el.toasts.appendChild(d);
-    armToast(d);
-    while (el.toasts.children.length > 2) el.toasts.firstChild.remove();
+    toastCur = d;
+    const life = kind === "good" ? 2200 : 1850;
+    toastT1 = setTimeout(() => { d.style.transition = "opacity .35s"; d.style.opacity = "0"; }, life);
+    toastT2 = setTimeout(() => { d.remove(); if (toastCur === d) toastCur = null; nextToast(); }, life + 420);
+  }
+  function nextToast() {
+    if (toastCur || !toastQ.length) return;
+    const t = toastQ.shift();
+    showToast(t.text, t.kind, t.key);
+  }
+  UI.toast = function (text, kind, key) {
+    if (!el.toasts) return;
+    if (toastCur && toastCur.isConnected) {
+      if ((key && toastCur.dataset.key === key) || toastCur.textContent === text) { showToast(text, kind, key); return; }
+      if (kind === "good") {
+        // 급한 소식이 앞으로 나올 때, 밀려난 줄은 지우지 않고 뒤에 다시 세웁니다.
+        if (toastQ.length < 3) toastQ.unshift({ text: toastCur.textContent, kind: (toastCur.className.split(" ")[2] || "info"), key: toastCur.dataset.key });
+        showToast(text, kind, key);
+        return;
+      }
+      if (toastQ.length < 3) toastQ.push({ text: text, kind: kind, key: key });
+      return;
+    }
+    showToast(text, kind, key);
+  };
+
+  // 지층·등급이 바뀌면 고정 HUD 칩을 짧게 밝힙니다 — 토스트를 대신합니다.
+  UI.biomeFlash = function () {
+    const c = document.querySelector(".depth-chip");
+    if (!c) return;
+    c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+    clearTimeout(UI._bioT); UI._bioT = setTimeout(() => c.classList.remove("flash"), 950);
+  };
+  UI.gradeFlash = function () {
+    const c = document.querySelector(".depth-chip");
+    if (!c) return;
+    c.classList.remove("grade-flash"); void c.offsetWidth; c.classList.add("grade-flash");
+    clearTimeout(UI._grT); UI._grT = setTimeout(() => c.classList.remove("grade-flash"), 1400);
+  };
+
+  // 계약 인장 획득 배너 — 유물 배너와 같은 자리, 계약 색으로.
+  UI.sealBanner = function (seal) {
+    const b = $("#sealBanner");
+    if (!b || !seal) return;
+    b.style.setProperty("--rc", seal.color);
+    const n = b.querySelector(".rb-name");
+    const l = b.querySelector(".rb-line");
+    if (n) n.textContent = seal.name;
+    if (l) l.textContent = seal.line;
+    b.classList.remove("hidden");
+    b.classList.remove("show");
+    void b.offsetWidth;
+    b.classList.add("show");
+    if (el.toasts) el.toasts.classList.add("muted");
+    clearTimeout(UI._slT);
+    UI._slT = setTimeout(() => {
+      b.classList.remove("show"); b.classList.add("hidden");
+      if (el.toasts) el.toasts.classList.remove("muted");
+    }, 2600);
   };
 
   UI.achieve = function (id) {
@@ -776,13 +865,14 @@ window.DCM = window.DCM || {};
           '<div><div class="cx-name">' + b.from + "~" + b.to + "m · " + (got ? b.name : "미탐사 지층") + '</div>' +
           '<div class="cx-desc">' + (got ? b.name + " — 이곳의 광맥을 기록했습니다." : "아직 도달하지 못했습니다") + '</div></div></div>';
       }).join("") + '</div>' +
-        '<div class="cx-sub">심연 지층 · 500m 아래 · 300m마다 순환</div>' +
+        '<div class="cx-sub">심연 지층 · 500m 아래 · 300m마다 순환 · 2000m 아래는 변주 지층</div>' +
         '<div class="cx-grid">' + D.ABYSS_LAYERS.map((l, i) => {
           const got = S.codex.abyss && S.codex.abyss[l.id];
+          const ores = (l.ore || []).map(id => (D.ORES.find(o => o.id === id) || {}).name).filter(Boolean).join(" · ");
           return '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
-            '<span class="cx-art" style="background:' + abyssCol[i % abyssCol.length] + '"></span>' +
+            '<span class="cx-art" style="background:' + (l.color || abyssCol[i % abyssCol.length]) + '"></span>' +
             '<div><div class="cx-name">' + D.abyssLayerBand(i) + ' · ' + (got ? l.name : "미탐사 지층") + '</div>' +
-            '<div class="cx-desc">' + (got ? l.desc + " · 위험: " + l.danger : "아직 도달하지 못했습니다") + '</div></div></div>';
+            '<div class="cx-desc">' + (got ? l.desc + " · 위험: " + l.danger + " · 광물: " + ores : "아직 도달하지 못했습니다") + '</div></div></div>';
         }).join("") + '</div>';
     } else {
       const got = D.ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
@@ -845,14 +935,52 @@ window.DCM = window.DCM || {};
     }
   }
 
+  // ── 원정 연대기 ─────────────────────────────────────
+  function fmtWhen(t) {
+    const d = new Date(t || Date.now());
+    const p = n => (n < 10 ? "0" + n : "" + n);
+    return (d.getMonth() + 1) + "." + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  UI.renderChronicle = function () {
+    const box = $("#chronList");
+    if (!box) return;
+    const log = S.tripLog || [];
+    const best = S.bestTripGold || 0;
+    const sub = $("#chronSub");
+    if (sub) sub.textContent = log.length ? "최근 " + log.length + "회 · 최고 정산 " + best.toLocaleString("ko-KR") + " G" : "아직 기록이 없습니다";
+    if (!log.length) {
+      box.innerHTML = '<p class="chron-empty">지상으로 돌아와 광물을 정산하면 첫 기록이 남습니다.</p>';
+      return;
+    }
+    box.innerHTML = log.map((e, i) => {
+      const r = D.riskMeta(e.r || "std");
+      const top = Math.max.apply(null, [S.bestTripGold || 0].concat(log.map(x => x.g || 0)));
+      const rec = (e.g || 0) > 0 && (e.g || 0) === top;
+      return '<div class="chron-row' + (i === 0 ? " now" : "") + '">' +
+        '<span class="chr-when">' + fmtWhen(e.at) + '</span>' +
+        '<span class="chr-depth"><b>' + (e.d || 0) + '</b>m</span>' +
+        '<span class="chr-gold">+' + (e.g || 0).toLocaleString("ko-KR") + ' G' + (rec ? '<i>최고</i>' : '') + '</span>' +
+        '<span class="chr-risk" style="--rc:' + r.color + '"><i></i>' + r.name + (e.ok ? " 달성" : " 미달") + '</span>' +
+        '</div>';
+    }).join("");
+  };
+  UI.openChronicle = function () {
+    if (S.tripSummary) { S.tripSummary.t = 0; UI.syncHud(); }
+    UI.chronFrom = (UI.screen === "game") ? "game" : "pause";
+    S.paused = true;
+    D.audio.click();
+    UI.showScreen("chronicle");
+  };
+
   // ── 심연 계약(위험 등급) ─────────────────────────────
   // 진입 전에 고르는 위험 등급 — 광물 가치·위험 밀도·목표가 함께 바뀝니다.
   function riskChipsHTML() {
     const cur = S.riskId || "std";
-    return '<div class="rk-head">심연 계약 <span>이번 원정의 위험 등급</span></div><div class="rk-chips">' +
+    return '<div class="rk-head">심연 계약 <span>목표와 광물 값이 다릅니다 — 하나를 고르세요</span></div><div class="rk-chips">' +
       D.ABYSS_RISKS.map(r =>
         '<button class="rk-chip' + (r.id === cur ? " on" : "") + '" data-risk="' + r.id + '" style="--rc:' + r.color + '">' +
-        '<b>' + r.name + '</b><span>' + r.desc + '</span><em>목표 ' + r.target + 'm</em></button>'
+        '<b>' + r.name + '</b><span>' + r.desc + '</span><em>목표 ' + r.target + 'm</em>' +
+        '<u class="rk-pick">' + (r.id === cur ? "✓ 선택됨" : "선택") + '</u></button>'
       ).join("") + '</div>';
   }
   UI.renderRisk = function () {
@@ -871,37 +999,47 @@ window.DCM = window.DCM || {};
     if (D.audio && D.audio.click) D.audio.click();
     if (S.screen === "lift") S.paused = true;
     UI.renderRisk();
+    // 고른 계약의 BGM 변주로 바로 바꿉니다(심연에 있을 때만).
+    if (S.pod && D.podDepth() > D.CORE_DEPTH) D.audio.bgm(D.riskMood(id));
+    const go = $("#btnAbyssGo");
+    if (go) go.textContent = r.name + " 계약으로 내려간다";
     UI.toast(r.tag + " — " + r.desc + " · 목표 " + r.target + "m", "info", "risk");
   };
 
   // ── 심연 안내/진입 ─────────────────────────────────
-  function renderAbyssIntro() {
-    UI.renderRisk();
-    const box = $("#abyssLayers");
-    if (box) {
-      const colors = ["#c9a56e", "#9a6bff", "#ff7a2a", "#d47bff", "#8fa8b8"];
-      box.innerHTML = D.ABYSS_LAYERS.map((l, i) =>
-        '<div class="ab-layer"><i style="background:' + colors[i % colors.length] + '"></i>' +
-        '<div><b>' + (i + 1) + '구간 · ' + l.name + '</b><span>' + l.desc + ' · 위험: ' + l.danger + '</span></div></div>'
-      ).join("");
-    }
-    const lbox = $("#abyssLifts");
-    if (lbox) {
+  // 첫 화면은 계약 3버튼 → 자세한 지층·승강구·등급은 탭으로 나눠 빽빽함을 덜었습니다.
+  let abTab = "layer";
+  function abTabBody() {
+    if (abTab === "lift") {
       const lifts = D.LIFTS.filter(l => l.abyss);
-      lbox.innerHTML = '<div class="al-head">심연 승강구 · 한 번 찾으면 바로 오르내립니다</div><div class="al-rows">' +
+      return '<div class="al-head">한 번 찾으면 바로 오르내립니다</div><div class="al-rows">' +
         lifts.map(l => {
           const on = S.unlocked && S.unlocked[l.depth];
           return '<span class="al-chip' + (on ? " on" : "") + '">' + l.depth + 'm · ' + D.abyssLayerAt(l.depth).name + (on ? " · 해금" : "") + '</span>';
         }).join("") + '</div>';
     }
-    const gbox = $("#abyssGrades");
-    if (gbox) {
+    if (abTab === "grade") {
       const best = S.abyssBest || 0;
-      gbox.innerHTML = D.ABYSS_GRADES.map(g =>
+      return '<div class="abyss-grades">' + D.ABYSS_GRADES.map(g =>
         '<div class="ab-grade' + (best >= g.min ? " on" : "") + '">' +
         '<b>' + g.tag + '</b><span>' + g.min + 'm</span><em>' + (g.rewText || g.name) + '</em></div>'
-      ).join("");
+      ).join("") + '</div>';
     }
+    return '<div class="abyss-layers">' + D.ABYSS_LAYERS.map((l, i) => {
+      const ores = (l.ore || []).slice(0, 2).map(id => (D.ORES.find(o => o.id === id) || {}).name).filter(Boolean).join(" · ");
+      return '<div class="ab-layer"><i style="background:' + l.color + '"></i>' +
+        '<b>' + (i + 1) + '구간 · ' + l.name + '</b>' +
+        '<span>' + l.danger + ' · ' + ores + '</span></div>';
+    }).join("") + '</div>';
+  }
+  function renderAbyssIntro() {
+    UI.renderRisk();
+    const tabs = $("#abyssTabs");
+    if (tabs) tabs.querySelectorAll("[data-ab]").forEach(b => b.classList.toggle("on", b.dataset.ab === abTab));
+    const body = $("#abyssTabBody");
+    if (body) body.innerHTML = abTabBody();
+    const go = $("#btnAbyssGo");
+    if (go) go.textContent = D.riskNow().name + " 계약으로 내려간다";
   }
   UI.renderAbyssIntro = renderAbyssIntro;
 
@@ -915,7 +1053,7 @@ window.DCM = window.DCM || {};
     S.beacons = S.beaconMax || 1;
     D.ensureAbyss();
     if (D.snapCam) D.snapCam();
-    D.audio.bgm("abyss");
+    D.audio.bgm(D.riskMood(S.riskId));
     UI.showScreen("game");
     UI.syncAll();
     UI.toast("심연이 열렸습니다 — 정비 완료, 아래로 내려가세요", "good");

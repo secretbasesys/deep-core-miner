@@ -145,18 +145,28 @@ window.DCM = window.DCM || {};
       const arpDeep = [261.63, 311.13, 392, 311.13, 233.08, 293.66, 349.23, 293.66];
       const bassAbyss = [55, 55, 61.74, 61.74, 49, 49, 73.42, 73.42];
       const arpAbyss = [220, 261.63, 329.63, 261.63, 196, 233.08, 293.66, 246.94];
+      // 계약 변주 — 험난은 단단한 장3도, 심연은 반음 어긋난 불협으로 더 깊게 깔립니다.
+      const bassHard = [55, 55, 65.41, 65.41, 55, 55, 82.41, 82.41];
+      const arpHard = [220, 277.18, 329.63, 277.18, 220, 261.63, 329.63, 293.66];
+      const bassDeepC = [49, 49, 58.27, 58.27, 46.25, 46.25, 69.3, 69.3];
+      const arpDeepC = [196, 233.08, 311.13, 246.94, 185, 220, 277.18, 233.08];
+      const abyssMood = mood === "abyss" || mood === "abyss_hard" || mood === "abyss_deep";
+      const bassSet = abyssMood ? (mood === "abyss_deep" ? bassDeepC : mood === "abyss_hard" ? bassHard : bassAbyss) : (mood === "surface" ? bassSurf : bassDeep);
+      const arpSet = abyssMood ? (mood === "abyss_deep" ? arpDeepC : mood === "abyss_hard" ? arpHard : arpAbyss) : (mood === "surface" ? arpSurf : arpDeep);
+      const stepMs = abyssMood ? (mood === "abyss_deep" ? 330 : mood === "abyss_hard" ? 285 : 300) : 250;
       A._timer = setInterval(() => {
         if (!musicOn) return;
         const s = A._step++;
         const surf = mood === "surface";
-        const bass = (surf ? bassSurf : mood === "abyss" ? bassAbyss : bassDeep)[s % 8];
-        const arp = (surf ? arpSurf : mood === "abyss" ? arpAbyss : arpDeep)[s % 8];
+        const bass = bassSet[s % 8];
+        const arp = arpSet[s % 8];
         if (s % 2 === 0) tone(bass, 0.34, "triangle", 0.09, 1, mus);
         if (s % 2 === 1) tone(arp, 0.2, "square", 0.03, 1, mus);
         if (s % 8 === 4) tone(arp * 2, 0.3, "sine", 0.03, 1, mus);
         if (!surf && s % 4 === 0) noise(0.3, 0.02, 200, 0.4, "lowpass");
-        if (mood === "abyss" && s % 8 === 0) { tone(41.2, 1.4, "sine", 0.05, 1, mus); noise(0.9, 0.02, 120, 0.4, "lowpass"); }
-      }, mood === "abyss" ? 300 : 250);
+        if (abyssMood && s % 8 === 0) { tone(41.2, 1.4, "sine", 0.05, 1, mus); noise(0.9, 0.02, 120, 0.4, "lowpass"); }
+        if (mood === "abyss_deep" && s % 8 === 4) tone(38.9, 1.1, "sine", 0.04, 1, mus);
+      }, stepMs);
     },
     stopBgm() { if (A._timer) { clearInterval(A._timer); A._timer = null; } }
   };

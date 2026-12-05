@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.1.0";
+  D.VER = "2.2.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -57,16 +57,31 @@ window.DCM = window.DCM || {};
     { id: "relic",    name: "고대 유물",  from: 428, to: 500, value: 700, w: 2, hard: 1.9, color: "#ffd06b", light: "#fff3c4", dark: "#a07421", shape: "relic" },
     // 심연 전용 — 500m 아래에서만 나옵니다.
     { id: "void",     name: "심연 수정",  from: 500, to: 9999, value: 660, w: 1, hard: 1.85, color: "#9a6bff", light: "#dcc4ff", dark: "#4a2a86", shape: "cluster", abyss: true },
-    { id: "ember",    name: "용암 핵",    from: 500, to: 9999, value: 840, w: 1, hard: 2.35, color: "#ff7a2a", light: "#ffd08a", dark: "#8a2a06", shape: "nugget", abyss: true }
+    { id: "ember",    name: "용암 핵",    from: 500, to: 9999, value: 840, w: 1, hard: 2.35, color: "#ff7a2a", light: "#ffd08a", dark: "#8a2a06", shape: "nugget", abyss: true },
+    { id: "frost",    name: "심연 빙정",  from: 700, to: 9999, value: 1150, w: 1, hard: 2.5, color: "#6fe8ff", light: "#d2faff", dark: "#1d7a96", shape: "crystal", abyss: true },
+    { id: "myth",     name: "공허 정동",  from: 1000, to: 9999, value: 1520, w: 1, hard: 2.9, color: "#ff6bd6", light: "#ffc9ef", dark: "#8a2468", shape: "cluster", abyss: true }
   ];
 
   // 심연 구간 — 60행(300m)마다 성격이 바뀝니다.
   D.ABYSS_LAYERS = [
-    { id: "sink", name: "함몰 지대", desc: "모래가 무너지는 지층", danger: "함몰 모래" },
-    { id: "nest", name: "수정 벌레 둥지", desc: "벌레 떼가 광맥을 지킨다", danger: "수정 벌레 떼" },
-    { id: "vent", name: "용암 분출 지대", desc: "바닥에서 불기둥이 솟는다", danger: "용암 분출구" },
-    { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다", danger: "가스 · 불안정 낙석" },
-    { id: "machine", name: "고대 기계 폐허", desc: "회전 톱니가 광맥을 지킨다", danger: "회전 톱니" }
+    { id: "sink", name: "함몰 지대", desc: "모래가 무너지는 지층", danger: "함몰 모래",
+      ore: ["void", "ember"], color: "#c9a56e", note: "모래 사이에 심연 수정이 박혀 있습니다" },
+    { id: "nest", name: "수정 벌레 둥지", desc: "벌레 떼가 광맥을 지킨다", danger: "수정 벌레 떼",
+      ore: ["void", "frost"], color: "#9a6bff", note: "벌레가 지키는 둥지에 빙정이 자랍니다" },
+    { id: "vent", name: "용암 분출 지대", desc: "바닥에서 불기둥이 솟는다", danger: "용암 분출구",
+      ore: ["ember", "myth"], color: "#ff7a2a", note: "식은 용암 틈에 핵과 정동이 굳어 있습니다" },
+    { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다", danger: "가스 · 불안정 낙석",
+      ore: ["void", "frost", "myth"], color: "#d47bff", note: "한 구간에 광맥이 가장 몰리는 곳" },
+    { id: "machine", name: "고대 기계 폐허", desc: "회전 톱니가 광맥을 지킨다", danger: "회전 톱니",
+      ore: ["ember", "myth"], color: "#8fa8b8", note: "톱니 사이에 기계가 삼킨 광물이 남아 있습니다" }
+  ];
+  // 지층 순환이 한 바퀴 돌면(2040m부터) 같은 지층이 이름과 빛을 바꿔 반복됩니다 — 깊은 순환의 변주.
+  D.ABYSS_LAYER_VARIANTS = [
+    { prefix: "뒤틀린", tint: "#a06bd8", line: "지층이 비틀려 광맥이 어긋나 있습니다" },
+    { prefix: "결정화된", tint: "#6fd8e8", line: "모든 것이 결정으로 굳어 있습니다" },
+    { prefix: "불타는", tint: "#ff8a4a", line: "바닥까지 열기가 올라옵니다" },
+    { prefix: "메아리치는", tint: "#8f9bff", line: "발소리가 몇 겹으로 돌아옵니다" },
+    { prefix: "정지된", tint: "#c8c8d8", line: "먼지조차 떨어지지 않습니다" }
   ];
 
   // 심연 등급 — 깊이 기록에 이름을 붙입니다. 등급에 닿으면 영구 보상이 붙습니다.
@@ -95,6 +110,22 @@ window.DCM = window.DCM || {};
   D.riskNow = function () {
     return D.riskMeta((D.S && D.S.riskId) || "std");
   };
+  // 계약 이행의 흔적 — 목표를 달성한 계약마다 한 번씩 남는 인장 보상.
+  D.CONTRACT_SEALS = {
+    hard: { id: "hard", name: "험난의 인장", value: 0.02, fuel: 20, color: "#ffb060",
+      line: "광물 가치 +2% · 연료 +20 (영구)", short: "험난 800m 달성" },
+    deep: { id: "deep", name: "심연의 인장", value: 0.03, fuel: 30, color: "#d47bff",
+      line: "광물 가치 +3% · 연료 +30 (영구)", short: "심연 1100m 달성" }
+  };
+  // 계약을 못 채웠을 때 다음 원정 목표로 이어지는 재도전 문구.
+  D.contractRetry = function (risk, tripDepth) {
+    const remain = Math.max(0, risk.target - (tripDepth || 0));
+    return { label: risk.name + " 계약 재도전 — " + risk.target + "m", target: risk.target, remain: remain, type: "risk" };
+  };
+  // 계약별 BGM 무드 — 표준/험난/심연이 서로 다른 저음을 깝니다.
+  D.riskMood = function (id) {
+    return id === "hard" ? "abyss_hard" : id === "deep" ? "abyss_deep" : "abyss";
+  };
 
   // 심연 심도 곡선 — 300m(한 구간)마다 위험 밀도와 광물 가치가 함께 오릅니다.
   D.ABYSS_VALUE_STEP = 0.06;
@@ -112,12 +143,22 @@ window.DCM = window.DCM || {};
     return Math.min(6, D.abyssCycle(depth));
   };
   // 그 깊이가 속한 심연 지층 — 승강구·HUD·안내가 같은 이름을 씁니다.
+  // 2000m 아래에서는 같은 지층이 '뒤틀린 함몰 지대'처럼 변주된 이름으로 돌아옵니다.
   D.abyssLayerAt = function (depth) {
     if (depth <= D.CORE_DEPTH) return D.ABYSS_LAYERS[0];
     const row = D.rowOfDepth(depth);
     const i = Math.max(0, Math.floor((row - D.BASE_H) / D.ABYSS_CHUNK));
-    return D.ABYSS_LAYERS[i % D.ABYSS_LAYERS.length];
+    const base = D.ABYSS_LAYERS[i % D.ABYSS_LAYERS.length];
+    const cyc = Math.floor(i / D.ABYSS_LAYERS.length);
+    if (cyc < 1) return base;
+    const v = D.ABYSS_LAYER_VARIANTS[(cyc - 1) % D.ABYSS_LAYER_VARIANTS.length];
+    return {
+      id: base.id, name: v.prefix + " " + base.name, desc: v.line, danger: base.danger,
+      ore: base.ore, color: base.color, note: base.note, variant: v
+    };
   };
+  // 순환 변주가 붙는 첫 깊이 — 안내·도감이 같은 숫자를 씁니다.
+  D.ABYSS_VARIANT_FROM = 2040;
   // 그 지층이 처음 놓이는 깊이 구간 — 도감·안내 카드가 같은 숫자를 씁니다.
   D.abyssLayerBand = function (i) {
     const a = D.depthOfRow(D.BASE_H + i * D.ABYSS_CHUNK);
@@ -264,6 +305,8 @@ window.DCM = window.DCM || {};
     { id: "abyss3", name: "나락의 눈", desc: "심연 800m에 닿았습니다" },
     { id: "abyss5", name: "심장 도둑", desc: "심연 1100m에 닿았습니다" },
     { id: "void20", name: "심연 수집가", desc: "심연 수정을 20개 캐냈습니다" },
+    { id: "frost10", name: "빙정 채집가", desc: "심연 빙정을 10개 캐냈습니다" },
+    { id: "myth5", name: "공허의 손", desc: "공허 정동을 5개 캐냈습니다" },
     { id: "abyss_relic4", name: "심연의 유물", desc: "심연 유물 4종을 모두 각성했습니다" },
     { id: "set_path", name: "탐사대의 유산", desc: "유물 세트 '탐사대의 유산'을 완성했습니다" },
     { id: "set_bulwark", name: "불굴의 선체", desc: "유물 세트 '불굴의 선체'를 완성했습니다" },
@@ -389,7 +432,10 @@ window.DCM = window.DCM || {};
     "심연에 들어가면 보급소에 심연 드릴·탱크·장갑이 열립니다.",
     "심연 등급에 닿으면 연료·선체 같은 영구 보상이 붙습니다.",
     "심연은 300m마다 더 위험해지고 광물 값도 6%씩 오릅니다.",
-    "같은 계열 유물 3종을 모으면 세트 효과가 발동합니다 — 도감 > 유물에서 확인하세요."
+    "같은 계열 유물 3종을 모으면 세트 효과가 발동합니다 — 도감 > 유물에서 확인하세요.",
+    "1500m 아래에서는 광맥이 희귀 광맥으로 무리 지어 나옵니다 — 한 번에 크게 벌 기회입니다.",
+    "험난·심연 계약 목표를 채우면 인장이 남아 광물 가치와 연료가 영구히 오릅니다.",
+    "계약을 못 채워도 괜찮습니다 — 다음 원정 목표가 그 계약의 재도전으로 이어집니다."
   ];
 
   // ── 업그레이드 표기 단일 소스 ─────────────────────────

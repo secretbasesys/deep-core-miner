@@ -272,6 +272,9 @@ window.DCM = window.DCM || {};
     const layer = D.ABYSS_LAYERS[layerIdx % D.ABYSS_LAYERS.length];
     const voidIdx = D.ORES.findIndex(o => o.id === "void");
     const emberIdx = D.ORES.findIndex(o => o.id === "ember");
+    const frostIdx = D.ORES.findIndex(o => o.id === "frost");
+    const mythIdx = D.ORES.findIndex(o => o.id === "myth");
+    const dBase = D.depthOfRow(r0);
     const spawns = [];
 
     for (let r = r0; r < H; r++) {
@@ -435,6 +438,21 @@ window.DCM = window.DCM || {};
       }
       // 깊은 순환일수록 광맥도 더 몰려 있습니다 — 값은 collect에서 심도 배율을 받습니다.
       blob(2 + tier, K.ORE, voidIdx);
+    }
+
+    // 지층 표기 광물 — 각 지층이 대표 광물을 조금 더 품고 있습니다(도감의 '지층별 광물'과 같은 정의).
+    const layerOre = (layer.ore && layer.ore[0]) ? D.ORES.findIndex(o => o.id === layer.ore[0]) : voidIdx;
+    if (layerOre >= 0) blob(2, K.ORE, layerOre);
+
+    // 심연 광물 확장 — 700m부터 심연 빙정, 1000m부터 공허 정동이 새로 나옵니다.
+    if (dBase >= 700) blob(2 + (dBase >= 900 ? 1 : 0), K.ORE, frostIdx);
+    if (dBase >= 1000) blob(1 + (dBase >= 1200 ? 1 : 0), K.ORE, mythIdx);
+
+    // 1500m 아래 반복감 완화 — 희귀 광맥이 무리 지어 나오고, 깊을수록 잎이 커집니다.
+    if (dBase >= 1400) {
+      const rareN = 1 + Math.min(3, Math.floor((dBase - 1400) / 300) + (layer.id === "vein" ? 1 : 0));
+      for (let i = 0; i < rareN; i++) blob(2, K.RICH, dBase >= 1000 ? mythIdx : frostIdx);
+      blob(2 + (tier >= 5 ? 1 : 0), K.ORE, dBase >= 1000 ? mythIdx : frostIdx);
     }
 
     // 심연 유물 금고 — 구간마다 2개, 심연 유물 4종이 순환합니다.
