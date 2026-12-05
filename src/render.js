@@ -1365,7 +1365,9 @@ window.DCM = window.DCM || {};
     R.currentTag = null;
     const podY = st.pod ? (st.pod.y + 0.5) * TS - R.camY : 0;
     const nearLabel = R.depthLabels.some(L => L.x >= 0 && Math.abs(L.y - podY) < 90);
-    if (st.pod && !R.depthLabels.some(L => L.cur && L.x >= 0) && !nearLabel) {
+    // 현재 50m 선이 HUD 위로 올라가 라벨을 붙일 수 없을 때는, 주변에 숫자가 있어도 지금 깊이를 적습니다.
+    const curLineY = (D.rowOfDepth(Math.max(0, Math.floor((st.depth || 0) / 50) * 50)) * TS) - R.camY;
+    if (st.pod && !R.depthLabels.some(L => L.cur && L.x >= 0) && (!nearLabel || curLineY < 72)) {
       const py = (st.pod.y + 0.5) * TS - R.camY;
       const dtxt = Math.round(st.depth || 0) + "m";
       const dtw = Math.ceil(g.measureText(dtxt).width);

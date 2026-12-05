@@ -508,7 +508,8 @@ window.DCM = window.DCM || {};
       } else if (prim === "bug") {
         spawns.forEach(s => { if (s.type === "bug") units.push({ c: s.c, r: s.r, bug: true }); });
       }
-      const n = units.length ? Math.max(1, Math.floor(units.length / every)) : 0;
+      // 구간(300m)당 최대 10묶음까지만 — 변주가 지층 전체를 삼키지 않게 밀도에 상한을 둡니다.
+      const n = units.length ? Math.min(10, Math.max(1, Math.floor(units.length / every))) : 0;
       const conv = (u) => {
         if (sig === "bug") {
           if (u.bug) return;

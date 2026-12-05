@@ -1183,7 +1183,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "3.3.0";
+  D.VER = "3.3.1";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -2418,7 +2418,8 @@ window.DCM = window.DCM || {};
       } else if (prim === "bug") {
         spawns.forEach(s => { if (s.type === "bug") units.push({ c: s.c, r: s.r, bug: true }); });
       }
-      const n = units.length ? Math.max(1, Math.floor(units.length / every)) : 0;
+      // 구간(300m)당 최대 10묶음까지만 — 변주가 지층 전체를 삼키지 않게 밀도에 상한을 둡니다.
+      const n = units.length ? Math.min(10, Math.max(1, Math.floor(units.length / every))) : 0;
       const conv = (u) => {
         if (sig === "bug") {
           if (u.bug) return;
@@ -4178,7 +4179,9 @@ window.DCM = window.DCM || {};
     R.currentTag = null;
     const podY = st.pod ? (st.pod.y + 0.5) * TS - R.camY : 0;
     const nearLabel = R.depthLabels.some(L => L.x >= 0 && Math.abs(L.y - podY) < 90);
-    if (st.pod && !R.depthLabels.some(L => L.cur && L.x >= 0) && !nearLabel) {
+    // 현재 50m 선이 HUD 위로 올라가 라벨을 붙일 수 없을 때는, 주변에 숫자가 있어도 지금 깊이를 적습니다.
+    const curLineY = (D.rowOfDepth(Math.max(0, Math.floor((st.depth || 0) / 50) * 50)) * TS) - R.camY;
+    if (st.pod && !R.depthLabels.some(L => L.cur && L.x >= 0) && (!nearLabel || curLineY < 72)) {
       const py = (st.pod.y + 0.5) * TS - R.camY;
       const dtxt = Math.round(st.depth || 0) + "m";
       const dtw = Math.ceil(g.measureText(dtxt).width);
