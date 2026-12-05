@@ -1,0 +1,2772 @@
+{
+ "build": "",
+ "baseline": "",
+ "new": {
+  "chunks": [
+   {
+    "idx": 0,
+    "d0": 540,
+    "d1": 835,
+    "base": "sink",
+    "baseName": "함몰 지대",
+    "baseHaz": [
+     "sand",
+     "rock"
+    ],
+    "variantIdx": -1,
+    "name": "함몰 지대",
+    "danger": "함몰 모래 · 불안정 낙석",
+    "kinds": [
+     "sand",
+     "rock"
+    ],
+    "rules": [],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "sand": 130,
+     "rock": 59
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 48,
+       "gas": 0,
+       "saw": 0,
+       "rock": 22,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 24,
+       "rich": 0,
+       "unit": 70
+      },
+      "hash": 2253545017
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 40,
+       "gas": 0,
+       "saw": 0,
+       "rock": 18,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 23,
+       "rich": 0,
+       "unit": 58
+      },
+      "hash": 4099632602
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 42,
+       "gas": 0,
+       "saw": 0,
+       "rock": 19,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 27,
+       "rich": 0,
+       "unit": 61
+      },
+      "hash": 4284641738
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 1,
+    "d0": 840,
+    "d1": 1135,
+    "base": "nest",
+    "baseName": "수정 벌레 둥지",
+    "baseHaz": [
+     "bug"
+    ],
+    "variantIdx": -1,
+    "name": "수정 벌레 둥지",
+    "danger": "결정 딱정벌레",
+    "kinds": [
+     "bug"
+    ],
+    "rules": [],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "bug": 24
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 0,
+       "vent": 0,
+       "bug": 8,
+       "lava": 0,
+       "ore": 32,
+       "rich": 9,
+       "unit": 8
+      },
+      "hash": 2325883729
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 0,
+       "vent": 0,
+       "bug": 8,
+       "lava": 0,
+       "ore": 29,
+       "rich": 8,
+       "unit": 8
+      },
+      "hash": 360233118
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 0,
+       "vent": 0,
+       "bug": 8,
+       "lava": 0,
+       "ore": 51,
+       "rich": 4,
+       "unit": 8
+      },
+      "hash": 1456990883
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 2,
+    "d0": 1140,
+    "d1": 1435,
+    "base": "vent",
+    "baseName": "용암 분출 지대",
+    "baseHaz": [
+     "vent",
+     "rock"
+    ],
+    "variantIdx": -1,
+    "name": "용암 분출 지대",
+    "danger": "용암 분출구 · 불안정 낙석",
+    "kinds": [
+     "vent",
+     "rock"
+    ],
+    "rules": [],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "rock": 57,
+     "vent": 37
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 20,
+       "vent": 10,
+       "bug": 0,
+       "lava": 27,
+       "ore": 49,
+       "rich": 0,
+       "unit": 30
+      },
+      "hash": 862434600
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 17,
+       "vent": 16,
+       "bug": 0,
+       "lava": 26,
+       "ore": 50,
+       "rich": 0,
+       "unit": 33
+      },
+      "hash": 1668504557
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 20,
+       "vent": 11,
+       "bug": 0,
+       "lava": 24,
+       "ore": 42,
+       "rich": 0,
+       "unit": 31
+      },
+      "hash": 1809747751
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 3,
+    "d0": 1440,
+    "d1": 1735,
+    "base": "vein",
+    "baseName": "심연 광맥",
+    "baseHaz": [
+     "gas",
+     "rock"
+    ],
+    "variantIdx": -1,
+    "name": "심연 광맥",
+    "danger": "가스 분출구 · 불안정 낙석",
+    "kinds": [
+     "gas",
+     "rock"
+    ],
+    "rules": [],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "gas": 46,
+     "rock": 30
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 14,
+       "saw": 0,
+       "rock": 12,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 78,
+       "rich": 18,
+       "unit": 26
+      },
+      "hash": 1797548120
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 20,
+       "saw": 0,
+       "rock": 9,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 73,
+       "rich": 23,
+       "unit": 29
+      },
+      "hash": 3247144950
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 12,
+       "saw": 0,
+       "rock": 9,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 64,
+       "rich": 19,
+       "unit": 21
+      },
+      "hash": 3472759822
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 4,
+    "d0": 1740,
+    "d1": 2035,
+    "base": "machine",
+    "baseName": "고대 기계 폐허",
+    "baseHaz": [
+     "saw"
+    ],
+    "variantIdx": -1,
+    "name": "고대 기계 폐허",
+    "danger": "회전 톱니",
+    "kinds": [
+     "saw"
+    ],
+    "rules": [],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "saw": 50
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 21,
+       "rock": 0,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 88,
+       "rich": 19,
+       "unit": 21
+      },
+      "hash": 1059119406
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 18,
+       "rock": 0,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 104,
+       "rich": 20,
+       "unit": 18
+      },
+      "hash": 3632441723
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 11,
+       "rock": 0,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 92,
+       "rich": 26,
+       "unit": 11
+      },
+      "hash": 1053993975
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 5,
+    "d0": 2040,
+    "d1": 2335,
+    "base": "sink",
+    "baseName": "함몰 지대",
+    "baseHaz": [
+     "sand",
+     "rock"
+    ],
+    "variantIdx": 0,
+    "name": "뒤틀린 모래 골",
+    "danger": "함몰 모래 · 불안정 낙석 · 회전 톱니",
+    "kinds": [
+     "sand",
+     "rock",
+     "saw"
+    ],
+    "rules": [
+     {
+      "kind": "saw",
+      "every": 3
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "sand": 202,
+     "saw": 28,
+     "rock": 102
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 58,
+       "gas": 0,
+       "saw": 10,
+       "rock": 39,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 79,
+       "rich": 16,
+       "unit": 107
+      },
+      "hash": 2854155280
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 74,
+       "gas": 0,
+       "saw": 10,
+       "rock": 37,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 63,
+       "rich": 16,
+       "unit": 121
+      },
+      "hash": 1748730934
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 70,
+       "gas": 0,
+       "saw": 8,
+       "rock": 26,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 66,
+       "rich": 17,
+       "unit": 104
+      },
+      "hash": 3902250704
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 6,
+    "d0": 2340,
+    "d1": 2635,
+    "base": "nest",
+    "baseName": "수정 벌레 둥지",
+    "baseHaz": [
+     "bug"
+    ],
+    "variantIdx": 4,
+    "name": "잠든 굴",
+    "danger": "결정 딱정벌레 · 불안정 낙석",
+    "kinds": [
+     "bug",
+     "rock"
+    ],
+    "rules": [
+     {
+      "kind": "rock",
+      "every": 6
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "rock": 9,
+     "bug": 45
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 3,
+       "vent": 0,
+       "bug": 15,
+       "lava": 0,
+       "ore": 81,
+       "rich": 23,
+       "unit": 18
+      },
+      "hash": 1239557904
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 3,
+       "vent": 0,
+       "bug": 15,
+       "lava": 0,
+       "ore": 79,
+       "rich": 20,
+       "unit": 18
+      },
+      "hash": 186838928
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 3,
+       "vent": 0,
+       "bug": 15,
+       "lava": 0,
+       "ore": 68,
+       "rich": 15,
+       "unit": 18
+      },
+      "hash": 2967980520
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 7,
+    "d0": 2640,
+    "d1": 2935,
+    "base": "vent",
+    "baseName": "용암 분출 지대",
+    "baseHaz": [
+     "vent",
+     "rock"
+    ],
+    "variantIdx": 1,
+    "name": "굳어 버린 열구",
+    "danger": "용암 분출구 · 불안정 낙석 · 결정 딱정벌레",
+    "kinds": [
+     "vent",
+     "rock",
+     "bug"
+    ],
+    "rules": [
+     {
+      "kind": "bug",
+      "every": 5
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "rock": 118,
+     "vent": 48,
+     "bug": 11
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 41,
+       "vent": 19,
+       "bug": 4,
+       "lava": 17,
+       "ore": 102,
+       "rich": 17,
+       "unit": 64
+      },
+      "hash": 2957536027
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 33,
+       "vent": 12,
+       "bug": 3,
+       "lava": 29,
+       "ore": 71,
+       "rich": 25,
+       "unit": 48
+      },
+      "hash": 2799955019
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 44,
+       "vent": 17,
+       "bug": 4,
+       "lava": 20,
+       "ore": 71,
+       "rich": 30,
+       "unit": 65
+      },
+      "hash": 495837124
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 8,
+    "d0": 2940,
+    "d1": 3235,
+    "base": "vein",
+    "baseName": "심연 광맥",
+    "baseHaz": [
+     "gas",
+     "rock"
+    ],
+    "variantIdx": 2,
+    "name": "불탄 광맥",
+    "danger": "가스 분출구 · 불안정 낙석 · 용암 분출구",
+    "kinds": [
+     "gas",
+     "rock",
+     "vent"
+    ],
+    "rules": [
+     {
+      "kind": "vent",
+      "every": 2
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "gas": 56,
+     "rock": 64,
+     "vent": 30
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 26,
+       "saw": 0,
+       "rock": 27,
+       "vent": 10,
+       "bug": 0,
+       "lava": 0,
+       "ore": 109,
+       "rich": 40,
+       "unit": 63
+      },
+      "hash": 2672732284
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 11,
+       "saw": 0,
+       "rock": 25,
+       "vent": 10,
+       "bug": 0,
+       "lava": 0,
+       "ore": 96,
+       "rich": 31,
+       "unit": 46
+      },
+      "hash": 1043816015
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 19,
+       "saw": 0,
+       "rock": 12,
+       "vent": 10,
+       "bug": 0,
+       "lava": 0,
+       "ore": 91,
+       "rich": 39,
+       "unit": 41
+      },
+      "hash": 1936763928
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 9,
+    "d0": 3240,
+    "d1": 3535,
+    "base": "machine",
+    "baseName": "고대 기계 폐허",
+    "baseHaz": [
+     "saw"
+    ],
+    "variantIdx": 3,
+    "name": "메아리 회랑",
+    "danger": "회전 톱니 · 가스 분출구",
+    "kinds": [
+     "saw",
+     "gas"
+    ],
+    "rules": [
+     {
+      "kind": "gas",
+      "every": 5
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "gas": 13,
+     "saw": 58
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 4,
+       "saw": 17,
+       "rock": 0,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 97,
+       "rich": 41,
+       "unit": 21
+      },
+      "hash": 3550335260
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 4,
+       "saw": 19,
+       "rock": 0,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 105,
+       "rich": 41,
+       "unit": 23
+      },
+      "hash": 1602012153
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 5,
+       "saw": 22,
+       "rock": 0,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 113,
+       "rich": 33,
+       "unit": 27
+      },
+      "hash": 1985188227
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 10,
+    "d0": 3540,
+    "d1": 3835,
+    "base": "sink",
+    "baseName": "함몰 지대",
+    "baseHaz": [
+     "sand",
+     "rock"
+    ],
+    "variantIdx": 7,
+    "name": "뒤집힌 사구",
+    "danger": "함몰 모래 · 불안정 낙석 · 용암 분출구",
+    "kinds": [
+     "sand",
+     "rock",
+     "vent"
+    ],
+    "rules": [
+     {
+      "kind": "vent",
+      "every": 3
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "sand": 234,
+     "rock": 128,
+     "vent": 30
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 67,
+       "gas": 0,
+       "saw": 0,
+       "rock": 41,
+       "vent": 10,
+       "bug": 0,
+       "lava": 0,
+       "ore": 72,
+       "rich": 23,
+       "unit": 118
+      },
+      "hash": 1752171029
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 89,
+       "gas": 0,
+       "saw": 0,
+       "rock": 40,
+       "vent": 10,
+       "bug": 0,
+       "lava": 0,
+       "ore": 76,
+       "rich": 19,
+       "unit": 139
+      },
+      "hash": 2110778128
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 78,
+       "gas": 0,
+       "saw": 0,
+       "rock": 47,
+       "vent": 10,
+       "bug": 0,
+       "lava": 0,
+       "ore": 89,
+       "rich": 15,
+       "unit": 135
+      },
+      "hash": 3421178770
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 11,
+    "d0": 3840,
+    "d1": 4135,
+    "base": "nest",
+    "baseName": "수정 벌레 둥지",
+    "baseHaz": [
+     "bug"
+    ],
+    "variantIdx": 6,
+    "name": "노래하는 굴",
+    "danger": "결정 딱정벌레 · 가스 분출구",
+    "kinds": [
+     "bug",
+     "gas"
+    ],
+    "rules": [
+     {
+      "kind": "gas",
+      "every": 7
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "gas": 9,
+     "bug": 63
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 3,
+       "saw": 0,
+       "rock": 0,
+       "vent": 0,
+       "bug": 21,
+       "lava": 0,
+       "ore": 94,
+       "rich": 37,
+       "unit": 24
+      },
+      "hash": 1953023867
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 3,
+       "saw": 0,
+       "rock": 0,
+       "vent": 0,
+       "bug": 21,
+       "lava": 0,
+       "ore": 66,
+       "rich": 25,
+       "unit": 24
+      },
+      "hash": 3241456112
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 3,
+       "saw": 0,
+       "rock": 0,
+       "vent": 0,
+       "bug": 21,
+       "lava": 0,
+       "ore": 99,
+       "rich": 33,
+       "unit": 24
+      },
+      "hash": 4008539266
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 12,
+    "d0": 4140,
+    "d1": 4435,
+    "base": "vent",
+    "baseName": "용암 분출 지대",
+    "baseHaz": [
+     "vent",
+     "rock"
+    ],
+    "variantIdx": 5,
+    "name": "잊힌 열구",
+    "danger": "용암 분출구 · 불안정 낙석 · 함몰 모래",
+    "kinds": [
+     "vent",
+     "rock",
+     "sand"
+    ],
+    "rules": [
+     {
+      "kind": "sand",
+      "every": 4
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "sand": 18,
+     "rock": 101,
+     "vent": 62
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 6,
+       "gas": 0,
+       "saw": 0,
+       "rock": 32,
+       "vent": 21,
+       "bug": 0,
+       "lava": 17,
+       "ore": 83,
+       "rich": 17,
+       "unit": 59
+      },
+      "hash": 518234650
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 5,
+       "gas": 0,
+       "saw": 0,
+       "rock": 30,
+       "vent": 17,
+       "bug": 0,
+       "lava": 18,
+       "ore": 102,
+       "rich": 19,
+       "unit": 52
+      },
+      "hash": 1197329546
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 7,
+       "gas": 0,
+       "saw": 0,
+       "rock": 39,
+       "vent": 24,
+       "bug": 0,
+       "lava": 30,
+       "ore": 62,
+       "rich": 24,
+       "unit": 70
+      },
+      "hash": 2558508270
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 13,
+    "d0": 4440,
+    "d1": 4735,
+    "base": "vein",
+    "baseName": "심연 광맥",
+    "baseHaz": [
+     "gas",
+     "rock"
+    ],
+    "variantIdx": 0,
+    "name": "어긋난 광맥",
+    "danger": "가스 분출구 · 불안정 낙석 · 회전 톱니",
+    "kinds": [
+     "gas",
+     "rock",
+     "saw"
+    ],
+    "rules": [
+     {
+      "kind": "saw",
+      "every": 3
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "gas": 63,
+     "saw": 26,
+     "rock": 86
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 18,
+       "saw": 8,
+       "rock": 25,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 109,
+       "rich": 39,
+       "unit": 51
+      },
+      "hash": 843329322
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 30,
+       "saw": 10,
+       "rock": 31,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 116,
+       "rich": 31,
+       "unit": 71
+      },
+      "hash": 959671344
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 15,
+       "saw": 8,
+       "rock": 30,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 113,
+       "rich": 32,
+       "unit": 53
+      },
+      "hash": 450027007
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 14,
+    "d0": 4740,
+    "d1": 5000,
+    "base": "machine",
+    "baseName": "고대 기계 폐허",
+    "baseHaz": [
+     "saw"
+    ],
+    "variantIdx": 4,
+    "name": "멈춘 톱니",
+    "danger": "회전 톱니 · 불안정 낙석",
+    "kinds": [
+     "saw",
+     "rock"
+    ],
+    "rules": [
+     {
+      "kind": "rock",
+      "every": 6
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "saw": 52,
+     "rock": 10
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 18,
+       "rock": 3,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 105,
+       "rich": 20,
+       "unit": 21
+      },
+      "hash": 1467683625
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 18,
+       "rock": 3,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 84,
+       "rich": 33,
+       "unit": 21
+      },
+      "hash": 3281279427
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 16,
+       "rock": 4,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 86,
+       "rich": 29,
+       "unit": 20
+      },
+      "hash": 1022516876
+     }
+    ],
+    "bottom": false
+   }
+  ],
+  "nChunks": 15,
+  "order": [
+   0,
+   4,
+   1,
+   2,
+   3,
+   7,
+   6,
+   5
+  ],
+  "variants": [
+   {
+    "i": 0,
+    "prefix": "뒤틀린",
+    "names": {
+     "sink": "뒤틀린 모래 골",
+     "nest": "뒤틀린 굴",
+     "vent": "뒤틀린 열구",
+     "vein": "어긋난 광맥",
+     "machine": "뒤틀린 톱니 회랑"
+    }
+   },
+   {
+    "i": 1,
+    "prefix": "결정화된",
+    "names": {
+     "sink": "결정 모래 벌판",
+     "nest": "결정에 갇힌 굴",
+     "vent": "굳어 버린 열구",
+     "vein": "결정 회랑",
+     "machine": "결정에 잠긴 폐허"
+    }
+   },
+   {
+    "i": 2,
+    "prefix": "불타는",
+    "names": {
+     "sink": "불탄 모래 언덕",
+     "nest": "재가 된 굴",
+     "vent": "불의 회랑",
+     "vein": "불탄 광맥",
+     "machine": "불탄 기계 폐허"
+    }
+   },
+   {
+    "i": 3,
+    "prefix": "메아리치는",
+    "names": {
+     "sink": "메아리 모래 골",
+     "nest": "메아리 굴",
+     "vent": "메아리 열구",
+     "vein": "메아리 광맥",
+     "machine": "메아리 회랑"
+    }
+   },
+   {
+    "i": 4,
+    "prefix": "정지된",
+    "names": {
+     "sink": "멈춘 모래 벌판",
+     "nest": "잠든 굴",
+     "vent": "식은 열구",
+     "vein": "멈춘 광맥",
+     "machine": "멈춘 톱니"
+    }
+   },
+   {
+    "i": 5,
+    "prefix": "잊힌",
+    "names": {
+     "sink": "잊힌 모래 골",
+     "nest": "잊힌 굴",
+     "vent": "잊힌 열구",
+     "vein": "잊힌 광맥",
+     "machine": "잊힌 폐허"
+    }
+   },
+   {
+    "i": 6,
+    "prefix": "노래하는",
+    "names": {
+     "sink": "노래하는 사구",
+     "nest": "노래하는 굴",
+     "vent": "노래하는 열구",
+     "vein": "노래하는 광맥",
+     "machine": "노래하는 톱니"
+    }
+   },
+   {
+    "i": 7,
+    "prefix": "뒤집힌",
+    "names": {
+     "sink": "뒤집힌 사구",
+     "nest": "뒤집힌 굴",
+     "vent": "뒤집힌 열구",
+     "vein": "뒤집힌 광맥",
+     "machine": "뒤집힌 폐허"
+    }
+   }
+  ]
+ },
+ "old": {
+  "chunks": [
+   {
+    "idx": 0,
+    "d0": 540,
+    "d1": 835,
+    "base": "sink",
+    "baseName": "함몰 지대",
+    "baseHaz": [
+     "sand",
+     "rock"
+    ],
+    "variantIdx": -1,
+    "name": "함몰 지대",
+    "danger": "함몰 모래 · 불안정 낙석",
+    "kinds": [
+     "sand",
+     "rock"
+    ],
+    "rules": [],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "sand": 130,
+     "rock": 59
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 48,
+       "gas": 0,
+       "saw": 0,
+       "rock": 22,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 24,
+       "rich": 0,
+       "unit": 70
+      },
+      "hash": 2253545017
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 40,
+       "gas": 0,
+       "saw": 0,
+       "rock": 18,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 23,
+       "rich": 0,
+       "unit": 58
+      },
+      "hash": 4099632602
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 42,
+       "gas": 0,
+       "saw": 0,
+       "rock": 19,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 27,
+       "rich": 0,
+       "unit": 61
+      },
+      "hash": 4284641738
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 1,
+    "d0": 840,
+    "d1": 1135,
+    "base": "nest",
+    "baseName": "수정 벌레 둥지",
+    "baseHaz": [
+     "bug"
+    ],
+    "variantIdx": -1,
+    "name": "수정 벌레 둥지",
+    "danger": "결정 딱정벌레",
+    "kinds": [
+     "bug"
+    ],
+    "rules": [],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "bug": 24
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 0,
+       "vent": 0,
+       "bug": 8,
+       "lava": 0,
+       "ore": 32,
+       "rich": 9,
+       "unit": 8
+      },
+      "hash": 2325883729
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 0,
+       "vent": 0,
+       "bug": 8,
+       "lava": 0,
+       "ore": 29,
+       "rich": 8,
+       "unit": 8
+      },
+      "hash": 360233118
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 0,
+       "vent": 0,
+       "bug": 8,
+       "lava": 0,
+       "ore": 51,
+       "rich": 4,
+       "unit": 8
+      },
+      "hash": 1456990883
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 2,
+    "d0": 1140,
+    "d1": 1435,
+    "base": "vent",
+    "baseName": "용암 분출 지대",
+    "baseHaz": [
+     "vent",
+     "rock"
+    ],
+    "variantIdx": -1,
+    "name": "용암 분출 지대",
+    "danger": "용암 분출구 · 불안정 낙석",
+    "kinds": [
+     "vent",
+     "rock"
+    ],
+    "rules": [],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "rock": 57,
+     "vent": 37
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 20,
+       "vent": 10,
+       "bug": 0,
+       "lava": 27,
+       "ore": 49,
+       "rich": 0,
+       "unit": 30
+      },
+      "hash": 862434600
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 17,
+       "vent": 16,
+       "bug": 0,
+       "lava": 26,
+       "ore": 50,
+       "rich": 0,
+       "unit": 33
+      },
+      "hash": 1668504557
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 20,
+       "vent": 11,
+       "bug": 0,
+       "lava": 24,
+       "ore": 42,
+       "rich": 0,
+       "unit": 31
+      },
+      "hash": 1809747751
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 3,
+    "d0": 1440,
+    "d1": 1735,
+    "base": "vein",
+    "baseName": "심연 광맥",
+    "baseHaz": [
+     "gas",
+     "rock"
+    ],
+    "variantIdx": -1,
+    "name": "심연 광맥",
+    "danger": "가스 분출구 · 불안정 낙석",
+    "kinds": [
+     "gas",
+     "rock"
+    ],
+    "rules": [],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "gas": 46,
+     "rock": 30
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 14,
+       "saw": 0,
+       "rock": 12,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 78,
+       "rich": 18,
+       "unit": 26
+      },
+      "hash": 1797548120
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 20,
+       "saw": 0,
+       "rock": 9,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 73,
+       "rich": 23,
+       "unit": 29
+      },
+      "hash": 3247144950
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 12,
+       "saw": 0,
+       "rock": 9,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 64,
+       "rich": 19,
+       "unit": 21
+      },
+      "hash": 3472759822
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 4,
+    "d0": 1740,
+    "d1": 2035,
+    "base": "machine",
+    "baseName": "고대 기계 폐허",
+    "baseHaz": [
+     "saw"
+    ],
+    "variantIdx": -1,
+    "name": "고대 기계 폐허",
+    "danger": "회전 톱니",
+    "kinds": [
+     "saw"
+    ],
+    "rules": [],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "saw": 50
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 21,
+       "rock": 0,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 88,
+       "rich": 19,
+       "unit": 21
+      },
+      "hash": 1059119406
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 18,
+       "rock": 0,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 104,
+       "rich": 20,
+       "unit": 18
+      },
+      "hash": 3632441723
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 11,
+       "rock": 0,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 92,
+       "rich": 26,
+       "unit": 11
+      },
+      "hash": 1053993975
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 5,
+    "d0": 2040,
+    "d1": 2335,
+    "base": "sink",
+    "baseName": "함몰 지대",
+    "baseHaz": [
+     "sand",
+     "rock"
+    ],
+    "variantIdx": 0,
+    "name": "뒤틀린 모래 골",
+    "danger": "함몰 모래 · 불안정 낙석 · 회전 톱니",
+    "kinds": [
+     "sand",
+     "rock",
+     "saw"
+    ],
+    "rules": [
+     {
+      "kind": "saw",
+      "every": 3
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "sand": 202,
+     "saw": 28,
+     "rock": 102
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 58,
+       "gas": 0,
+       "saw": 10,
+       "rock": 39,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 79,
+       "rich": 16,
+       "unit": 107
+      },
+      "hash": 2854155280
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 74,
+       "gas": 0,
+       "saw": 10,
+       "rock": 37,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 63,
+       "rich": 16,
+       "unit": 121
+      },
+      "hash": 1748730934
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 70,
+       "gas": 0,
+       "saw": 8,
+       "rock": 26,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 66,
+       "rich": 17,
+       "unit": 104
+      },
+      "hash": 3902250704
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 6,
+    "d0": 2340,
+    "d1": 2635,
+    "base": "nest",
+    "baseName": "수정 벌레 둥지",
+    "baseHaz": [
+     "bug"
+    ],
+    "variantIdx": 0,
+    "name": "뒤틀린 굴",
+    "danger": "결정 딱정벌레 · 회전 톱니",
+    "kinds": [
+     "bug",
+     "saw"
+    ],
+    "rules": [
+     {
+      "kind": "saw",
+      "every": 3
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "saw": 18,
+     "bug": 36
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 6,
+       "rock": 0,
+       "vent": 0,
+       "bug": 12,
+       "lava": 0,
+       "ore": 81,
+       "rich": 23,
+       "unit": 18
+      },
+      "hash": 3752968801
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 6,
+       "rock": 0,
+       "vent": 0,
+       "bug": 12,
+       "lava": 0,
+       "ore": 79,
+       "rich": 20,
+       "unit": 18
+      },
+      "hash": 2417776234
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 6,
+       "rock": 0,
+       "vent": 0,
+       "bug": 12,
+       "lava": 0,
+       "ore": 68,
+       "rich": 15,
+       "unit": 18
+      },
+      "hash": 3903263010
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 7,
+    "d0": 2640,
+    "d1": 2935,
+    "base": "vent",
+    "baseName": "용암 분출 지대",
+    "baseHaz": [
+     "vent",
+     "rock"
+    ],
+    "variantIdx": 0,
+    "name": "뒤틀린 열구",
+    "danger": "용암 분출구 · 불안정 낙석 · 회전 톱니",
+    "kinds": [
+     "vent",
+     "rock",
+     "saw"
+    ],
+    "rules": [
+     {
+      "kind": "saw",
+      "every": 3
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "saw": 19,
+     "rock": 118,
+     "vent": 40
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 7,
+       "rock": 41,
+       "vent": 16,
+       "bug": 0,
+       "lava": 17,
+       "ore": 102,
+       "rich": 17,
+       "unit": 64
+      },
+      "hash": 2671500026
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 5,
+       "rock": 33,
+       "vent": 10,
+       "bug": 0,
+       "lava": 29,
+       "ore": 71,
+       "rich": 25,
+       "unit": 48
+      },
+      "hash": 497613848
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 7,
+       "rock": 44,
+       "vent": 14,
+       "bug": 0,
+       "lava": 20,
+       "ore": 71,
+       "rich": 30,
+       "unit": 65
+      },
+      "hash": 1427398571
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 8,
+    "d0": 2940,
+    "d1": 3235,
+    "base": "vein",
+    "baseName": "심연 광맥",
+    "baseHaz": [
+     "gas",
+     "rock"
+    ],
+    "variantIdx": 0,
+    "name": "어긋난 광맥",
+    "danger": "가스 분출구 · 불안정 낙석 · 회전 톱니",
+    "kinds": [
+     "gas",
+     "rock",
+     "saw"
+    ],
+    "rules": [
+     {
+      "kind": "saw",
+      "every": 3
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "gas": 60,
+     "saw": 26,
+     "rock": 64
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 26,
+       "saw": 10,
+       "rock": 27,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 109,
+       "rich": 40,
+       "unit": 63
+      },
+      "hash": 2401750062
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 14,
+       "saw": 7,
+       "rock": 25,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 96,
+       "rich": 31,
+       "unit": 46
+      },
+      "hash": 752784339
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 20,
+       "saw": 9,
+       "rock": 12,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 91,
+       "rich": 39,
+       "unit": 41
+      },
+      "hash": 237044292
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 9,
+    "d0": 3240,
+    "d1": 3535,
+    "base": "machine",
+    "baseName": "고대 기계 폐허",
+    "baseHaz": [
+     "saw"
+    ],
+    "variantIdx": 0,
+    "name": "뒤틀린 톱니 회랑",
+    "danger": "회전 톱니 · 가스 분출구",
+    "kinds": [
+     "saw",
+     "gas"
+    ],
+    "rules": [
+     {
+      "kind": "gas",
+      "every": 3
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "gas": 23,
+     "saw": 48
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 7,
+       "saw": 14,
+       "rock": 0,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 97,
+       "rich": 41,
+       "unit": 21
+      },
+      "hash": 1928807026
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 7,
+       "saw": 16,
+       "rock": 0,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 105,
+       "rich": 41,
+       "unit": 23
+      },
+      "hash": 1270790683
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 9,
+       "saw": 18,
+       "rock": 0,
+       "vent": 0,
+       "bug": 0,
+       "lava": 0,
+       "ore": 113,
+       "rich": 33,
+       "unit": 27
+      },
+      "hash": 1664888595
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 10,
+    "d0": 3540,
+    "d1": 3835,
+    "base": "sink",
+    "baseName": "함몰 지대",
+    "baseHaz": [
+     "sand",
+     "rock"
+    ],
+    "variantIdx": 1,
+    "name": "결정 모래 벌판",
+    "danger": "함몰 모래 · 불안정 낙석 · 결정 딱정벌레",
+    "kinds": [
+     "sand",
+     "rock",
+     "bug"
+    ],
+    "rules": [
+     {
+      "kind": "bug",
+      "every": 5
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "sand": 234,
+     "rock": 128,
+     "bug": 30
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 67,
+       "gas": 0,
+       "saw": 0,
+       "rock": 41,
+       "vent": 0,
+       "bug": 10,
+       "lava": 0,
+       "ore": 72,
+       "rich": 23,
+       "unit": 118
+      },
+      "hash": 1587396889
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 89,
+       "gas": 0,
+       "saw": 0,
+       "rock": 40,
+       "vent": 0,
+       "bug": 10,
+       "lava": 0,
+       "ore": 76,
+       "rich": 19,
+       "unit": 139
+      },
+      "hash": 1156804464
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 78,
+       "gas": 0,
+       "saw": 0,
+       "rock": 47,
+       "vent": 0,
+       "bug": 10,
+       "lava": 0,
+       "ore": 89,
+       "rich": 15,
+       "unit": 135
+      },
+      "hash": 1569168026
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 11,
+    "d0": 3840,
+    "d1": 4135,
+    "base": "nest",
+    "baseName": "수정 벌레 둥지",
+    "baseHaz": [
+     "bug"
+    ],
+    "variantIdx": 1,
+    "name": "결정에 갇힌 굴",
+    "danger": "결정 딱정벌레 · 불안정 낙석",
+    "kinds": [
+     "bug",
+     "rock"
+    ],
+    "rules": [
+     {
+      "kind": "rock",
+      "every": 5
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     -1,
+     0,
+     0
+    ],
+    "haz": {
+     "rock": 11,
+     "bug": 60
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 3,
+       "vent": 0,
+       "bug": 20,
+       "lava": 0,
+       "ore": 94,
+       "rich": 37,
+       "unit": 23
+      },
+      "hash": 2682218306
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 4,
+       "vent": 0,
+       "bug": 20,
+       "lava": 0,
+       "ore": 66,
+       "rich": 25,
+       "unit": 24
+      },
+      "hash": 230538264
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 4,
+       "vent": 0,
+       "bug": 20,
+       "lava": 0,
+       "ore": 99,
+       "rich": 33,
+       "unit": 24
+      },
+      "hash": 1023557804
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 12,
+    "d0": 4140,
+    "d1": 4435,
+    "base": "vent",
+    "baseName": "용암 분출 지대",
+    "baseHaz": [
+     "vent",
+     "rock"
+    ],
+    "variantIdx": 1,
+    "name": "굳어 버린 열구",
+    "danger": "용암 분출구 · 불안정 낙석 · 결정 딱정벌레",
+    "kinds": [
+     "vent",
+     "rock",
+     "bug"
+    ],
+    "rules": [
+     {
+      "kind": "bug",
+      "every": 5
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "rock": 101,
+     "vent": 65,
+     "bug": 15
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 32,
+       "vent": 22,
+       "bug": 5,
+       "lava": 17,
+       "ore": 83,
+       "rich": 17,
+       "unit": 59
+      },
+      "hash": 3330787700
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 30,
+       "vent": 18,
+       "bug": 4,
+       "lava": 18,
+       "ore": 102,
+       "rich": 19,
+       "unit": 52
+      },
+      "hash": 662063461
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 0,
+       "rock": 39,
+       "vent": 25,
+       "bug": 6,
+       "lava": 30,
+       "ore": 62,
+       "rich": 24,
+       "unit": 70
+      },
+      "hash": 1006387
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 13,
+    "d0": 4440,
+    "d1": 4735,
+    "base": "vein",
+    "baseName": "심연 광맥",
+    "baseHaz": [
+     "gas",
+     "rock"
+    ],
+    "variantIdx": 1,
+    "name": "결정 회랑",
+    "danger": "가스 분출구 · 불안정 낙석 · 결정 딱정벌레",
+    "kinds": [
+     "gas",
+     "rock",
+     "bug"
+    ],
+    "rules": [
+     {
+      "kind": "bug",
+      "every": 5
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     0,
+     0,
+     0
+    ],
+    "haz": {
+     "gas": 71,
+     "rock": 86,
+     "bug": 18
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 21,
+       "saw": 0,
+       "rock": 25,
+       "vent": 0,
+       "bug": 5,
+       "lava": 0,
+       "ore": 109,
+       "rich": 39,
+       "unit": 51
+      },
+      "hash": 2229293483
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 32,
+       "saw": 0,
+       "rock": 31,
+       "vent": 0,
+       "bug": 8,
+       "lava": 0,
+       "ore": 116,
+       "rich": 31,
+       "unit": 71
+      },
+      "hash": 2909025342
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 18,
+       "saw": 0,
+       "rock": 30,
+       "vent": 0,
+       "bug": 5,
+       "lava": 0,
+       "ore": 113,
+       "rich": 32,
+       "unit": 53
+      },
+      "hash": 404681620
+     }
+    ],
+    "bottom": false
+   },
+   {
+    "idx": 14,
+    "d0": 4740,
+    "d1": 5000,
+    "base": "machine",
+    "baseName": "고대 기계 폐허",
+    "baseHaz": [
+     "saw"
+    ],
+    "variantIdx": 1,
+    "name": "결정에 잠긴 폐허",
+    "danger": "회전 톱니 · 결정 딱정벌레",
+    "kinds": [
+     "saw",
+     "bug"
+    ],
+    "rules": [
+     {
+      "kind": "bug",
+      "every": 5
+     }
+    ],
+    "ok": true,
+    "unitEq": true,
+    "oreEq": true,
+    "deltas": [
+     1,
+     1,
+     1
+    ],
+    "haz": {
+     "saw": 50,
+     "bug": 15
+    },
+    "per": [
+     {
+      "seed": 11,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 17,
+       "rock": 0,
+       "vent": 0,
+       "bug": 5,
+       "lava": 0,
+       "ore": 105,
+       "rich": 20,
+       "unit": 22
+      },
+      "hash": 4092216056
+     },
+     {
+      "seed": 4242,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 17,
+       "rock": 0,
+       "vent": 0,
+       "bug": 5,
+       "lava": 0,
+       "ore": 84,
+       "rich": 33,
+       "unit": 22
+      },
+      "hash": 3646393288
+     },
+     {
+      "seed": 90001,
+      "c": {
+       "sand": 0,
+       "gas": 0,
+       "saw": 16,
+       "rock": 0,
+       "vent": 0,
+       "bug": 5,
+       "lava": 0,
+       "ore": 86,
+       "rich": 29,
+       "unit": 21
+      },
+      "hash": 4012263976
+     }
+    ],
+    "bottom": false
+   }
+  ],
+  "nChunks": 15,
+  "order": null,
+  "variants": [
+   {
+    "i": 0,
+    "prefix": "뒤틀린",
+    "names": {
+     "sink": "뒤틀린 모래 골",
+     "nest": "뒤틀린 굴",
+     "vent": "뒤틀린 열구",
+     "vein": "어긋난 광맥",
+     "machine": "뒤틀린 톱니 회랑"
+    }
+   },
+   {
+    "i": 1,
+    "prefix": "결정화된",
+    "names": {
+     "sink": "결정 모래 벌판",
+     "nest": "결정에 갇힌 굴",
+     "vent": "굳어 버린 열구",
+     "vein": "결정 회랑",
+     "machine": "결정에 잠긴 폐허"
+    }
+   },
+   {
+    "i": 2,
+    "prefix": "불타는",
+    "names": {
+     "sink": "불탄 모래 언덕",
+     "nest": "재가 된 굴",
+     "vent": "불의 회랑",
+     "vein": "불탄 광맥",
+     "machine": "불탄 기계 폐허"
+    }
+   },
+   {
+    "i": 3,
+    "prefix": "메아리치는",
+    "names": {
+     "sink": "메아리 모래 골",
+     "nest": "메아리 굴",
+     "vent": "메아리 열구",
+     "vein": "메아리 광맥",
+     "machine": "메아리 회랑"
+    }
+   },
+   {
+    "i": 4,
+    "prefix": "정지된",
+    "names": {
+     "sink": "멈춘 모래 벌판",
+     "nest": "잠든 굴",
+     "vent": "식은 열구",
+     "vein": "멈춘 광맥",
+     "machine": "멈춘 톱니"
+    }
+   },
+   {
+    "i": 5,
+    "prefix": "잊힌",
+    "names": {
+     "sink": "잊힌 모래 골",
+     "nest": "잊힌 굴",
+     "vent": "잊힌 열구",
+     "vein": "잊힌 광맥",
+     "machine": "잊힌 폐허"
+    }
+   },
+   {
+    "i": 6,
+    "prefix": "노래하는",
+    "names": {
+     "sink": "노래하는 사구",
+     "nest": "노래하는 굴",
+     "vent": "노래하는 열구",
+     "vein": "노래하는 광맥",
+     "machine": "노래하는 톱니"
+    }
+   },
+   {
+    "i": 7,
+    "prefix": "뒤집힌",
+    "names": {
+     "sink": "뒤집힌 사구",
+     "nest": "뒤집힌 굴",
+     "vent": "뒤집힌 열구",
+     "vein": "뒤집힌 광맥",
+     "machine": "뒤집힌 폐허"
+    }
+   }
+  ]
+ },
+ "ok": 133,
+ "fail": 0,
+ "fails": []
+}

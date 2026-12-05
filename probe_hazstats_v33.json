@@ -87,12 +87,12 @@
    "bugs": 0
   },
   "6": {
-   "tiles": 5.9,
-   "bugs": 12
+   "tiles": 3,
+   "bugs": 15
   },
   "7": {
-   "tiles": 81,
-   "bugs": 0
+   "tiles": 76.9,
+   "bugs": 4.2
   },
   "8": {
    "tiles": 57.3,
@@ -103,24 +103,24 @@
    "bugs": 0
   },
   "10": {
-   "tiles": 123.5,
-   "bugs": 10
+   "tiles": 133.3,
+   "bugs": 0
   },
   "11": {
-   "tiles": 3.9,
-   "bugs": 19.9
+   "tiles": 3,
+   "bugs": 20.9
   },
   "12": {
-   "tiles": 81.5,
-   "bugs": 4.6
+   "tiles": 86.2,
+   "bugs": 0
   },
   "13": {
-   "tiles": 54.3,
-   "bugs": 6.3
+   "tiles": 60.5,
+   "bugs": 0
   },
   "14": {
-   "tiles": 18.2,
-   "bugs": 5
+   "tiles": 22.9,
+   "bugs": 0
   }
  }
 }

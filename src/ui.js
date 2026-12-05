@@ -1064,7 +1064,10 @@ window.DCM = window.DCM || {};
           // 변주마다 섞이는 위험도 같은 표(D.layerHaz)에서 읽어 적습니다.
           const vars = D.ABYSS_LAYER_VARIANTS.map((v, vi) => {
             if (!(S.codex.abyssVar && S.codex.abyssVar[l.id + "." + vi])) return null;
-            const hz = D.layerHaz(i + D.ABYSS_LAYERS.length * (vi + 1));
+            // (지층, 변주)가 실제로 놓이는 구간을 찾아 그 구간의 위험 구성을 읽습니다.
+            const ch = D.chunkForVariant(i, vi);
+            if (ch < 0) return null;
+            const hz = D.layerHaz(ch);
             const extra = hz.kinds.filter(k => (l.haz || []).indexOf(k) < 0).map(k => D.HAZ_NAME[k]).join(" · ");
             return D.variantName(v, l) + (extra ? " (" + extra + ")" : "");
           }).filter(Boolean);
@@ -1074,10 +1077,14 @@ window.DCM = window.DCM || {};
             '<div class="cx-desc">' + (got ? l.desc + " · 위험: " + l.danger + " · 광물: " + ores : "아직 도달하지 못했습니다") + '</div>' +
             (vars.length ? '<div class="cx-var">변주 — ' + vars.join(" · ") + '</div>' : '') + '</div></div>';
         }).join("") + '</div>' +
-        // 변주 8종은 실제로 만날 수 있는 것만 사실대로 — 지형이 5000m에서 끝나므로 뒤틀린·결정화된 2종뿐입니다.
+        // 변주 8종은 실제로 만날 수 있는 것만 사실대로 적습니다.
+        // 2040m부터 300m마다 변주 8종이 차례로 놓여 5000m 안에서 8종을 모두 만날 수 있습니다.
         (function () {
           const rv = D.reachableVariants();
-          if (!rv.unused.length) return '';
+          if (!rv.unused.length) {
+            return '<div class="cx-sub">변주 ' + D.ABYSS_LAYER_VARIANTS.length + '종 모두 만날 수 있습니다 — ' +
+              D.ABYSS_VARIANT_FROM + 'm부터 300m마다 한 종씩</div>';
+          }
           return '<div class="cx-sub">변주 ' + D.ABYSS_LAYER_VARIANTS.length + '종 중 ' + D.BOTTOM_DEPTH +
             'm까지 닿는 것은 ' + rv.used.map(i => D.ABYSS_LAYER_VARIANTS[i].prefix).join("·") + ' ' + rv.used.length +
             '종 · 나머지 ' + rv.unused.length + '종은 이번 심연 범위 밖(미개방)</div>';
@@ -1344,7 +1351,7 @@ window.DCM = window.DCM || {};
     }).join("") + '</div>' +
       '<div class="al-note">2000m 아래 변주는 위험이 하나씩 섞입니다 — ' + (function () {
         const rv = D.reachableVariants();
-        if (!rv.unused.length) return '변주 ' + rv.used.length + '종 모두 만날 수 있습니다';
+        if (!rv.unused.length) return '변주 ' + rv.used.length + '종 모두 만날 수 있습니다(' + D.ABYSS_VARIANT_FROM + 'm부터 300m마다)';
         return D.BOTTOM_DEPTH + 'm까지는 ' + rv.used.map(i => D.ABYSS_LAYER_VARIANTS[i].prefix).join("·") + ' ' + rv.used.length + '종, 나머지 ' + rv.unused.length + '종은 미개방';
       })() + ' · ' + D.BOTTOM_DEPTH + 'm에서 심연이 끝납니다</div>';
   }

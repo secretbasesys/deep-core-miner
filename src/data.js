@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "3.4.0";
+  D.VER = "3.5.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -178,7 +178,9 @@ window.DCM = window.DCM || {};
     const v = D.ABYSS_LAYER_VARIANTS[key] || D.ABYSS_LAYER_VARIANTS[0];
     // 틴트를 조금 어둡게 깔아, 밝은 변주 색이 내려갈수록 어두워지는 흐름을 거스르지 않게 합니다.
     const t = D.mixHex(v.tint, "#000000", 0.22);
-    const dark = 0.08 + 0.07 * key; // 뒤로 갈수록 조금 더 가라앉게
+    // 어둡기는 깊이 화면이 따로(render의 심도 그늘) 맡습니다 — 변주마다 조금만 다르게 둡니다.
+    // (변주 8종이 모두 2040~5000m에 흩어져 키를 그대로 어둡기에 쓰면 뒤쪽 변주만 새까매집니다.)
+    const dark = 0.06 + 0.02 * key;
     const out = Object.assign({}, base, {
       texKey: "abyss_v" + key,
       variantIdx: key,
@@ -191,6 +193,29 @@ window.DCM = window.DCM || {};
     });
     _abyssBiomeCache[key] = out;
     return out;
+  };
+  // 깊은 순환의 변주 배치 — 구간 0~4(500~2000m)는 원래 지층 그대로 두고,
+  // 2040m부터 시작하는 변주 구간 10개에 8종을 차례로 놓습니다(8구간=2400m가 한 바퀴):
+  // 2040 뒤틀린 → 2340 정지된 → 2640 결정화된 → 2940 불타는 → 3240 메아리치는 →
+  // 3540 뒤집힌 → 3840 노래하는 → 4140 잊힌 → 4440 뒤틀린 → 4740 정지된.
+  // 순서를 숫자 그대로 쓰지 않는 이유: '뒤집힌'(분출구)과 '결정화된'(벌레)이 제 지층
+  // (분출구·둥지)과 겹춘 자리에 놓이면 섞을 위험이 없어 변주가 사라집니다.
+  // 이 순서는 여덟 변주 모두 제 대표 위험을 실제로 섞는 자리입니다(두 번째 바퀴는 0·4).
+  D.ABYSS_BASE_CHUNKS = D.ABYSS_LAYERS.length; // 5 — 변주가 시작되기 전 원래 지층 구간
+  D.ABYSS_VARIANT_ORDER = [0, 4, 1, 2, 3, 7, 6, 5];
+  D.variantIdxOf = function (layerIdx) {
+    if (layerIdx < D.ABYSS_BASE_CHUNKS) return -1;
+    const k = (layerIdx - D.ABYSS_BASE_CHUNKS) % D.ABYSS_VARIANT_ORDER.length;
+    return D.ABYSS_VARIANT_ORDER[k];
+  };
+  // (지층, 변주) 조합이 실제로 놓이는 구간 번호 — 도감이 그 조합의 위험 구성을 읽을 때 씁니다.
+  // 없으면 -1(그 지층은 그 변주를 만나지 않는 배치).
+  D.chunkForVariant = function (layerIdx, vi) {
+    const n = Math.ceil((D.rowOfDepth(D.BOTTOM_DEPTH) - D.BASE_H + 1) / D.ABYSS_CHUNK);
+    for (let i = D.ABYSS_BASE_CHUNKS; i < n; i++) {
+      if (i % D.ABYSS_LAYERS.length === layerIdx && D.variantIdxOf(i) === vi) return i;
+    }
+    return -1;
   };
   // 그 깊이의 '화면 팔레트' — 심연 변주 구간에서만 색이 갈라지고, 나머지는 기존 바이옴 그대로입니다.
   let _sbDepth = -1, _sbBiome = null;
@@ -280,9 +305,8 @@ window.DCM = window.DCM || {};
     const row = D.rowOfDepth(depth);
     const i = Math.max(0, Math.floor((row - D.BASE_H) / D.ABYSS_CHUNK));
     const base = D.ABYSS_LAYERS[i % D.ABYSS_LAYERS.length];
-    const cyc = Math.floor(i / D.ABYSS_LAYERS.length);
-    if (cyc < 1) return base;
-    const vi = (cyc - 1) % D.ABYSS_LAYER_VARIANTS.length;
+    const vi = D.variantIdxOf(i);
+    if (vi < 0) return base;
     const v = D.ABYSS_LAYER_VARIANTS[vi];
     const hz = D.layerHaz(i);
     return {
@@ -298,9 +322,8 @@ window.DCM = window.DCM || {};
   D.layerHaz = function (layerIdx) {
     const base = D.ABYSS_LAYERS[layerIdx % D.ABYSS_LAYERS.length];
     const baseHaz = (base && base.haz) ? base.haz.slice() : [];
-    const cyc = Math.floor(layerIdx / D.ABYSS_LAYERS.length);
-    if (cyc < 1) return { kinds: baseHaz, rules: [], variantIdx: -1 };
-    const vi = (cyc - 1) % D.ABYSS_LAYER_VARIANTS.length;
+    const vi = D.variantIdxOf(layerIdx);
+    if (vi < 0) return { kinds: baseHaz, rules: [], variantIdx: -1 };
     const spec = D.VARIANT_HAZ[vi] || { every: 0, cand: [] };
     const pick = (spec.cand || []).filter(k => baseHaz.indexOf(k) < 0)[0];
     const rules = pick ? [{ kind: pick, every: spec.every }] : [];

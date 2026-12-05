@@ -225,20 +225,20 @@
    "idx": 6,
    "depth": 2340,
    "name": "수정 벌레 둥지",
-   "danger": "결정 딱정벌레 · 회전 톱니",
+   "danger": "결정 딱정벌레 · 불안정 낙석",
    "cnt": {
     "sand": 0,
     "gas": 0,
-    "saw": 6,
-    "rock": 0,
+    "saw": 0,
+    "rock": 3,
     "vent": 0,
-    "bug": 12,
+    "bug": 15,
     "lava": 0,
     "ore": 57,
     "rich": 15,
     "vault": 2
    },
-   "hash_new": 356674392,
+   "hash_new": 2028454374,
    "hash_old": 1006283208,
    "same": false,
    "old_cnt": {
@@ -255,27 +255,27 @@
    },
    "kinds": [
     "bug",
-    "saw"
+    "rock"
    ]
   },
   {
    "idx": 7,
    "depth": 2640,
    "name": "용암 분출 지대",
-   "danger": "용암 분출구 · 불안정 낙석 · 회전 톱니",
+   "danger": "용암 분출구 · 불안정 낙석 · 결정 딱정벌레",
    "cnt": {
     "sand": 0,
     "gas": 0,
-    "saw": 5,
+    "saw": 0,
     "rock": 34,
-    "vent": 10,
-    "bug": 0,
+    "vent": 12,
+    "bug": 3,
     "lava": 19,
     "ore": 75,
     "rich": 15,
     "vault": 2
    },
-   "hash_new": 2813804968,
+   "hash_new": 186761857,
    "hash_old": 882729111,
    "same": false,
    "old_cnt": {
@@ -293,27 +293,27 @@
    "kinds": [
     "vent",
     "rock",
-    "saw"
+    "bug"
    ]
   },
   {
    "idx": 8,
    "depth": 2940,
    "name": "심연 광맥",
-   "danger": "가스 분출구 · 불안정 낙석 · 회전 톱니",
+   "danger": "가스 분출구 · 불안정 낙석 · 용암 분출구",
    "cnt": {
     "sand": 0,
     "gas": 26,
-    "saw": 10,
+    "saw": 0,
     "rock": 17,
-    "vent": 0,
+    "vent": 10,
     "bug": 0,
     "lava": 0,
     "ore": 94,
     "rich": 37,
     "vault": 2
    },
-   "hash_new": 491432448,
+   "hash_new": 3813369230,
    "hash_old": 443287524,
    "same": false,
    "old_cnt": {
@@ -331,7 +331,7 @@
    "kinds": [
     "gas",
     "rock",
-    "saw"
+    "vent"
    ]
   },
   {
@@ -341,8 +341,8 @@
    "danger": "회전 톱니 · 가스 분출구",
    "cnt": {
     "sand": 0,
-    "gas": 9,
-    "saw": 18,
+    "gas": 5,
+    "saw": 22,
     "rock": 0,
     "vent": 0,
     "bug": 0,
@@ -351,7 +351,7 @@
     "rich": 35,
     "vault": 2
    },
-   "hash_new": 51158228,
+   "hash_new": 342291880,
    "hash_old": 3589245434,
    "same": false,
    "old_cnt": {
@@ -375,20 +375,20 @@
    "idx": 10,
    "depth": 3540,
    "name": "함몰 지대",
-   "danger": "함몰 모래 · 불안정 낙석 · 결정 딱정벌레",
+   "danger": "함몰 모래 · 불안정 낙석 · 용암 분출구",
    "cnt": {
     "sand": 95,
     "gas": 0,
     "saw": 0,
     "rock": 42,
-    "vent": 0,
-    "bug": 10,
+    "vent": 10,
+    "bug": 0,
     "lava": 0,
     "ore": 68,
     "rich": 10,
     "vault": 2
    },
-   "hash_new": 4041627127,
+   "hash_new": 2813088551,
    "hash_old": 793844369,
    "same": false,
    "old_cnt": {
@@ -406,27 +406,27 @@
    "kinds": [
     "sand",
     "rock",
-    "bug"
+    "vent"
    ]
   },
   {
    "idx": 11,
    "depth": 3840,
    "name": "수정 벌레 둥지",
-   "danger": "결정 딱정벌레 · 불안정 낙석",
+   "danger": "결정 딱정벌레 · 가스 분출구",
    "cnt": {
     "sand": 0,
-    "gas": 0,
+    "gas": 2,
     "saw": 0,
-    "rock": 4,
+    "rock": 0,
     "vent": 0,
-    "bug": 20,
+    "bug": 21,
     "lava": 0,
     "ore": 86,
     "rich": 25,
     "vault": 2
    },
-   "hash_new": 1619936040,
+   "hash_new": 2795930631,
    "hash_old": 332158821,
    "same": false,
    "old_cnt": {
@@ -443,27 +443,27 @@
    },
    "kinds": [
     "bug",
-    "rock"
+    "gas"
    ]
   },
   {
    "idx": 12,
    "depth": 4140,
    "name": "용암 분출 지대",
-   "danger": "용암 분출구 · 불안정 낙석 · 결정 딱정벌레",
+   "danger": "용암 분출구 · 불안정 낙석 · 함몰 모래",
    "cnt": {
-    "sand": 0,
+    "sand": 7,
     "gas": 0,
     "saw": 0,
     "rock": 35,
-    "vent": 23,
-    "bug": 5,
+    "vent": 21,
+    "bug": 0,
     "lava": 19,
     "ore": 76,
     "rich": 18,
     "vault": 2
    },
-   "hash_new": 862111618,
+   "hash_new": 3260119503,
    "hash_old": 3015060804,
    "same": false,
    "old_cnt": {
@@ -481,27 +481,27 @@
    "kinds": [
     "vent",
     "rock",
-    "bug"
+    "sand"
    ]
   },
   {
    "idx": 13,
    "depth": 4440,
    "name": "심연 광맥",
-   "danger": "가스 분출구 · 불안정 낙석 · 결정 딱정벌레",
+   "danger": "가스 분출구 · 불안정 낙석 · 회전 톱니",
    "cnt": {
     "sand": 0,
-    "gas": 28,
-    "saw": 0,
+    "gas": 24,
+    "saw": 10,
     "rock": 27,
     "vent": 0,
-    "bug": 6,
+    "bug": 0,
     "lava": 0,
     "ore": 100,
     "rich": 35,
     "vault": 2
    },
-   "hash_new": 4181450813,
+   "hash_new": 1538580419,
    "hash_old": 1083885879,
    "same": false,
    "old_cnt": {
@@ -519,27 +519,27 @@
    "kinds": [
     "gas",
     "rock",
-    "bug"
+    "saw"
    ]
   },
   {
    "idx": 14,
    "depth": 4740,
    "name": "고대 기계 폐허",
-   "danger": "회전 톱니 · 결정 딱정벌레",
+   "danger": "회전 톱니 · 불안정 낙석",
    "cnt": {
     "sand": 0,
     "gas": 0,
-    "saw": 24,
-    "rock": 0,
+    "saw": 25,
+    "rock": 5,
     "vent": 0,
-    "bug": 6,
+    "bug": 0,
     "lava": 0,
     "ore": 89,
     "rich": 24,
     "vault": 2
    },
-   "hash_new": 1480744034,
+   "hash_new": 1895642113,
    "hash_old": 2700869484,
    "same": false,
    "old_cnt": {
@@ -556,7 +556,7 @@
    },
    "kinds": [
     "saw",
-    "bug"
+    "rock"
    ]
   },
   {
@@ -569,14 +569,14 @@
     "gas": 0,
     "saw": 0,
     "rock": 53,
-    "vent": 10,
-    "bug": 0,
+    "vent": 0,
+    "bug": 10,
     "lava": 0,
     "ore": 99,
     "rich": 17,
     "vault": 2
    },
-   "hash_new": 2451095758,
+   "hash_new": 2648998770,
    "hash_old": 2516918178,
    "same": false,
    "old_cnt": {
@@ -594,7 +594,7 @@
    "kinds": [
     "sand",
     "rock",
-    "vent"
+    "bug"
    ]
   },
   {
@@ -641,17 +641,17 @@
    "danger": "",
    "cnt": {
     "sand": 0,
-    "gas": 10,
+    "gas": 5,
     "saw": 0,
     "rock": 43,
-    "vent": 17,
+    "vent": 22,
     "bug": 0,
     "lava": 31,
     "ore": 98,
     "rich": 24,
     "vault": 2
    },
-   "hash_new": 2814162465,
+   "hash_new": 1867996296,
    "hash_old": 3868832971,
    "same": false,
    "old_cnt": {
@@ -717,17 +717,17 @@
    "danger": "",
    "cnt": {
     "sand": 0,
-    "gas": 0,
-    "saw": 19,
+    "gas": 4,
+    "saw": 25,
     "rock": 0,
-    "vent": 10,
+    "vent": 0,
     "bug": 0,
     "lava": 0,
     "ore": 110,
     "rich": 26,
     "vault": 2
    },
-   "hash_new": 3424027720,
+   "hash_new": 593812360,
    "hash_old": 3476273644,
    "same": false,
    "old_cnt": {
@@ -744,7 +744,7 @@
    },
    "kinds": [
     "saw",
-    "vent"
+    "gas"
    ]
   }
  ],

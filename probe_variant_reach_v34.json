@@ -1,0 +1,440 @@
+{
+ "chunks": [
+  {
+   "i": 0,
+   "d0": 540,
+   "d1": 835,
+   "base": "함몰 지대",
+   "variantIdx": -1,
+   "name": "함몰 지대",
+   "kinds": [
+    "함몰 모래",
+    "불안정 낙석"
+   ],
+   "mix": []
+  },
+  {
+   "i": 1,
+   "d0": 840,
+   "d1": 1135,
+   "base": "수정 벌레 둥지",
+   "variantIdx": -1,
+   "name": "수정 벌레 둥지",
+   "kinds": [
+    "결정 딱정벌레"
+   ],
+   "mix": []
+  },
+  {
+   "i": 2,
+   "d0": 1140,
+   "d1": 1435,
+   "base": "용암 분출 지대",
+   "variantIdx": -1,
+   "name": "용암 분출 지대",
+   "kinds": [
+    "용암 분출구",
+    "불안정 낙석"
+   ],
+   "mix": []
+  },
+  {
+   "i": 3,
+   "d0": 1440,
+   "d1": 1735,
+   "base": "심연 광맥",
+   "variantIdx": -1,
+   "name": "심연 광맥",
+   "kinds": [
+    "가스 분출구",
+    "불안정 낙석"
+   ],
+   "mix": []
+  },
+  {
+   "i": 4,
+   "d0": 1740,
+   "d1": 2035,
+   "base": "고대 기계 폐허",
+   "variantIdx": -1,
+   "name": "고대 기계 폐허",
+   "kinds": [
+    "회전 톱니"
+   ],
+   "mix": []
+  },
+  {
+   "i": 5,
+   "d0": 2040,
+   "d1": 2335,
+   "base": "함몰 지대",
+   "variantIdx": 0,
+   "name": "뒤틀린 모래 골",
+   "kinds": [
+    "함몰 모래",
+    "불안정 낙석",
+    "회전 톱니"
+   ],
+   "mix": [
+    "회전 톱니"
+   ]
+  },
+  {
+   "i": 6,
+   "d0": 2340,
+   "d1": 2635,
+   "base": "수정 벌레 둥지",
+   "variantIdx": 4,
+   "name": "잠든 굴",
+   "kinds": [
+    "결정 딱정벌레",
+    "불안정 낙석"
+   ],
+   "mix": [
+    "불안정 낙석"
+   ]
+  },
+  {
+   "i": 7,
+   "d0": 2640,
+   "d1": 2935,
+   "base": "용암 분출 지대",
+   "variantIdx": 1,
+   "name": "굳어 버린 열구",
+   "kinds": [
+    "용암 분출구",
+    "불안정 낙석",
+    "결정 딱정벌레"
+   ],
+   "mix": [
+    "결정 딱정벌레"
+   ]
+  },
+  {
+   "i": 8,
+   "d0": 2940,
+   "d1": 3235,
+   "base": "심연 광맥",
+   "variantIdx": 2,
+   "name": "불탄 광맥",
+   "kinds": [
+    "가스 분출구",
+    "불안정 낙석",
+    "용암 분출구"
+   ],
+   "mix": [
+    "용암 분출구"
+   ]
+  },
+  {
+   "i": 9,
+   "d0": 3240,
+   "d1": 3535,
+   "base": "고대 기계 폐허",
+   "variantIdx": 3,
+   "name": "메아리 회랑",
+   "kinds": [
+    "회전 톱니",
+    "가스 분출구"
+   ],
+   "mix": [
+    "가스 분출구"
+   ]
+  },
+  {
+   "i": 10,
+   "d0": 3540,
+   "d1": 3835,
+   "base": "함몰 지대",
+   "variantIdx": 7,
+   "name": "뒤집힌 사구",
+   "kinds": [
+    "함몰 모래",
+    "불안정 낙석",
+    "용암 분출구"
+   ],
+   "mix": [
+    "용암 분출구"
+   ]
+  },
+  {
+   "i": 11,
+   "d0": 3840,
+   "d1": 4135,
+   "base": "수정 벌레 둥지",
+   "variantIdx": 6,
+   "name": "노래하는 굴",
+   "kinds": [
+    "결정 딱정벌레",
+    "가스 분출구"
+   ],
+   "mix": [
+    "가스 분출구"
+   ]
+  },
+  {
+   "i": 12,
+   "d0": 4140,
+   "d1": 4435,
+   "base": "용암 분출 지대",
+   "variantIdx": 5,
+   "name": "잊힌 열구",
+   "kinds": [
+    "용암 분출구",
+    "불안정 낙석",
+    "함몰 모래"
+   ],
+   "mix": [
+    "함몰 모래"
+   ]
+  },
+  {
+   "i": 13,
+   "d0": 4440,
+   "d1": 4735,
+   "base": "심연 광맥",
+   "variantIdx": 0,
+   "name": "어긋난 광맥",
+   "kinds": [
+    "가스 분출구",
+    "불안정 낙석",
+    "회전 톱니"
+   ],
+   "mix": [
+    "회전 톱니"
+   ]
+  },
+  {
+   "i": 14,
+   "d0": 4740,
+   "d1": 5000,
+   "base": "고대 기계 폐허",
+   "variantIdx": 4,
+   "name": "멈춘 톱니",
+   "kinds": [
+    "회전 톱니",
+    "불안정 낙석"
+   ],
+   "mix": [
+    "불안정 낙석"
+   ]
+  }
+ ],
+ "used": {
+  "0": 2,
+  "1": 1,
+  "2": 1,
+  "3": 1,
+  "4": 2,
+  "5": 1,
+  "6": 1,
+  "7": 1
+ },
+ "variants": [
+  {
+   "i": 0,
+   "prefix": "뒤틀린",
+   "used": true
+  },
+  {
+   "i": 1,
+   "prefix": "결정화된",
+   "used": true
+  },
+  {
+   "i": 2,
+   "prefix": "불타는",
+   "used": true
+  },
+  {
+   "i": 3,
+   "prefix": "메아리치는",
+   "used": true
+  },
+  {
+   "i": 4,
+   "prefix": "정지된",
+   "used": true
+  },
+  {
+   "i": 5,
+   "prefix": "잊힌",
+   "used": true
+  },
+  {
+   "i": 6,
+   "prefix": "노래하는",
+   "used": true
+  },
+  {
+   "i": 7,
+   "prefix": "뒤집힌",
+   "used": true
+  }
+ ],
+ "lifts": [
+  {
+   "depth": 100,
+   "abyss": false,
+   "name": "함몰 지대",
+   "danger": "함몰 모래 · 불안정 낙석",
+   "variantIdx": null
+  },
+  {
+   "depth": 200,
+   "abyss": false,
+   "name": "함몰 지대",
+   "danger": "함몰 모래 · 불안정 낙석",
+   "variantIdx": null
+  },
+  {
+   "depth": 300,
+   "abyss": false,
+   "name": "함몰 지대",
+   "danger": "함몰 모래 · 불안정 낙석",
+   "variantIdx": null
+  },
+  {
+   "depth": 400,
+   "abyss": false,
+   "name": "함몰 지대",
+   "danger": "함몰 모래 · 불안정 낙석",
+   "variantIdx": null
+  },
+  {
+   "depth": 650,
+   "abyss": true,
+   "name": "함몰 지대",
+   "danger": "함몰 모래 · 불안정 낙석",
+   "variantIdx": null
+  },
+  {
+   "depth": 800,
+   "abyss": true,
+   "name": "함몰 지대",
+   "danger": "함몰 모래 · 불안정 낙석",
+   "variantIdx": null
+  },
+  {
+   "depth": 950,
+   "abyss": true,
+   "name": "수정 벌레 둥지",
+   "danger": "결정 딱정벌레",
+   "variantIdx": null
+  },
+  {
+   "depth": 1100,
+   "abyss": true,
+   "name": "수정 벌레 둥지",
+   "danger": "결정 딱정벌레",
+   "variantIdx": null
+  },
+  {
+   "depth": 1300,
+   "abyss": true,
+   "name": "용암 분출 지대",
+   "danger": "용암 분출구 · 불안정 낙석",
+   "variantIdx": null
+  },
+  {
+   "depth": 1500,
+   "abyss": true,
+   "name": "심연 광맥",
+   "danger": "가스 분출구 · 불안정 낙석",
+   "variantIdx": null
+  },
+  {
+   "depth": 1700,
+   "abyss": true,
+   "name": "심연 광맥",
+   "danger": "가스 분출구 · 불안정 낙석",
+   "variantIdx": null
+  },
+  {
+   "depth": 1900,
+   "abyss": true,
+   "name": "고대 기계 폐허",
+   "danger": "회전 톱니",
+   "variantIdx": null
+  },
+  {
+   "depth": 2100,
+   "abyss": true,
+   "name": "뒤틀린 모래 골",
+   "danger": "함몰 모래 · 불안정 낙석 · 회전 톱니",
+   "variantIdx": 0
+  },
+  {
+   "depth": 2400,
+   "abyss": true,
+   "name": "잠든 굴",
+   "danger": "결정 딱정벌레 · 불안정 낙석",
+   "variantIdx": 4
+  },
+  {
+   "depth": 2700,
+   "abyss": true,
+   "name": "굳어 버린 열구",
+   "danger": "용암 분출구 · 불안정 낙석 · 결정 딱정벌레",
+   "variantIdx": 1
+  },
+  {
+   "depth": 3000,
+   "abyss": true,
+   "name": "불탄 광맥",
+   "danger": "가스 분출구 · 불안정 낙석 · 용암 분출구",
+   "variantIdx": 2
+  },
+  {
+   "depth": 3300,
+   "abyss": true,
+   "name": "메아리 회랑",
+   "danger": "회전 톱니 · 가스 분출구",
+   "variantIdx": 3
+  },
+  {
+   "depth": 3600,
+   "abyss": true,
+   "name": "뒤집힌 사구",
+   "danger": "함몰 모래 · 불안정 낙석 · 용암 분출구",
+   "variantIdx": 7
+  },
+  {
+   "depth": 3900,
+   "abyss": true,
+   "name": "노래하는 굴",
+   "danger": "결정 딱정벌레 · 가스 분출구",
+   "variantIdx": 6
+  },
+  {
+   "depth": 4200,
+   "abyss": true,
+   "name": "잊힌 열구",
+   "danger": "용암 분출구 · 불안정 낙석 · 함몰 모래",
+   "variantIdx": 5
+  },
+  {
+   "depth": 4500,
+   "abyss": true,
+   "name": "어긋난 광맥",
+   "danger": "가스 분출구 · 불안정 낙석 · 회전 톱니",
+   "variantIdx": 0
+  },
+  {
+   "depth": 4800,
+   "abyss": true,
+   "name": "멈춘 톱니",
+   "danger": "회전 톱니 · 불안정 낙석",
+   "variantIdx": 4
+  },
+  {
+   "depth": 5000,
+   "abyss": true,
+   "name": "심연의 바닥",
+   "danger": "",
+   "variantIdx": null
+  }
+ ],
+ "botRow": 1003,
+ "lastChunk": 14
+}
