@@ -7557,7 +7557,7 @@ window.DCM = window.DCM || {};
           const got = S.codex.abyss && S.codex.abyss[l.id];
           const ores = D.layerOreNames(l, i).join(" · ");
           // 만난 변주만 이름 그대로— HUD·승강구·목표 줄과 같은 표(D.variantName)를 씁니다.
-          // 변주마다 섞이는 위험도 같은 표(D.layerHaz)에서 읽어 적습니다.
+          // 변주마다 섞이는 위험과 **만나는 깊이**를 함께 적고, 깊은 순서로 늘어놓습니다.
           const vars = D.ABYSS_LAYER_VARIANTS.map((v, vi) => {
             if (!(S.codex.abyssVar && S.codex.abyssVar[l.id + "." + vi])) return null;
             // (지층, 변주)가 실제로 놓이는 구간을 찾아 그 구간의 위험 구성을 읽습니다.
@@ -7565,8 +7565,9 @@ window.DCM = window.DCM || {};
             if (ch < 0) return null;
             const hz = D.layerHaz(ch);
             const extra = hz.kinds.filter(k => (l.haz || []).indexOf(k) < 0).map(k => D.HAZ_NAME[k]).join(" · ");
-            return D.variantName(v, l) + (extra ? " (" + extra + ")" : "");
-          }).filter(Boolean);
+            const at = D.depthOfRow(D.BASE_H + ch * D.ABYSS_CHUNK) + "m";
+            return { ch: ch, text: D.variantName(v, l) + " (" + (extra ? extra + " · " : "") + at + ")" };
+          }).filter(Boolean).sort((a, b) => a.ch - b.ch).map(x => x.text);
           return '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
             '<span class="cx-art" style="background:' + (l.color || abyssCol[i % abyssCol.length]) + '"></span>' +
             '<div><div class="cx-name">' + D.abyssLayerBand(i) + ' · ' + (got ? l.name : "미탐사 지층") + '</div>' +
