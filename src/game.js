@@ -855,7 +855,8 @@ window.DCM = window.DCM || {};
     // 심연 지층(함몰·둥지·분출구…)은 이름이 길어 칩에 다 못 들어갑니다 — 바뀰 때만 한 줄로.
     if (d > D.CORE_DEPTH) {
       const lnow = D.abyssLayerAt(d);
-      if (S._layerId && S._layerId !== lnow.id && D.ui.layerNote) D.ui.layerNote("심연 — " + lnow.name);
+      // 바닥은 배너와 목표 줄이 이미 말합니다 — 지층 안내를 겹쳐 띄우지 않습니다.
+      if (S._layerId && S._layerId !== lnow.id && D.ui.layerNote && !lnow.bottom) D.ui.layerNote("심연 — " + lnow.name);
       S._layerId = lnow.id;
     } else S._layerId = null;
     S.depth = d;
@@ -927,6 +928,7 @@ window.DCM = window.DCM || {};
     // 심연의 바닥 — 더 내려갈 곳이 없는 5000m. 계정당 한 번 배너로 알리고 기록을 남깁니다.
     if (d >= D.BOTTOM_DEPTH) {
       S.bottomReached = true;
+      S.note = null;   // 지나온 지층 안내가 바닥 화면을 가리지 않게
       if (S.guide && !S.guide.bottom) {
         S.guide.bottom = 1;
         D.saveMeta();
