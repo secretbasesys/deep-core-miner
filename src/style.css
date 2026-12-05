@@ -479,6 +479,8 @@ b,strong{font-weight:700}
 .lift-row .lr-depth{color:#ffe08a;font-size:15px}
 .lift-row .lr-tag{font-size:10px;color:#8fd6c4}
 .lift-row.surface{border-color:#7a5a2c;background:linear-gradient(#3a2c12,#221806)}
+.lift-band{margin:6px 2px -2px;font-size:10px;letter-spacing:.6px;color:#8fb6c4;border-top:1px dashed #2a4a52;padding-top:8px}
+.lift-band:first-of-type{border-top:0;padding-top:0}
 
 /* 오늘의 시련 */
 .daily-panel{max-width:460px}

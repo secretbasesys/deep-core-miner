@@ -1065,9 +1065,16 @@ window.DCM = window.DCM || {};
     const box = $("#liftBody");
     const rows = [];
     rows.push('<button class="lift-row surface" data-go="0"><span><span class="lr-depth">지상 기지</span> <span class="lr-tag">0m · 정산·보급</span></span><span>▲</span></button>');
+    // 깊이대 묶음 머리 — 5000m까지 늘어난 승강구 목록을 한눈에 훑도록.
+    let bandNow = "";
     D.LIFTS.forEach(l => {
       // 해금했더라도 이번 지형에 아직 만들어지지 않은 깊이는 목록에 올리지 않습니다(새 채굴 시작 직후).
       if (!S.unlocked[l.depth] || !l.placed) return;
+      const band = l.abyss ? D.liftBand(l.depth) : null;
+      if (band && band.name !== bandNow) {
+        bandNow = band.name;
+        rows.push('<div class="lift-band">' + band.name + '</div>');
+      }
       const area = l.abyss ? D.abyssLayerAt(l.depth).name : D.biomeAt(l.depth).name;
       rows.push('<button class="lift-row ' + (l.depth === cur ? "cur" : "") + '" data-go="' + l.depth + '"><span><span class="lr-depth">' + l.depth + 'm</span> <span class="lr-tag">' + area + '</span></span><span>' + (l.depth === cur ? "현재" : "이동") + '</span></button>');
     });
