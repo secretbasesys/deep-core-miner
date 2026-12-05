@@ -90,6 +90,8 @@ window.DCM = window.DCM || {};
     if (el.tripChip) el.tripChip.onclick = e => {
       const log = e.target.closest && e.target.closest("[data-tclog]");
       if (log) { e.stopPropagation(); UI.openChronicle(); return; }
+      const retry = e.target.closest && e.target.closest("[data-tcretry]");
+      if (retry) { e.stopPropagation(); UI.retryDescent(); return; }
       if (S.tripSummary) { S.tripSummary.t = 0; UI.syncHud(); }
     };
     el.hint = $("#hintFirst");
@@ -532,7 +534,10 @@ window.DCM = window.DCM || {};
           (r && r.inPlay ? '<div class="tc-line risk"' + (compact ? ' style="padding-top:2px"' : '') + '><i style="background:' + r.color + '"></i>' + r.tag + ' · ' + r.target + 'm <b class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "달성" : "미달") + '</b></div>' : '') +
           (ts.seal ? '<div class="tc-line seal" style="--rc:' + ts.seal.color + '"><em class="tc-seal"></em>' + ts.seal.name + ' 획득 — ' + ts.seal.line + '</div>' : '') +
           '<div class="tc-line next">' + (r && r.inPlay && !r.ok ? '다음 원정 — ' : '다음 목표 — ') + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 해금' : '')) + '</div>' +
-          '<div class="tc-foot"><span>지난 원정 ' + (ts.recent || 0) + '회</span><span>최고 정산 ' + (ts.best || 0).toLocaleString("ko-KR") + ' G</span><button class="tc-log" data-tclog="1">연대기</button></div>';
+          '<div class="tc-foot"><span>지난 원정 ' + (ts.recent || 0) + '회</span><span>최고 정산 ' + (ts.best || 0).toLocaleString("ko-KR") + ' G</span>' +
+            (UI.retryLabel() ? '<button class="tc-retry" data-tcretry="1">' + UI.retryLabel() + '</button>' : '') +
+            '<button class="tc-log" data-tclog="1">연대기</button></div>' +
+          (UI.shopReady() ? '<div class="tc-tip">보급소에서 강화할 수 있습니다 — ' + UI.shopReady() + '종</div>' : '');
         el.tripChip.classList.remove("hidden");
         if (el.hud) el.hud.classList.add("reporting");
       } else {
@@ -935,6 +940,46 @@ window.DCM = window.DCM || {};
     }
   }
 
+  // 정산 카드의 한 탭 동선 — 마지막 승강구로 바로 다시 내려갑니다.
+  UI.retryLabel = function () {
+    if (!S.tripSummary || !D.abyssUnlocked()) return "";
+    const ts = S.tripSummary;
+    const lifts = D.LIFTS.filter(l => l.abyss && S.unlocked && S.unlocked[l.depth]).sort((a, b) => b.depth - a.depth);
+    if (!lifts.length) return "";
+    if (ts.risk && ts.risk.inPlay && !ts.risk.ok) return "재도전 — " + ts.risk.target + "m";
+    return "다시 내려가기 — " + lifts[0].depth + "m";
+  };
+  UI.retryDescent = function () {
+    if (!S.tripSummary) return;
+    const ts = S.tripSummary;
+    const lifts = D.LIFTS.filter(l => l.abyss && S.unlocked && S.unlocked[l.depth]).sort((a, b) => b.depth - a.depth);
+    if (!lifts.length) return;
+    // 실패한 계약은 그 계약 목표에 가장 가까운 승강구로.
+    let lift = lifts[0];
+    if (ts.risk && ts.risk.inPlay && !ts.risk.ok) {
+      lift = lifts.slice().sort((a, b) => Math.abs(a.depth - ts.risk.target) - Math.abs(b.depth - ts.risk.target))[0];
+    }
+    S.tripSummary = null;
+    UI.syncHud();
+    D.audio.click();
+    if (S.screen !== "game") UI.showScreen("game");
+    S.paused = false;
+    D.liftTravel(lift.depth);
+  };
+  // 지금 골드로 바로 살 수 있는 강화 수 — 정산 카드의 짧은 안내.
+  UI.shopReady = function () {
+    let n = 0;
+    D.UPGRADES.forEach(u => {
+      const lv = D.upLvl(u.id);
+      if (lv < u.levels.length && S.gold >= u.cost[lv - 1]) n++;
+    });
+    D.ABYSS_UPGRADES.forEach(u => {
+      const lv = S.upgrades[u.id] || 0;
+      if (D.abyssUnlocked() && lv < u.cost.length && S.gold >= u.cost[lv]) n++;
+    });
+    return n;
+  };
+
   // ── 원정 연대기 ─────────────────────────────────────
   function fmtWhen(t) {
     const d = new Date(t || Date.now());
@@ -948,6 +993,20 @@ window.DCM = window.DCM || {};
     const best = S.bestTripGold || 0;
     const sub = $("#chronSub");
     if (sub) sub.textContent = log.length ? "최근 " + log.length + "회 · 최고 정산 " + best.toLocaleString("ko-KR") + " G" : "아직 기록이 없습니다";
+    const sum = $("#chronSummary");
+    if (sum) {
+      if (!log.length) sum.innerHTML = "";
+      else {
+        const tot = log.reduce((a, e) => a + (e.g || 0), 0);
+        const avg = Math.round(tot / log.length);
+        const deep = Math.max.apply(null, log.map(e => e.d || 0));
+        const okN = log.filter(e => e.ok).length;
+        sum.innerHTML = '<div><b>' + tot.toLocaleString("ko-KR") + ' G</b><span>최근 합계</span></div>' +
+          '<div><b>' + avg.toLocaleString("ko-KR") + ' G</b><span>평균 정산</span></div>' +
+          '<div><b>' + deep + 'm</b><span>최근 최고</span></div>' +
+          '<div><b>' + okN + ' / ' + log.length + '</b><span>계약 달성</span></div>';
+      }
+    }
     if (!log.length) {
       box.innerHTML = '<p class="chron-empty">지상으로 돌아와 광물을 정산하면 첫 기록이 남습니다.</p>';
       return;

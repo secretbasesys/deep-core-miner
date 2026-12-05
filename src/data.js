@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.2.0";
+  D.VER = "2.3.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -120,7 +120,7 @@ window.DCM = window.DCM || {};
   // 계약을 못 채웠을 때 다음 원정 목표로 이어지는 재도전 문구.
   D.contractRetry = function (risk, tripDepth) {
     const remain = Math.max(0, risk.target - (tripDepth || 0));
-    return { label: risk.name + " 계약 재도전 — " + risk.target + "m", target: risk.target, remain: remain, type: "risk" };
+    return { label: risk.name + " 계약 재도전 " + risk.target + "m", target: risk.target, remain: remain, type: "risk" };
   };
   // 계약별 BGM 무드 — 표준/험난/심연이 서로 다른 저음을 깝니다.
   D.riskMood = function (id) {

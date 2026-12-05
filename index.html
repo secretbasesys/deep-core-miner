@@ -169,7 +169,11 @@ b,strong{font-weight:700}
 .trip-chip .tc-seal{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--rc,#ffb060);
   box-shadow:0 0 7px var(--rc,#ffb060),inset 0 0 0 2px rgba(10,10,10,.45)}
 .trip-chip .tc-foot{display:flex;align-items:center;gap:8px;font-size:9px;color:#8fb9a2;padding-top:4px;border-top:1px dashed rgba(140,200,160,.2)}
-.trip-chip .tc-foot .tc-log{margin-left:auto;font-size:9px;padding:2px 7px;border-radius:3px;color:#0c2018;background:#8fd6c4;font-weight:700}
+.trip-chip .tc-foot .tc-log{font-size:9px;padding:2px 7px;border-radius:3px;color:#0c2018;background:#8fd6c4;font-weight:700}
+.trip-chip .tc-foot .tc-retry{margin-left:auto;font-size:9.5px;padding:3px 9px;border-radius:3px;color:#2a1a06;background:linear-gradient(#ffd07a,#e8a244);font-weight:700;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 2px 0 #071012}
+.trip-chip .tc-foot .tc-retry + .tc-log{margin-left:6px}
+.trip-chip .tc-tip{font-size:9px;color:#8fd6c4;letter-spacing:.2px}
 .trip-chip.compact{top:calc(126px + var(--safe-t));padding:7px 10px 7px;gap:3px}
 .trip-chip.compact .tc-head b{font-size:15px}
 .trip-chip.compact .tc-line{font-size:9.5px}
@@ -480,6 +484,10 @@ b,strong{font-weight:700}
 .chron-panel{max-width:520px}
 .chron-body{padding:12px 14px 6px;overflow:auto;flex:1}
 .chron-empty{margin:6px 0 14px;font-size:11px;color:#9dbab4;line-height:1.6}
+.chron-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 14px 4px}
+.chron-summary>div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;background:#0d2229;border:1px solid #274a52;border-radius:4px}
+.chron-summary b{font-size:12px;color:#ffe9a8}
+.chron-summary span{font-size:8.5px;color:#8fb9b2}
 .chron-row{display:grid;grid-template-columns:64px 62px 1fr auto;align-items:center;gap:8px;
   padding:7px 9px;margin-bottom:5px;background:#0d2229;border:1px solid #274a52;border-radius:4px;font-size:11px}
 .chron-row.now{border-color:#8a5fd0;background:#1a1230}
@@ -922,6 +930,7 @@ b,strong{font-weight:700}
         <div class="head-txt"><h2>원정 연대기</h2><p id="chronSub">최근 10회</p></div>
         <button class="x-btn" data-close="chronicle" aria-label="닫기">✕</button>
       </header>
+      <div class="chron-summary" id="chronSummary"></div>
       <div class="chron-body" id="chronList"></div>
       <footer class="sheet-foot">
         <span class="foot-note">정산할 때마다 최근 10회까지 남습니다 · 최고 정산은 따로 보관</span>
@@ -949,7 +958,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.2.0";
+  D.VER = "2.3.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -1066,7 +1075,7 @@ window.DCM = window.DCM || {};
   // 계약을 못 채웠을 때 다음 원정 목표로 이어지는 재도전 문구.
   D.contractRetry = function (risk, tripDepth) {
     const remain = Math.max(0, risk.target - (tripDepth || 0));
-    return { label: risk.name + " 계약 재도전 — " + risk.target + "m", target: risk.target, remain: remain, type: "risk" };
+    return { label: risk.name + " 계약 재도전 " + risk.target + "m", target: risk.target, remain: remain, type: "risk" };
   };
   // 계약별 BGM 무드 — 표준/험난/심연이 서로 다른 저음을 깝니다.
   D.riskMood = function (id) {
@@ -5570,6 +5579,8 @@ window.DCM = window.DCM || {};
     if (el.tripChip) el.tripChip.onclick = e => {
       const log = e.target.closest && e.target.closest("[data-tclog]");
       if (log) { e.stopPropagation(); UI.openChronicle(); return; }
+      const retry = e.target.closest && e.target.closest("[data-tcretry]");
+      if (retry) { e.stopPropagation(); UI.retryDescent(); return; }
       if (S.tripSummary) { S.tripSummary.t = 0; UI.syncHud(); }
     };
     el.hint = $("#hintFirst");
@@ -6012,7 +6023,10 @@ window.DCM = window.DCM || {};
           (r && r.inPlay ? '<div class="tc-line risk"' + (compact ? ' style="padding-top:2px"' : '') + '><i style="background:' + r.color + '"></i>' + r.tag + ' · ' + r.target + 'm <b class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "달성" : "미달") + '</b></div>' : '') +
           (ts.seal ? '<div class="tc-line seal" style="--rc:' + ts.seal.color + '"><em class="tc-seal"></em>' + ts.seal.name + ' 획득 — ' + ts.seal.line + '</div>' : '') +
           '<div class="tc-line next">' + (r && r.inPlay && !r.ok ? '다음 원정 — ' : '다음 목표 — ') + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 해금' : '')) + '</div>' +
-          '<div class="tc-foot"><span>지난 원정 ' + (ts.recent || 0) + '회</span><span>최고 정산 ' + (ts.best || 0).toLocaleString("ko-KR") + ' G</span><button class="tc-log" data-tclog="1">연대기</button></div>';
+          '<div class="tc-foot"><span>지난 원정 ' + (ts.recent || 0) + '회</span><span>최고 정산 ' + (ts.best || 0).toLocaleString("ko-KR") + ' G</span>' +
+            (UI.retryLabel() ? '<button class="tc-retry" data-tcretry="1">' + UI.retryLabel() + '</button>' : '') +
+            '<button class="tc-log" data-tclog="1">연대기</button></div>' +
+          (UI.shopReady() ? '<div class="tc-tip">보급소에서 강화할 수 있습니다 — ' + UI.shopReady() + '종</div>' : '');
         el.tripChip.classList.remove("hidden");
         if (el.hud) el.hud.classList.add("reporting");
       } else {
@@ -6415,6 +6429,46 @@ window.DCM = window.DCM || {};
     }
   }
 
+  // 정산 카드의 한 탭 동선 — 마지막 승강구로 바로 다시 내려갑니다.
+  UI.retryLabel = function () {
+    if (!S.tripSummary || !D.abyssUnlocked()) return "";
+    const ts = S.tripSummary;
+    const lifts = D.LIFTS.filter(l => l.abyss && S.unlocked && S.unlocked[l.depth]).sort((a, b) => b.depth - a.depth);
+    if (!lifts.length) return "";
+    if (ts.risk && ts.risk.inPlay && !ts.risk.ok) return "재도전 — " + ts.risk.target + "m";
+    return "다시 내려가기 — " + lifts[0].depth + "m";
+  };
+  UI.retryDescent = function () {
+    if (!S.tripSummary) return;
+    const ts = S.tripSummary;
+    const lifts = D.LIFTS.filter(l => l.abyss && S.unlocked && S.unlocked[l.depth]).sort((a, b) => b.depth - a.depth);
+    if (!lifts.length) return;
+    // 실패한 계약은 그 계약 목표에 가장 가까운 승강구로.
+    let lift = lifts[0];
+    if (ts.risk && ts.risk.inPlay && !ts.risk.ok) {
+      lift = lifts.slice().sort((a, b) => Math.abs(a.depth - ts.risk.target) - Math.abs(b.depth - ts.risk.target))[0];
+    }
+    S.tripSummary = null;
+    UI.syncHud();
+    D.audio.click();
+    if (S.screen !== "game") UI.showScreen("game");
+    S.paused = false;
+    D.liftTravel(lift.depth);
+  };
+  // 지금 골드로 바로 살 수 있는 강화 수 — 정산 카드의 짧은 안내.
+  UI.shopReady = function () {
+    let n = 0;
+    D.UPGRADES.forEach(u => {
+      const lv = D.upLvl(u.id);
+      if (lv < u.levels.length && S.gold >= u.cost[lv - 1]) n++;
+    });
+    D.ABYSS_UPGRADES.forEach(u => {
+      const lv = S.upgrades[u.id] || 0;
+      if (D.abyssUnlocked() && lv < u.cost.length && S.gold >= u.cost[lv]) n++;
+    });
+    return n;
+  };
+
   // ── 원정 연대기 ─────────────────────────────────────
   function fmtWhen(t) {
     const d = new Date(t || Date.now());
@@ -6428,6 +6482,20 @@ window.DCM = window.DCM || {};
     const best = S.bestTripGold || 0;
     const sub = $("#chronSub");
     if (sub) sub.textContent = log.length ? "최근 " + log.length + "회 · 최고 정산 " + best.toLocaleString("ko-KR") + " G" : "아직 기록이 없습니다";
+    const sum = $("#chronSummary");
+    if (sum) {
+      if (!log.length) sum.innerHTML = "";
+      else {
+        const tot = log.reduce((a, e) => a + (e.g || 0), 0);
+        const avg = Math.round(tot / log.length);
+        const deep = Math.max.apply(null, log.map(e => e.d || 0));
+        const okN = log.filter(e => e.ok).length;
+        sum.innerHTML = '<div><b>' + tot.toLocaleString("ko-KR") + ' G</b><span>최근 합계</span></div>' +
+          '<div><b>' + avg.toLocaleString("ko-KR") + ' G</b><span>평균 정산</span></div>' +
+          '<div><b>' + deep + 'm</b><span>최근 최고</span></div>' +
+          '<div><b>' + okN + ' / ' + log.length + '</b><span>계약 달성</span></div>';
+      }
+    }
     if (!log.length) {
       box.innerHTML = '<p class="chron-empty">지상으로 돌아와 광물을 정산하면 첫 기록이 남습니다.</p>';
       return;
