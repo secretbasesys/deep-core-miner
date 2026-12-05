@@ -417,6 +417,10 @@ b,strong{font-weight:700}
 .ach-row.on .ach-badge{background:linear-gradient(#ffe08a,#c9862c);border-color:#6b4416;box-shadow:0 0 6px rgba(255,207,107,.5)}
 .ach-row.on{color:#ffe3a8}
 .ach-row span{color:#9dbab4;font-size:10px;margin-left:auto;text-align:right}
+.ach-cat{display:flex;align-items:baseline;gap:7px;margin:12px 0 4px;padding-bottom:4px;border-bottom:1px solid #274a52}
+.ach-cat:first-of-type{margin-top:4px}
+.ach-cat b{font-size:11px;letter-spacing:.6px;color:#8fd6c4}
+.ach-cat span{margin-left:auto;font-size:9.5px;color:#7e968f}
 
 /* 일시정지 */
 .pause-panel{max-width:420px}
@@ -1107,7 +1111,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.7.0";
+  D.VER = "2.8.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -1220,8 +1224,12 @@ window.DCM = window.DCM || {};
     { min: 1100, tag: "V", name: "심장 도둑", rew: { value: 0.03 }, rewText: "광물 정산 +3%" },
     { min: 1300, tag: "VI", name: "지하의 주인", rew: { fuel: 10 }, rewText: "최대 연료 +10" },
     { min: 2100, tag: "VII", name: "심연의 군주", rew: { fuel: 15 }, rewText: "최대 연료 +15" },
-    { min: 3000, tag: "VIII", name: "별을 삼킨 자", rew: { value: 0.04 }, rewText: "광물 정산 +4%" }
+    { min: 3000, tag: "VIII", name: "별을 삼킨 자", rew: { value: 0.04 }, rewText: "광물 정산 +4%" },
+    { min: 3500, tag: "IX", name: "고요한 심층", rew: { fuel: 20 }, rewText: "최대 연료 +20" },
+    { min: 4000, tag: "X", name: "끝없는 어둠", rew: { value: 0.05, drill: 0.04 }, rewText: "광물 정산 +5% · 굴착 +4%" }
   ];
+  // 가장 깊은 등급 — 이 아래로는 등급 대신 깊이 목표만 계속 올라갑니다.
+  D.ABYSS_LAST_GRADE = 4000;
   // 심연 계약 — 진입할 때 고르는 위험 등급. 광물 가치와 위험 밀도가 함께 오르고,
   // 목표 깊이를 달성하면 정산 리포트에 달성/미달로 남깁니다.
   D.ABYSS_RISKS = [
@@ -1443,6 +1451,9 @@ window.DCM = window.DCM || {};
     { id: "myth5", name: "공허의 손", desc: "공허 정동을 5개 캐냈습니다" },
     { id: "heart3", name: "심핵 채집가", desc: "태고 심핵을 3개 캐냈습니다" },
     { id: "abyss7", name: "심연의 군주", desc: "심연 2100m에 닿았습니다" },
+    { id: "abyss8", name: "별을 삼킨 자", desc: "심연 3000m에 닿았습니다" },
+    { id: "abyss9", name: "고요한 심층", desc: "심연 3500m에 닿았습니다" },
+    { id: "abyss10", name: "끝없는 어둠", desc: "심연 4000m에 닿았습니다" },
     { id: "abyss_relic4", name: "심연의 유물", desc: "심연 유물 4종을 모두 각성했습니다" },
     { id: "set_path", name: "탐사대의 유산", desc: "유물 세트 '탐사대의 유산'을 완성했습니다" },
     { id: "set_bulwark", name: "불굴의 선체", desc: "유물 세트 '불굴의 선체'를 완성했습니다" },
@@ -1451,6 +1462,19 @@ window.DCM = window.DCM || {};
     { id: "contract_deep", name: "심연의 계약자", desc: "심연 계약으로 1100m 목표를 달성했습니다" },
     { id: "trip_best", name: "새 정산 기록", desc: "한 원정 최고 정산을 경신했습니다" }
   ];
+
+  // 업적 정리 — 도감 업적 탭을 다섯 묶음으로 나눠 봅니다(목록은 위 정의 순서를 유지).
+  D.ACH_CATS = ["탐험", "수집", "전투 · 도구", "경제 · 기록", "심연"];
+  const ACH_CAT = {
+    d100: "탐험", d200: "탐험", d300: "탐험", d400: "탐험", core: "탐험", lift4: "탐험", deep_trip: "탐험", nohit: "탐험",
+    ore_all: "수집", relic5: "수집", relic_all: "수집", abyss_relic4: "수집", void20: "수집", frost10: "수집", myth5: "수집", heart3: "수집", rich10: "수집",
+    set_path: "수집", set_bulwark: "수집", set_covenant: "수집",
+    bug10: "전투 · 도구", golem1: "전투 · 도구", dyn10: "전투 · 도구", combo20: "전투 · 도구",
+    first_sale: "경제 · 기록", gold10k: "경제 · 기록", gold50k: "경제 · 기록", trip_best: "경제 · 기록",
+    abyss2: "심연", abyss3: "심연", abyss5: "심연", abyss7: "심연", abyss8: "심연", abyss9: "심연", abyss10: "심연",
+    contract_hard: "심연", contract_deep: "심연"
+  };
+  D.ACHIEVEMENTS.forEach(a => { a.cat = ACH_CAT[a.id] || "탐험"; });
 
   // 고대 유물 8종 — 발굴하는 순간 영구 패시브가 각성됩니다.
   D.RELICS = [
@@ -4763,7 +4787,7 @@ window.DCM = window.DCM || {};
       if (S._gradeTag !== gr.tag) {
         S._gradeTag = gr.tag;
         // 업적
-        const achMap = { II: "abyss2", III: "abyss3", V: "abyss5", VII: "abyss7" };
+        const achMap = { II: "abyss2", III: "abyss3", V: "abyss5", VII: "abyss7", VIII: "abyss8", IX: "abyss9", X: "abyss10" };
         if (achMap[gr.tag] && !S.ach[achMap[gr.tag]]) { S.ach[achMap[gr.tag]] = true; D.ui.achieve(achMap[gr.tag]); }
         const granted = S.gradeRewards || (S.gradeRewards = {});
         if (gr.rew && !granted[gr.tag]) {
@@ -6357,7 +6381,7 @@ window.DCM = window.DCM || {};
         const pr = D.abyssProgress(d);
         txt = pr.next
           ? "심연 " + pr.next.tag + " " + pr.next.name + "까지 " + Math.max(0, pr.next.min - d) + "m · " + (pr.next.rewText || "")
-          : "최심부 — 승강구로 돌아가 정산하세요";
+          : "심연 최심부 " + D.ABYSS_LAST_GRADE + "m+ — 등급 보상은 여기까지 · 승강구로 정산하세요";
       }
       // 한 줄 코치 — 급한 경고나 코앞의 승강구 안내가 없을 때만 목표 줄을 대신합니다.
       let coach = false;
@@ -6755,9 +6779,17 @@ window.DCM = window.DCM || {};
         }).join("") + '</div>';
     } else {
       const got = D.ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
-      box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">달성 ' + got + " / " + D.ACHIEVEMENTS.length + '</div>' +
-        D.ACHIEVEMENTS.map(a => '<div class="ach-row ' + (S.ach[a.id] ? "on" : "") + '"><i class="ach-badge"></i><div>' + a.name +
-          '<div style="font-size:10px;color:#9dbab4">' + a.desc + '</div></div><span>' + (S.ach[a.id] ? "달성" : "") + '</span></div>').join("");
+      // 업적 정리 — 다섯 묶음으로 나눠 묶음별 달성 수를 함께 보여 줍니다.
+      const cats = D.ACH_CATS || ["업적"];
+      const rows = cats.map(cat => {
+        const list = D.ACHIEVEMENTS.filter(a => (a.cat || cats[0]) === cat);
+        if (!list.length) return "";
+        const n = list.filter(a => S.ach[a.id]).length;
+        return '<div class="ach-cat"><b>' + cat + '</b><span>' + n + " / " + list.length + '</span></div>' +
+          list.map(a => '<div class="ach-row ' + (S.ach[a.id] ? "on" : "") + '"><i class="ach-badge"></i><div>' + a.name +
+            '<div style="font-size:10px;color:#9dbab4">' + a.desc + '</div></div><span>' + (S.ach[a.id] ? "달성" : "") + '</span></div>').join("");
+      }).join("");
+      box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">달성 ' + got + " / " + D.ACHIEVEMENTS.length + '</div>' + rows;
     }
   }
   UI.renderCodex = renderCodex;

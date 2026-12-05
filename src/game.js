@@ -858,7 +858,7 @@ window.DCM = window.DCM || {};
       if (S._gradeTag !== gr.tag) {
         S._gradeTag = gr.tag;
         // 업적
-        const achMap = { II: "abyss2", III: "abyss3", V: "abyss5", VII: "abyss7" };
+        const achMap = { II: "abyss2", III: "abyss3", V: "abyss5", VII: "abyss7", VIII: "abyss8", IX: "abyss9", X: "abyss10" };
         if (achMap[gr.tag] && !S.ach[achMap[gr.tag]]) { S.ach[achMap[gr.tag]] = true; D.ui.achieve(achMap[gr.tag]); }
         const granted = S.gradeRewards || (S.gradeRewards = {});
         if (gr.rew && !granted[gr.tag]) {

@@ -591,7 +591,7 @@ window.DCM = window.DCM || {};
         const pr = D.abyssProgress(d);
         txt = pr.next
           ? "심연 " + pr.next.tag + " " + pr.next.name + "까지 " + Math.max(0, pr.next.min - d) + "m · " + (pr.next.rewText || "")
-          : "최심부 — 승강구로 돌아가 정산하세요";
+          : "심연 최심부 " + D.ABYSS_LAST_GRADE + "m+ — 등급 보상은 여기까지 · 승강구로 정산하세요";
       }
       // 한 줄 코치 — 급한 경고나 코앞의 승강구 안내가 없을 때만 목표 줄을 대신합니다.
       let coach = false;
@@ -989,9 +989,17 @@ window.DCM = window.DCM || {};
         }).join("") + '</div>';
     } else {
       const got = D.ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
-      box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">달성 ' + got + " / " + D.ACHIEVEMENTS.length + '</div>' +
-        D.ACHIEVEMENTS.map(a => '<div class="ach-row ' + (S.ach[a.id] ? "on" : "") + '"><i class="ach-badge"></i><div>' + a.name +
-          '<div style="font-size:10px;color:#9dbab4">' + a.desc + '</div></div><span>' + (S.ach[a.id] ? "달성" : "") + '</span></div>').join("");
+      // 업적 정리 — 다섯 묶음으로 나눠 묶음별 달성 수를 함께 보여 줍니다.
+      const cats = D.ACH_CATS || ["업적"];
+      const rows = cats.map(cat => {
+        const list = D.ACHIEVEMENTS.filter(a => (a.cat || cats[0]) === cat);
+        if (!list.length) return "";
+        const n = list.filter(a => S.ach[a.id]).length;
+        return '<div class="ach-cat"><b>' + cat + '</b><span>' + n + " / " + list.length + '</span></div>' +
+          list.map(a => '<div class="ach-row ' + (S.ach[a.id] ? "on" : "") + '"><i class="ach-badge"></i><div>' + a.name +
+            '<div style="font-size:10px;color:#9dbab4">' + a.desc + '</div></div><span>' + (S.ach[a.id] ? "달성" : "") + '</span></div>').join("");
+      }).join("");
+      box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">달성 ' + got + " / " + D.ACHIEVEMENTS.length + '</div>' + rows;
     }
   }
   UI.renderCodex = renderCodex;
