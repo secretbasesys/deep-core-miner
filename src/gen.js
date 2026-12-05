@@ -236,7 +236,8 @@ window.DCM = window.DCM || {};
       const r = D.SKY + 3 + i * 2;
       const c = sc + seam[i];
       // 중간 두 개는 55m부터 나오는 은 — 첫 가방(8칸) 안에 반드시 들어 "깊을수록 값지다"를 배웁니다.
-      const oi = (i === 6 || i === 7) ? 2 : (i % 4 === 1 ? 1 : 0);
+      // (60·70m — 가방이 일찍 차는 판에서도 두 개가 첫 가방에 들어가도록 앞당겼습니다.)
+      const oi = (i === 4 || i === 5) ? 2 : (i % 4 === 1 ? 1 : 0);
       if (inb(c, r) && get(c, r) !== D.K.BEDROCK) set(c, r, D.K.ORE, oi);
       const rf = r - 1;
       if (inb(c, rf) && get(c, rf) === D.K.EMPTY) set(c, rf, D.K.DIRT);
@@ -500,11 +501,34 @@ window.DCM = window.DCM || {};
       }
     }
 
+    // 심연의 바닥 — 5000m 아래는 암반입니다. 마지막 승강구가 서는 넓은 홀을 열고 바닥을 굳힙니다.
+    const botRow = D.rowOfDepth(D.BOTTOM_DEPTH);
+    if (botRow >= r0 && botRow < H) {
+      const hallTop = Math.max(r0 + 1, botRow - 3);
+      for (let r = hallTop; r <= botRow; r++) {
+        for (let c = 2; c < W - 2; c++) set(c, r, K.EMPTY);
+      }
+      // 바닥 광장 가장자리 — 최심부 광물이 홀을 에워쌉니다(도착한 순간 눈에 보이도록).
+      const li = D.ORES.findIndex(o => o.id === "lastlight");
+      if (li >= 0) {
+        for (let c = 4; c < W - 4; c += 5) {
+          set(c, hallTop - 1, K.RICH, li);
+          if (rnd() < 0.5) set(c + 2, hallTop - 1, K.RICH, li);
+        }
+      }
+      // 5000m 아래는 단단한 암반 — 더 내려갈 곳이 없습니다.
+      for (let r = botRow + 1; r < H; r++) {
+        for (let c = 0; c < W; c++) set(c, r, K.BEDROCK);
+      }
+    }
+
     // 심연 승강구 — 구간 안에 들어오면 배치
     const d0 = D.depthOfRow(r0), d1 = D.depthOfRow(H - 1);    D.LIFTS.forEach((lift, i) => {
       if (!lift.abyss || lift.placed) return;
       if (lift.depth < d0 || lift.depth >= d1) return;
-      const r = D.rowOfDepth(lift.depth) - r0;
+      // 바닥 승강구는 바닥돌 위에 바로 서도록 한 줄 위에 놓습니다(아래는 암반).
+      const isBottom = lift.depth >= D.BOTTOM_DEPTH;
+      const r = D.rowOfDepth(lift.depth) - r0 - (isBottom ? 1 : 0);
       const c = i % 2 === 0 ? 4 : W - 6;
       lift.row = r0 + r; lift.col = c; lift.placed = true;
       g.liftCol = g.liftCol || [];

@@ -298,7 +298,7 @@ window.DCM = window.DCM || {};
       S.trip = s.trip || null;
       if (S.trip && !S.trip.active) S.trip = null;
       scanVents();
-      if (S.endless) D.ensureAbyssLifts();
+      if (S.endless) { D.ensureBottom(); D.ensureAbyssLifts(); }
       S.abyssChunkIdx = Math.floor((S.pod.y - D.BASE_H) / D.ABYSS_CHUNK);
       S.abyssLayer = S.abyssChunkIdx >= 0 ? D.ABYSS_LAYERS[S.abyssChunkIdx % D.ABYSS_LAYERS.length] : null;
       spawnEnemies();
@@ -382,7 +382,7 @@ window.DCM = window.DCM || {};
     const best = S.best || 0;
     [["d100", 100], ["d200", 200], ["d300", 300], ["d400", 400], ["core", 500],
       ["abyss2", 650], ["abyss3", 800], ["abyss5", 1100], ["abyss7", 2100],
-      ["abyss8", 3000], ["abyss9", 3500], ["abyss10", 4000]]
+      ["abyss8", 3000], ["abyss9", 3500], ["abyss10", 4000], ["abyss11", 4500], ["abyss12", 5000]]
       .forEach(pair => push(pair[0], best, pair[1], r => r + "m"));
     push("gold10k", S.totalGold || 0, 10000, r => r.toLocaleString("ko-KR") + " G");
     push("gold50k", S.totalGold || 0, 50000, r => r.toLocaleString("ko-KR") + " G");
@@ -754,6 +754,10 @@ window.DCM = window.DCM || {};
       S.heartCount = (S.heartCount || 0) + ore.w;
       if (S.heartCount >= 3 && !S.ach.heart3) { S.ach.heart3 = true; D.ui.achieve("heart3"); }
     }
+    if (ore.id === "deepheart") {
+      S.deepheartCount = (S.deepheartCount || 0) + ore.w;
+      if (S.deepheartCount >= 3 && !S.ach.deepheart3) { S.ach.deepheart3 = true; D.ui.achieve("deepheart3"); }
+    }
     if (S.daily) {
       try {
         const k = "dcm_daily_best_" + D.dailySeed();
@@ -879,7 +883,13 @@ window.DCM = window.DCM || {};
     }
     if (d > D.CORE_DEPTH && S.pod.y > D.SKY + 1) {
       S.codex.abyss = S.codex.abyss || {};
-      S.codex.abyss[D.abyssLayerAt(d).id] = true;
+      const ln = D.abyssLayerAt(d);
+      S.codex.abyss[ln.id] = true;
+      // 변주 지층도 만난 이름 그대로 기록합니다 — 도감과 HUD가 같은 이름을 보여 주도록.
+      if (ln.variantIdx !== undefined) {
+        S.codex.abyssVar = S.codex.abyssVar || {};
+        S.codex.abyssVar[ln.id + "." + ln.variantIdx] = true;
+      }
     }
     // 심연 기록·등급
     if (d >= D.CORE_DEPTH) {
@@ -888,7 +898,7 @@ window.DCM = window.DCM || {};
       if (S._gradeTag !== gr.tag) {
         S._gradeTag = gr.tag;
         // 업적
-        const achMap = { II: "abyss2", III: "abyss3", V: "abyss5", VII: "abyss7", VIII: "abyss8", IX: "abyss9", X: "abyss10" };
+        const achMap = { II: "abyss2", III: "abyss3", V: "abyss5", VII: "abyss7", VIII: "abyss8", IX: "abyss9", X: "abyss10", XI: "abyss11", XII: "abyss12" };
         if (achMap[gr.tag] && !S.ach[achMap[gr.tag]]) { S.ach[achMap[gr.tag]] = true; D.ui.achieve(achMap[gr.tag]); }
         const granted = S.gradeRewards || (S.gradeRewards = {});
         if (gr.rew && !granted[gr.tag]) {
@@ -913,6 +923,18 @@ window.DCM = window.DCM || {};
       if (D.audio._mood !== mood) D.audio.bgm(mood);
     } else if (d > 0 && D.audio._mood && D.audio._mood.indexOf("abyss") === 0) {
       D.audio.bgm(d > D.CORE_DEPTH ? D.riskMood(S.riskId) : "cave");
+    }
+    // 심연의 바닥 — 더 내려갈 곳이 없는 5000m. 계정당 한 번 배너로 알리고 기록을 남깁니다.
+    if (d >= D.BOTTOM_DEPTH) {
+      S.bottomReached = true;
+      if (S.guide && !S.guide.bottom) {
+        S.guide.bottom = 1;
+        D.saveMeta();
+        if (D.ui && D.ui.bottomBanner) D.ui.bottomBanner();
+        if (!S.ach.abyss12) { S.ach.abyss12 = true; D.ui.achieve("abyss12"); }
+        toast("심연의 바닥 5000m — 기록을 남겼습니다 · 승강구에서 지상으로", "good", "bottom");
+        D.audio.warn();
+      }
     }
     if (d < S.deepest) { /* descending back */ }
     D.ui.syncHud();
@@ -1126,7 +1148,7 @@ window.DCM = window.DCM || {};
     if (!S.grid) return;
     S.endless = true;
     let guard = 0;
-    while (S.pod.y > S.grid.h - 30 && guard++ < 30) extendGrid();
+    while (S.pod.y > S.grid.h - 30 && guard++ < 30 && S.grid.h <= D.rowOfDepth(D.BOTTOM_DEPTH)) extendGrid();
     // 코어가 무너지며 심연으로 통하는 수직 굴이 열립니다 —
     // 500m 경계의 암반 벽에 갇히지 않도록 코어 바로 아래를 뚫어 둡니다(여러 번 불러도 안전).
     const c0 = S.grid.core ? S.grid.core.c : Math.floor(D.W / 2);
@@ -1134,10 +1156,13 @@ window.DCM = window.DCM || {};
     for (let r = r0; r <= D.BASE_H + 2; r++)
       for (let c = c0 - 1; c <= c0 + 1; c++)
         if (S.grid.k[r * S.grid.w + c] !== K.EMPTY) setTile(c, r, K.EMPTY);
+    D.ensureBottom();
     D.ensureAbyssLifts();
   };
 
   function extendGrid() {
+    const botRow = D.rowOfDepth(D.BOTTOM_DEPTH);
+    if (S.grid.h > botRow) return;   // 심연의 바닥까지 생성했습니다 — 더 이상 늘리지 않습니다.
     const add = D.ABYSS_CHUNK;
     const W = S.grid.w, H = S.grid.h;
     const nk = new Uint8Array(W * (H + add));
@@ -1180,11 +1205,36 @@ window.DCM = window.DCM || {};
     const cyc = D.abyssCycle(depth);
     let line = "심연 " + (chunkIdx + 1) + "구간 — " + res.layer.name + " · " + depth + "m부터";
     if (cyc > 0) line += " · 위험 ↑ 광물 +" + D.abyssValuePct(depth) + "%";
+    // 이번 구간에 바닥이 들어 있으면 구간 소개 대신 바닥을 알립니다.
+    const _bot = D.rowOfDepth(D.BOTTOM_DEPTH);
+    if (_bot >= H && _bot < H + add) line = "심연의 바닥 — " + D.BOTTOM_DEPTH + "m · 더 내려갈 곳이 없습니다";
     // 같은 key의 토스트는 새 줄을 쌓지 않고 내용만 갱신합니다(구간 여러 개가 한꺼번에 열려도 한 줄).
     toast(line, cyc > 0 ? "warn" : "info", "abyss-layer");
     if (D.ui && D.ui.rebuildRail) D.ui.rebuildRail();
     D.audio.warn();
   }
+
+  // 옛 저장의 지형이 이미 바닥 아래까지 펼쳐져 있으면, 그 자리에 바닥 홀과 암반을 다시 새깁니다.
+  // (v2.9 이전에 4000m 아래까지 내려간 저장도 심연의 바닥을 만날 수 있게.)
+  D.ensureBottom = function () {
+    const g = S.grid;
+    if (!g) return;
+    const botRow = D.rowOfDepth(D.BOTTOM_DEPTH);
+    if (g.h <= botRow) return;
+    // 이미 놓인 승강구 타일은 지우지 않습니다.
+    const keep = {};
+    D.LIFTS.forEach(l => { if (l.placed) keep[(l.row + 1) + "," + l.col] = true; });
+    for (let r = Math.max(1, botRow - 3); r <= botRow; r++) {
+      for (let c = 2; c < D.W - 2; c++) {
+        if (keep[r + "," + c]) continue;
+        const i = r * D.W + c;
+        if (g.k[i] !== K.BEDROCK) { g.k[i] = K.EMPTY; g.o[i] = 255; }
+      }
+    }
+    for (let r = botRow + 1; r < g.h; r++) {
+      for (let c = 0; c < D.W; c++) { const i = r * D.W + c; g.k[i] = K.BEDROCK; g.o[i] = 255; }
+    }
+  };
 
   // 이전 저장에서 생성된 심연에 새 승강구(1100·1300m)가 없을 때 그 자리에 놓아 줍니다.
   D.ensureAbyssLifts = function () {
@@ -1192,7 +1242,8 @@ window.DCM = window.DCM || {};
     const g = S.grid;
     D.LIFTS.forEach((l, i) => {
       if (!l.abyss || l.placed) return;
-      const row = D.rowOfDepth(l.depth) + 1;
+      const atBottom = l.depth >= D.BOTTOM_DEPTH;
+      const row = D.rowOfDepth(l.depth) + (atBottom ? 0 : 1);
       if (row + 1 >= g.h) return;              // 아직 그 깊이의 지형이 생성되지 않음
       let col = i % 2 === 0 ? 4 : D.W - 6;
       if (col < 3 || col > D.W - 4) col = D.W - 6;
@@ -1318,6 +1369,8 @@ window.DCM = window.DCM || {};
     } else {
       const l = D.LIFTS.find(x => x.depth === depth);
       if (!l || !S.unlocked[depth]) return;
+      // 이번 지형에 아직 그 깊이가 없으면(새 채굴 시작 직후) 엉뚱한 좌표로 보내지 않습니다.
+      if (!l.placed) { toast("아직 그 깊이의 지형이 열리지 않았습니다 — 직접 내려가며 찾으세요", "warn"); D.audio.deny(); return; }
       p.x = l.col; p.y = l.row + 1;
     }
     p.ox = 0; p.oy = 0;
@@ -1419,6 +1472,10 @@ window.DCM = window.DCM || {};
           if (riskOk) {
             if (risk.id === "hard" && !S.ach.contract_hard) { S.ach.contract_hard = true; D.ui.achieve("contract_hard"); }
             if (risk.id === "deep" && !S.ach.contract_deep) { S.ach.contract_deep = true; D.ui.achieve("contract_deep"); }
+          }
+          // 바닥의 화물 — 심연의 바닥까지 내려갔다가 화물을 싣고 돌아온 원정.
+          if (tripDepth >= D.BOTTOM_DEPTH && (S.saleCount || 0) > 0 && !S.ach.bottom_return) {
+            S.ach.bottom_return = true; D.ui.achieve("bottom_return");
           }
           // 한 원정 최고 정산 기록 — 이전 기록이 있을 때만 '경신'으로 표시합니다.
           const prevBest = S.bestTripGold || 0;
@@ -1871,7 +1928,13 @@ window.DCM = window.DCM || {};
     return (s ^ 0x5f3759df) >>> 0;
   };
   D.dailyMods = function () {
-    const seed = D.dailySeed();
+    return D.dailyModsFor(D.todayKey());
+  };
+  // 날짜 키('YYYY-MM-DD')로 그날의 시련 조건을 계산합니다 — 같은 날은 항상 같은 조건, 날이 바뀌면 새 조건.
+  D.dailyModsFor = function (key) {
+    const [y, mo, da] = String(key).split("-").map(Number);
+    const s = (y || 1970) * 10000 + (mo || 1) * 100 + (da || 1);
+    const seed = (s ^ 0x5f3759df) >>> 0;
     const rnd = D.rng(seed);
     const mods = {};
     const picks = [];

@@ -166,6 +166,8 @@ b,strong{font-weight:700}
 .trip-chip .tc-line.next{color:#ffe9a8;font-weight:700}
 .trip-chip .tc-line.achnext{color:#9dd8c6}
 .trip-chip .tc-line.achnext span{font-size:9.5px;color:#6f958c;letter-spacing:.4px}
+.trip-chip .tc-line.daily{color:#b9a6e6;font-size:10px}
+.trip-chip .tc-line.daily span{font-size:9.5px;color:#7f6fa8;letter-spacing:.4px;margin-right:2px}
 .trip-chip .tc-x{position:absolute;right:-2px;top:-2px;width:26px;height:26px;border-radius:4px;font-size:12px;line-height:1;
   color:#a9d9b9;background:#0d1f16;border:1px solid #2f5a3e;pointer-events:auto}
 .trip-chip .tc-x:after{content:"";position:absolute;inset:-8px;border-radius:8px}
@@ -380,6 +382,13 @@ b,strong{font-weight:700}
 .al-rows{display:flex;flex-wrap:wrap;gap:5px}
 .al-chip{font-size:10px;padding:3px 7px;border-radius:3px;background:#0f0b1a;border:1px dashed #3a2a52;color:#8f7fae}
 .al-chip.on{border-style:solid;border-color:#8a5fd0;color:#e6d4ff;background:#1a1030}
+.al-group{margin-bottom:9px}
+.al-group:last-child{margin-bottom:0}
+.ag-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}
+.ag-head b{font-size:10.5px;color:#cbb6f0;letter-spacing:.4px}
+.ag-head span{font-size:9.5px;color:#7f6fa8}
+.al-note{margin-top:9px;font-size:9.5px;line-height:1.5;color:#8f7fae}
+.cx-var{margin-top:2px;font-size:9.5px;line-height:1.45;color:#9a7fd0}
 .cx-sub{margin:12px 0 8px;font-size:11px;color:#b48ce8;border-top:1px dashed #3a2a52;padding-top:8px}
 .up-buy{flex:0 0 auto;text-align:right}
 .up-buy button{display:flex;align-items:center;gap:4px;padding:7px 9px;border-radius:3px;font-size:12px;
@@ -422,6 +431,8 @@ b,strong{font-weight:700}
 
 /* 일시정지 */
 .pause-panel{max-width:420px}
+.pause-daily{margin:8px 0 0;padding:7px 9px;border-radius:3px;background:#0c1a1f;border:1px solid #23404a;
+  font-size:10px;line-height:1.5;color:#b9a6e6;text-align:center}
 .pause-body{padding:14px;display:flex;flex-direction:column;gap:8px}
 .pause-body .tiny{font-size:10px;color:#8faeaa;margin:2px 0 0;line-height:1.5;text-align:center}
 
@@ -525,6 +536,16 @@ b,strong{font-weight:700}
   text-shadow:0 0 26px rgba(180,120,255,.65),0 2px 0 #2a1a3d}
 .abyss-card p{margin:0;font-size:11px;color:#c8b6e0;letter-spacing:.3px}
 @keyframes abyssCard{0%{opacity:0}18%{opacity:1}72%{opacity:1}100%{opacity:0}}
+
+/* 심연의 바닥 배너 — 끝에 닿았을 때 한 번 */
+.abyss-card.bottom-card{animation:bottomCard 3.6s ease-in-out both;
+  background:radial-gradient(circle at 50% 46%,rgba(34,27,12,.88),rgba(5,4,3,.94) 72%)}
+.abyss-card.bottom-card span{color:#ffe6a8;letter-spacing:6px}
+.abyss-card.bottom-card b{color:#fff6df;font-size:32px;letter-spacing:9px;text-indent:9px;
+  text-shadow:0 0 26px rgba(255,214,120,.6),0 2px 0 #3a2a0c}
+.abyss-card.bottom-card p{color:#e6d6b4}
+.abyss-card.bottom-card p i{font-style:normal;color:#ffe6a8}
+@keyframes bottomCard{0%{opacity:0}14%{opacity:1}78%{opacity:1}100%{opacity:0}}
 
 /* 계약 인장 배너 */
 .relic-banner.seal-banner{top:46%}

@@ -176,6 +176,8 @@ b,strong{font-weight:700}
 .trip-chip .tc-line.next{color:#ffe9a8;font-weight:700}
 .trip-chip .tc-line.achnext{color:#9dd8c6}
 .trip-chip .tc-line.achnext span{font-size:9.5px;color:#6f958c;letter-spacing:.4px}
+.trip-chip .tc-line.daily{color:#b9a6e6;font-size:10px}
+.trip-chip .tc-line.daily span{font-size:9.5px;color:#7f6fa8;letter-spacing:.4px;margin-right:2px}
 .trip-chip .tc-x{position:absolute;right:-2px;top:-2px;width:26px;height:26px;border-radius:4px;font-size:12px;line-height:1;
   color:#a9d9b9;background:#0d1f16;border:1px solid #2f5a3e;pointer-events:auto}
 .trip-chip .tc-x:after{content:"";position:absolute;inset:-8px;border-radius:8px}
@@ -390,6 +392,13 @@ b,strong{font-weight:700}
 .al-rows{display:flex;flex-wrap:wrap;gap:5px}
 .al-chip{font-size:10px;padding:3px 7px;border-radius:3px;background:#0f0b1a;border:1px dashed #3a2a52;color:#8f7fae}
 .al-chip.on{border-style:solid;border-color:#8a5fd0;color:#e6d4ff;background:#1a1030}
+.al-group{margin-bottom:9px}
+.al-group:last-child{margin-bottom:0}
+.ag-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}
+.ag-head b{font-size:10.5px;color:#cbb6f0;letter-spacing:.4px}
+.ag-head span{font-size:9.5px;color:#7f6fa8}
+.al-note{margin-top:9px;font-size:9.5px;line-height:1.5;color:#8f7fae}
+.cx-var{margin-top:2px;font-size:9.5px;line-height:1.45;color:#9a7fd0}
 .cx-sub{margin:12px 0 8px;font-size:11px;color:#b48ce8;border-top:1px dashed #3a2a52;padding-top:8px}
 .up-buy{flex:0 0 auto;text-align:right}
 .up-buy button{display:flex;align-items:center;gap:4px;padding:7px 9px;border-radius:3px;font-size:12px;
@@ -432,6 +441,8 @@ b,strong{font-weight:700}
 
 /* 일시정지 */
 .pause-panel{max-width:420px}
+.pause-daily{margin:8px 0 0;padding:7px 9px;border-radius:3px;background:#0c1a1f;border:1px solid #23404a;
+  font-size:10px;line-height:1.5;color:#b9a6e6;text-align:center}
 .pause-body{padding:14px;display:flex;flex-direction:column;gap:8px}
 .pause-body .tiny{font-size:10px;color:#8faeaa;margin:2px 0 0;line-height:1.5;text-align:center}
 
@@ -535,6 +546,16 @@ b,strong{font-weight:700}
   text-shadow:0 0 26px rgba(180,120,255,.65),0 2px 0 #2a1a3d}
 .abyss-card p{margin:0;font-size:11px;color:#c8b6e0;letter-spacing:.3px}
 @keyframes abyssCard{0%{opacity:0}18%{opacity:1}72%{opacity:1}100%{opacity:0}}
+
+/* 심연의 바닥 배너 — 끝에 닿았을 때 한 번 */
+.abyss-card.bottom-card{animation:bottomCard 3.6s ease-in-out both;
+  background:radial-gradient(circle at 50% 46%,rgba(34,27,12,.88),rgba(5,4,3,.94) 72%)}
+.abyss-card.bottom-card span{color:#ffe6a8;letter-spacing:6px}
+.abyss-card.bottom-card b{color:#fff6df;font-size:32px;letter-spacing:9px;text-indent:9px;
+  text-shadow:0 0 26px rgba(255,214,120,.6),0 2px 0 #3a2a0c}
+.abyss-card.bottom-card p{color:#e6d6b4}
+.abyss-card.bottom-card p i{font-style:normal;color:#ffe6a8}
+@keyframes bottomCard{0%{opacity:0}14%{opacity:1}78%{opacity:1}100%{opacity:0}}
 
 /* 계약 인장 배너 */
 .relic-banner.seal-banner{top:46%}
@@ -810,6 +831,12 @@ b,strong{font-weight:700}
     <p>500m 아래 — 이제 끝은 정해져 있지 않습니다</p>
   </div>
 
+  <div class="abyss-card bottom-card hidden" id="bottomCard" aria-hidden="true">
+    <span>THE BOTTOM</span>
+    <b>심연의 바닥</b>
+    <p><i id="bottomDepth">5,000m</i> — 더 내려갈 곳이 없습니다 · 기록을 남겼습니다</p>
+  </div>
+
   <div class="relic-banner seal-banner hidden" id="sealBanner" aria-live="polite">
     <span class="rb-kicker">CONTRACT SEAL</span>
     <b class="rb-name">인장</b>
@@ -999,6 +1026,7 @@ b,strong{font-weight:700}
         </div>
         <button class="btn danger-line" id="btnAbandon">원정 포기하고 기지로</button>
         <p class="tiny">포기하면 이번 원정의 화물은 정산되지 않습니다. 장비와 골드는 그대로입니다.</p>
+        <p class="pause-daily" id="pauseDaily"></p>
       </div>
     </div>
   </section>
@@ -1062,7 +1090,7 @@ b,strong{font-weight:700}
       </header>
       <div class="daily-body">
         <div class="daily-mods" id="dailyMods"></div>
-        <p class="daily-note">매일 자정에 새 지반과 조건으로 바뀝니다. 오늘의 최고 깊이 <b id="dailyBest">0</b>m</p>
+        <p class="daily-note">매일 자정에 새 지반과 조건으로 바뀝니다 · 오늘의 최고 깊이 <b id="dailyBest">0m</b> · 원정 <b id="dailyTrips">0</b>회</p>
         <div class="daily-rec" id="dailyRec">
           <div><b id="drDepth">0</b><span>최고 깊이</span></div>
           <div><b id="drGold">0</b><span>최고 정산</span></div>
@@ -1121,13 +1149,15 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.9.0";
+  D.VER = "3.0.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
   D.BASE_H = 111;      // 500m 격자의 행 수 (심연 구간 시작 행)
   D.CORE_DEPTH = 500;
   D.ABYSS_CHUNK = 60;  // 심연 한 구간(60행 = 300m)
+  // 심연의 바닥 — 이 아래로는 지형이 생성되지 않습니다. 더 내려갈 곳이 없는 마지막 깊이.
+  D.BOTTOM_DEPTH = 5000;
 
   D.BIOMES = [
     {
@@ -1178,7 +1208,10 @@ window.DCM = window.DCM || {};
     { id: "ember",    name: "용암 핵",    from: 500, to: 9999, value: 840, w: 1, hard: 2.35, color: "#ff7a2a", light: "#ffd08a", dark: "#8a2a06", shape: "nugget", abyss: true },
     { id: "frost",    name: "심연 빙정",  from: 700, to: 9999, value: 1150, w: 1, hard: 2.5, color: "#6fe8ff", light: "#d2faff", dark: "#1d7a96", shape: "crystal", abyss: true },
     { id: "myth",     name: "공허 정동",  from: 1000, to: 9999, value: 1520, w: 1, hard: 2.9, color: "#ff6bd6", light: "#ffc9ef", dark: "#8a2468", shape: "cluster", abyss: true },
-    { id: "heart",    name: "태고 심핵",  from: 1500, to: 9999, value: 2400, w: 1, hard: 3.1, color: "#fff3cf", light: "#ffffff", dark: "#c08a3a", shape: "star", abyss: true }
+    { id: "heart",    name: "태고 심핵",  from: 1500, to: 9999, value: 2400, w: 1, hard: 3.1, color: "#fff3cf", light: "#ffffff", dark: "#c08a3a", shape: "star", abyss: true },
+    // 최심부 전용 — 4000m 아래에서만 나옵니다. 심연의 바닥으로 이어지는 두 가지 이유.
+    { id: "deepheart", name: "심연의 심장", from: 4200, to: 9999, value: 3600, w: 1, hard: 3.3, color: "#c46bff", light: "#f0d4ff", dark: "#5c1f8a", shape: "cluster", abyss: true },
+    { id: "lastlight", name: "마지막 빛",  from: 4700, to: 9999, value: 5200, w: 1, hard: 3.6, color: "#ffe9b0", light: "#ffffff", dark: "#b8842a", shape: "star", abyss: true }
   ];
 
   // 심연 구간 — 60행(300m)마다 성격이 바뀝니다.
@@ -1202,7 +1235,11 @@ window.DCM = window.DCM || {};
     l.ore = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
   });
   // 깊이 해금 심연 광물 — 광물 정의의 from과 같은 숫자를 생성기가 씁니다.
-  D.ABYSS_DEPTH_ORES = ["frost", "myth", "heart"];
+  D.ABYSS_DEPTH_ORES = ["frost", "myth", "heart", "deepheart", "lastlight"];
+  // 최심부 전용 광물 이름 — 안내 카드·도감이 같은 표에서 읽습니다.
+  D.deepOreNames = function () {
+    return D.ORES.filter(o => o.from >= 4000).map(o => o.name);
+  };
   // 그 지층이 처음 놓이는 구간에서 실제로 나오는 광물 이름들(도감·안내 공용).
   D.layerOreNames = function (layer, layerIdx) {
     const ids = (layer.ore || []).slice();
@@ -1214,16 +1251,30 @@ window.DCM = window.DCM || {};
     return ids.map(id => (D.ORES.find(o => o.id === id) || {}).name).filter(Boolean);
   };
   // 지층 순환이 한 바퀴 돌면(2040m부터) 같은 지층이 이름과 빛을 바꿔 반복됩니다 — 깊은 순환의 변주.
+  // name은 예전처럼 형용사를 원래 지층 이름 앞에 붙이지 않고, 변주마다 지층별 이름을 따로 정해 둡니다.
+  // (예: '결정화된 수정 벌레 둥지' 같은 겹친 이름이 만들어지지 않습니다.)
   D.ABYSS_LAYER_VARIANTS = [
-    { prefix: "뒤틀린", tint: "#a06bd8", line: "지층이 비틀려 광맥이 어긋나 있습니다" },
-    { prefix: "결정화된", tint: "#6fd8e8", line: "모든 것이 결정으로 굳어 있습니다" },
-    { prefix: "불타는", tint: "#ff8a4a", line: "바닥까지 열기가 올라옵니다" },
-    { prefix: "메아리치는", tint: "#8f9bff", line: "발소리가 몇 겹으로 돌아옵니다" },
-    { prefix: "정지된", tint: "#c8c8d8", line: "먼지조차 떨어지지 않습니다" },
-    { prefix: "잊힌", tint: "#7f9ac8", line: "아무도 이름을 남기지 않은 지층입니다" },
-    { prefix: "노래하는", tint: "#b08fff", line: "광맥이 낮게 울립니다" },
-    { prefix: "뒤집힌", tint: "#ff9f7a", line: "중력이 아래를 잊은 듯합니다" }
+    { prefix: "뒤틀린", tint: "#a06bd8", line: "지층이 비틀려 광맥이 어긋나 있습니다",
+      names: { sink: "뒤틀린 모래 골", nest: "뒤틀린 굴", vent: "뒤틀린 열구", vein: "어긋난 광맥", machine: "뒤틀린 톱니 회랑" } },
+    { prefix: "결정화된", tint: "#6fd8e8", line: "모든 것이 결정으로 굳어 있습니다",
+      names: { sink: "결정 모래 벌판", nest: "결정에 갇힌 굴", vent: "굳어 버린 열구", vein: "결정 회랑", machine: "결정에 잠긴 폐허" } },
+    { prefix: "불타는", tint: "#ff8a4a", line: "바닥까지 열기가 올라옵니다",
+      names: { sink: "불탄 모래 언덕", nest: "재가 된 굴", vent: "불의 회랑", vein: "불탄 광맥", machine: "불탄 기계 폐허" } },
+    { prefix: "메아리치는", tint: "#8f9bff", line: "발소리가 몇 겹으로 돌아옵니다",
+      names: { sink: "메아리 모래 골", nest: "메아리 굴", vent: "메아리 열구", vein: "메아리 광맥", machine: "메아리 회랑" } },
+    { prefix: "정지된", tint: "#c8c8d8", line: "먼지조차 떨어지지 않습니다",
+      names: { sink: "멈춘 모래 벌판", nest: "잠든 굴", vent: "식은 열구", vein: "멈춘 광맥", machine: "멈춘 톱니" } },
+    { prefix: "잊힌", tint: "#7f9ac8", line: "아무도 이름을 남기지 않은 지층입니다",
+      names: { sink: "잊힌 모래 골", nest: "잊힌 굴", vent: "잊힌 열구", vein: "잊힌 광맥", machine: "잊힌 폐허" } },
+    { prefix: "노래하는", tint: "#b08fff", line: "광맥이 낮게 울립니다",
+      names: { sink: "노래하는 사구", nest: "노래하는 굴", vent: "노래하는 열구", vein: "노래하는 광맥", machine: "노래하는 톱니" } },
+    { prefix: "뒤집힌", tint: "#ff9f7a", line: "중력이 아래를 잊은 듯합니다",
+      names: { sink: "뒤집힌 사구", nest: "뒤집힌 굴", vent: "뒤집힌 열구", vein: "뒤집힌 광맥", machine: "뒤집힌 폐허" } }
   ];
+  // 변주 지층의 이름 하나를 돌려줍니다. 이름이 비어 있으면 원래 이름을 그대로 씁니다.
+  D.variantName = function (v, base) {
+    return (v && v.names && v.names[base.id]) || base.name;
+  };
 
   // 심연 등급 — 깊이 기록에 이름을 붙입니다. 등급에 닿으면 영구 보상이 붙습니다.
   D.ABYSS_GRADES = [
@@ -1236,10 +1287,12 @@ window.DCM = window.DCM || {};
     { min: 2100, tag: "VII", name: "심연의 군주", rew: { fuel: 15 }, rewText: "최대 연료 +15" },
     { min: 3000, tag: "VIII", name: "별을 삼킨 자", rew: { value: 0.04 }, rewText: "광물 정산 +4%" },
     { min: 3500, tag: "IX", name: "고요한 심층", rew: { fuel: 20 }, rewText: "최대 연료 +20" },
-    { min: 4000, tag: "X", name: "끝없는 어둠", rew: { value: 0.05, drill: 0.04 }, rewText: "광물 정산 +5% · 굴착 +4%" }
+    { min: 4000, tag: "X", name: "끝없는 어둠", rew: { value: 0.05, drill: 0.04 }, rewText: "광물 정산 +5% · 굴착 +4%" },
+    { min: 4500, tag: "XI", name: "마지막 어둠", rew: { fuel: 25, drill: 0.03 }, rewText: "최대 연료 +25 · 굴착 +3%" },
+    { min: 5000, tag: "XII", name: "심연의 바닥", rew: { value: 0.06, hp: 30 }, rewText: "광물 정산 +6% · 선체 내구 +30" }
   ];
-  // 가장 깊은 등급 — 이 아래로는 등급 대신 깊이 목표만 계속 올라갑니다.
-  D.ABYSS_LAST_GRADE = 4000;
+  // 가장 깊은 등급 — 심연의 바닥입니다. 이 아래로는 지형이 없습니다.
+  D.ABYSS_LAST_GRADE = 5000;
   // 심연 계약 — 진입할 때 고르는 위험 등급. 광물 가치와 위험 밀도가 함께 오르고,
   // 목표 깊이를 달성하면 정산 리포트에 달성/미달로 남깁니다.
   D.ABYSS_RISKS = [
@@ -1293,17 +1346,21 @@ window.DCM = window.DCM || {};
   // 2000m 아래에서는 같은 지층이 '뒤틀린 함몰 지대'처럼 변주된 이름으로 돌아옵니다.
   D.abyssLayerAt = function (depth) {
     if (depth <= D.CORE_DEPTH) return D.ABYSS_LAYERS[0];
+    if (depth >= D.BOTTOM_DEPTH) return D.BOTTOM_LAYER;
     const row = D.rowOfDepth(depth);
     const i = Math.max(0, Math.floor((row - D.BASE_H) / D.ABYSS_CHUNK));
     const base = D.ABYSS_LAYERS[i % D.ABYSS_LAYERS.length];
     const cyc = Math.floor(i / D.ABYSS_LAYERS.length);
     if (cyc < 1) return base;
-    const v = D.ABYSS_LAYER_VARIANTS[(cyc - 1) % D.ABYSS_LAYER_VARIANTS.length];
+    const vi = (cyc - 1) % D.ABYSS_LAYER_VARIANTS.length;
+    const v = D.ABYSS_LAYER_VARIANTS[vi];
     return {
-      id: base.id, name: v.prefix + " " + base.name, desc: v.line, danger: base.danger,
-      ore: base.ore, color: base.color, note: base.note, variant: v
+      id: base.id, name: D.variantName(v, base), desc: v.line, danger: base.danger,
+      ore: base.ore, color: base.color, note: base.note, variant: v, variantIdx: vi
     };
   };
+  // 심연의 바닥 — HUD·승강구·도감이 같은 이름을 씁니다.
+  D.BOTTOM_LAYER = { id: "bottom", name: "심연의 바닥", desc: "더 내려갈 곳이 없습니다", danger: "", ore: [], color: "#ffe9b0", bottom: true };
   // 순환 변주가 붙는 첫 깊이 — 안내·도감이 같은 숫자를 씁니다.
   D.ABYSS_VARIANT_FROM = 2040;
   // 그 지층이 처음 놓이는 깊이 구간 — 도감·안내 카드가 같은 숫자를 씁니다.
@@ -1430,8 +1487,30 @@ window.DCM = window.DCM || {};
     { depth: 1500, row: 0, col: 0, name: "1500m 심층 승강구", abyss: true },
     { depth: 1700, row: 0, col: 0, name: "1700m 심층 승강구", abyss: true },
     { depth: 1900, row: 0, col: 0, name: "1900m 심층 승강구", abyss: true },
-    { depth: 2100, row: 0, col: 0, name: "2100m 심층 승강구", abyss: true }
+    { depth: 2100, row: 0, col: 0, name: "2100m 심층 승강구", abyss: true },
+    // 2400m 아래 — 깊은 순환은 300m(한 구간)마다 승강구를 두어 한 구간씩 내려가고 돌아올 수 있습니다.
+    { depth: 2400, row: 0, col: 0, name: "2400m 깊은 승강구", abyss: true },
+    { depth: 2700, row: 0, col: 0, name: "2700m 깊은 승강구", abyss: true },
+    { depth: 3000, row: 0, col: 0, name: "3000m 깊은 승강구", abyss: true },
+    { depth: 3300, row: 0, col: 0, name: "3300m 깊은 승강구", abyss: true },
+    { depth: 3600, row: 0, col: 0, name: "3600m 깊은 승강구", abyss: true },
+    { depth: 3900, row: 0, col: 0, name: "3900m 깊은 승강구", abyss: true },
+    { depth: 4200, row: 0, col: 0, name: "4200m 최심부 승강구", abyss: true },
+    { depth: 4500, row: 0, col: 0, name: "4500m 최심부 승강구", abyss: true },
+    { depth: 4800, row: 0, col: 0, name: "4800m 최심부 승강구", abyss: true },
+    // 마지막 승강구 — 심연의 바닥에 서 있습니다.
+    { depth: 5000, row: 0, col: 0, name: "5000m 심연의 바닥 승강구", abyss: true, bottom: true }
   ];
+  // 승강구 안내 카드가 깊이대별로 묶어 보여 주는 단위 — 지하 여행 지도 역할.
+  D.LIFT_BANDS = [
+    { name: "심연 입구", from: 0, to: 1400 },
+    { name: "심층", from: 1400, to: 2200 },
+    { name: "깊은 순환", from: 2200, to: 4900 },
+    { name: "최심부", from: 4900, to: 99999 }
+  ];
+  D.liftBand = function (depth) {
+    return D.LIFT_BANDS.find(b => depth >= b.from && depth < b.to) || D.LIFT_BANDS[D.LIFT_BANDS.length - 1];
+  };
 
   D.ACHIEVEMENTS = [
     { id: "first_sale", name: "첫 정산", desc: "광물을 처음으로 팔았습니다" },
@@ -1464,6 +1543,10 @@ window.DCM = window.DCM || {};
     { id: "abyss8", name: "별을 삼킨 자", desc: "심연 3000m에 닿았습니다" },
     { id: "abyss9", name: "고요한 심층", desc: "심연 3500m에 닿았습니다" },
     { id: "abyss10", name: "끝없는 어둠", desc: "심연 4000m에 닿았습니다" },
+    { id: "abyss11", name: "마지막 어둠", desc: "심연 4500m에 닿았습니다" },
+    { id: "abyss12", name: "심연의 바닥", desc: "더 내려갈 곳이 없는 5000m에 닿았습니다" },
+    { id: "deepheart3", name: "심연의 심장", desc: "심연의 심장을 3개 캐냈습니다" },
+    { id: "bottom_return", name: "바닥의 화물", desc: "심연의 바닥에서 화물을 싣고 지상으로 돌아왔습니다" },
     { id: "abyss_relic4", name: "심연의 유물", desc: "심연 유물 4종을 모두 각성했습니다" },
     { id: "set_path", name: "탐사대의 유산", desc: "유물 세트 '탐사대의 유산'을 완성했습니다" },
     { id: "set_bulwark", name: "불굴의 선체", desc: "유물 세트 '불굴의 선체'를 완성했습니다" },
@@ -1477,11 +1560,11 @@ window.DCM = window.DCM || {};
   D.ACH_CATS = ["탐험", "수집", "전투 · 도구", "경제 · 기록", "심연"];
   const ACH_CAT = {
     d100: "탐험", d200: "탐험", d300: "탐험", d400: "탐험", core: "탐험", lift4: "탐험", deep_trip: "탐험", nohit: "탐험",
-    ore_all: "수집", relic5: "수집", relic_all: "수집", abyss_relic4: "수집", void20: "수집", frost10: "수집", myth5: "수집", heart3: "수집", rich10: "수집",
+    ore_all: "수집", relic5: "수집", relic_all: "수집", abyss_relic4: "수집", void20: "수집", frost10: "수집", myth5: "수집", heart3: "수집", rich10: "수집", deepheart3: "수집",
     set_path: "수집", set_bulwark: "수집", set_covenant: "수집",
     bug10: "전투 · 도구", golem1: "전투 · 도구", dyn10: "전투 · 도구", combo20: "전투 · 도구",
     first_sale: "경제 · 기록", gold10k: "경제 · 기록", gold50k: "경제 · 기록", trip_best: "경제 · 기록",
-    abyss2: "심연", abyss3: "심연", abyss5: "심연", abyss7: "심연", abyss8: "심연", abyss9: "심연", abyss10: "심연",
+    abyss2: "심연", abyss3: "심연", abyss5: "심연", abyss7: "심연", abyss8: "심연", abyss9: "심연", abyss10: "심연", abyss11: "심연", abyss12: "심연", bottom_return: "심연",
     contract_hard: "심연", contract_deep: "심연"
   };
   D.ACHIEVEMENTS.forEach(a => { a.cat = ACH_CAT[a.id] || "탐험"; });
@@ -1931,7 +2014,8 @@ window.DCM = window.DCM || {};
       const r = D.SKY + 3 + i * 2;
       const c = sc + seam[i];
       // 중간 두 개는 55m부터 나오는 은 — 첫 가방(8칸) 안에 반드시 들어 "깊을수록 값지다"를 배웁니다.
-      const oi = (i === 6 || i === 7) ? 2 : (i % 4 === 1 ? 1 : 0);
+      // (60·70m — 가방이 일찍 차는 판에서도 두 개가 첫 가방에 들어가도록 앞당겼습니다.)
+      const oi = (i === 4 || i === 5) ? 2 : (i % 4 === 1 ? 1 : 0);
       if (inb(c, r) && get(c, r) !== D.K.BEDROCK) set(c, r, D.K.ORE, oi);
       const rf = r - 1;
       if (inb(c, rf) && get(c, rf) === D.K.EMPTY) set(c, rf, D.K.DIRT);
@@ -2195,11 +2279,34 @@ window.DCM = window.DCM || {};
       }
     }
 
+    // 심연의 바닥 — 5000m 아래는 암반입니다. 마지막 승강구가 서는 넓은 홀을 열고 바닥을 굳힙니다.
+    const botRow = D.rowOfDepth(D.BOTTOM_DEPTH);
+    if (botRow >= r0 && botRow < H) {
+      const hallTop = Math.max(r0 + 1, botRow - 3);
+      for (let r = hallTop; r <= botRow; r++) {
+        for (let c = 2; c < W - 2; c++) set(c, r, K.EMPTY);
+      }
+      // 바닥 광장 가장자리 — 최심부 광물이 홀을 에워쌉니다(도착한 순간 눈에 보이도록).
+      const li = D.ORES.findIndex(o => o.id === "lastlight");
+      if (li >= 0) {
+        for (let c = 4; c < W - 4; c += 5) {
+          set(c, hallTop - 1, K.RICH, li);
+          if (rnd() < 0.5) set(c + 2, hallTop - 1, K.RICH, li);
+        }
+      }
+      // 5000m 아래는 단단한 암반 — 더 내려갈 곳이 없습니다.
+      for (let r = botRow + 1; r < H; r++) {
+        for (let c = 0; c < W; c++) set(c, r, K.BEDROCK);
+      }
+    }
+
     // 심연 승강구 — 구간 안에 들어오면 배치
     const d0 = D.depthOfRow(r0), d1 = D.depthOfRow(H - 1);    D.LIFTS.forEach((lift, i) => {
       if (!lift.abyss || lift.placed) return;
       if (lift.depth < d0 || lift.depth >= d1) return;
-      const r = D.rowOfDepth(lift.depth) - r0;
+      // 바닥 승강구는 바닥돌 위에 바로 서도록 한 줄 위에 놓습니다(아래는 암반).
+      const isBottom = lift.depth >= D.BOTTOM_DEPTH;
+      const r = D.rowOfDepth(lift.depth) - r0 - (isBottom ? 1 : 0);
       const c = i % 2 === 0 ? 4 : W - 6;
       lift.row = r0 + r; lift.col = c; lift.placed = true;
       g.liftCol = g.liftCol || [];
@@ -4237,7 +4344,7 @@ window.DCM = window.DCM || {};
       S.trip = s.trip || null;
       if (S.trip && !S.trip.active) S.trip = null;
       scanVents();
-      if (S.endless) D.ensureAbyssLifts();
+      if (S.endless) { D.ensureBottom(); D.ensureAbyssLifts(); }
       S.abyssChunkIdx = Math.floor((S.pod.y - D.BASE_H) / D.ABYSS_CHUNK);
       S.abyssLayer = S.abyssChunkIdx >= 0 ? D.ABYSS_LAYERS[S.abyssChunkIdx % D.ABYSS_LAYERS.length] : null;
       spawnEnemies();
@@ -4321,7 +4428,7 @@ window.DCM = window.DCM || {};
     const best = S.best || 0;
     [["d100", 100], ["d200", 200], ["d300", 300], ["d400", 400], ["core", 500],
       ["abyss2", 650], ["abyss3", 800], ["abyss5", 1100], ["abyss7", 2100],
-      ["abyss8", 3000], ["abyss9", 3500], ["abyss10", 4000]]
+      ["abyss8", 3000], ["abyss9", 3500], ["abyss10", 4000], ["abyss11", 4500], ["abyss12", 5000]]
       .forEach(pair => push(pair[0], best, pair[1], r => r + "m"));
     push("gold10k", S.totalGold || 0, 10000, r => r.toLocaleString("ko-KR") + " G");
     push("gold50k", S.totalGold || 0, 50000, r => r.toLocaleString("ko-KR") + " G");
@@ -4693,6 +4800,10 @@ window.DCM = window.DCM || {};
       S.heartCount = (S.heartCount || 0) + ore.w;
       if (S.heartCount >= 3 && !S.ach.heart3) { S.ach.heart3 = true; D.ui.achieve("heart3"); }
     }
+    if (ore.id === "deepheart") {
+      S.deepheartCount = (S.deepheartCount || 0) + ore.w;
+      if (S.deepheartCount >= 3 && !S.ach.deepheart3) { S.ach.deepheart3 = true; D.ui.achieve("deepheart3"); }
+    }
     if (S.daily) {
       try {
         const k = "dcm_daily_best_" + D.dailySeed();
@@ -4818,7 +4929,13 @@ window.DCM = window.DCM || {};
     }
     if (d > D.CORE_DEPTH && S.pod.y > D.SKY + 1) {
       S.codex.abyss = S.codex.abyss || {};
-      S.codex.abyss[D.abyssLayerAt(d).id] = true;
+      const ln = D.abyssLayerAt(d);
+      S.codex.abyss[ln.id] = true;
+      // 변주 지층도 만난 이름 그대로 기록합니다 — 도감과 HUD가 같은 이름을 보여 주도록.
+      if (ln.variantIdx !== undefined) {
+        S.codex.abyssVar = S.codex.abyssVar || {};
+        S.codex.abyssVar[ln.id + "." + ln.variantIdx] = true;
+      }
     }
     // 심연 기록·등급
     if (d >= D.CORE_DEPTH) {
@@ -4827,7 +4944,7 @@ window.DCM = window.DCM || {};
       if (S._gradeTag !== gr.tag) {
         S._gradeTag = gr.tag;
         // 업적
-        const achMap = { II: "abyss2", III: "abyss3", V: "abyss5", VII: "abyss7", VIII: "abyss8", IX: "abyss9", X: "abyss10" };
+        const achMap = { II: "abyss2", III: "abyss3", V: "abyss5", VII: "abyss7", VIII: "abyss8", IX: "abyss9", X: "abyss10", XI: "abyss11", XII: "abyss12" };
         if (achMap[gr.tag] && !S.ach[achMap[gr.tag]]) { S.ach[achMap[gr.tag]] = true; D.ui.achieve(achMap[gr.tag]); }
         const granted = S.gradeRewards || (S.gradeRewards = {});
         if (gr.rew && !granted[gr.tag]) {
@@ -4852,6 +4969,18 @@ window.DCM = window.DCM || {};
       if (D.audio._mood !== mood) D.audio.bgm(mood);
     } else if (d > 0 && D.audio._mood && D.audio._mood.indexOf("abyss") === 0) {
       D.audio.bgm(d > D.CORE_DEPTH ? D.riskMood(S.riskId) : "cave");
+    }
+    // 심연의 바닥 — 더 내려갈 곳이 없는 5000m. 계정당 한 번 배너로 알리고 기록을 남깁니다.
+    if (d >= D.BOTTOM_DEPTH) {
+      S.bottomReached = true;
+      if (S.guide && !S.guide.bottom) {
+        S.guide.bottom = 1;
+        D.saveMeta();
+        if (D.ui && D.ui.bottomBanner) D.ui.bottomBanner();
+        if (!S.ach.abyss12) { S.ach.abyss12 = true; D.ui.achieve("abyss12"); }
+        toast("심연의 바닥 5000m — 기록을 남겼습니다 · 승강구에서 지상으로", "good", "bottom");
+        D.audio.warn();
+      }
     }
     if (d < S.deepest) { /* descending back */ }
     D.ui.syncHud();
@@ -5065,7 +5194,7 @@ window.DCM = window.DCM || {};
     if (!S.grid) return;
     S.endless = true;
     let guard = 0;
-    while (S.pod.y > S.grid.h - 30 && guard++ < 30) extendGrid();
+    while (S.pod.y > S.grid.h - 30 && guard++ < 30 && S.grid.h <= D.rowOfDepth(D.BOTTOM_DEPTH)) extendGrid();
     // 코어가 무너지며 심연으로 통하는 수직 굴이 열립니다 —
     // 500m 경계의 암반 벽에 갇히지 않도록 코어 바로 아래를 뚫어 둡니다(여러 번 불러도 안전).
     const c0 = S.grid.core ? S.grid.core.c : Math.floor(D.W / 2);
@@ -5073,10 +5202,13 @@ window.DCM = window.DCM || {};
     for (let r = r0; r <= D.BASE_H + 2; r++)
       for (let c = c0 - 1; c <= c0 + 1; c++)
         if (S.grid.k[r * S.grid.w + c] !== K.EMPTY) setTile(c, r, K.EMPTY);
+    D.ensureBottom();
     D.ensureAbyssLifts();
   };
 
   function extendGrid() {
+    const botRow = D.rowOfDepth(D.BOTTOM_DEPTH);
+    if (S.grid.h > botRow) return;   // 심연의 바닥까지 생성했습니다 — 더 이상 늘리지 않습니다.
     const add = D.ABYSS_CHUNK;
     const W = S.grid.w, H = S.grid.h;
     const nk = new Uint8Array(W * (H + add));
@@ -5119,11 +5251,36 @@ window.DCM = window.DCM || {};
     const cyc = D.abyssCycle(depth);
     let line = "심연 " + (chunkIdx + 1) + "구간 — " + res.layer.name + " · " + depth + "m부터";
     if (cyc > 0) line += " · 위험 ↑ 광물 +" + D.abyssValuePct(depth) + "%";
+    // 이번 구간에 바닥이 들어 있으면 구간 소개 대신 바닥을 알립니다.
+    const _bot = D.rowOfDepth(D.BOTTOM_DEPTH);
+    if (_bot >= H && _bot < H + add) line = "심연의 바닥 — " + D.BOTTOM_DEPTH + "m · 더 내려갈 곳이 없습니다";
     // 같은 key의 토스트는 새 줄을 쌓지 않고 내용만 갱신합니다(구간 여러 개가 한꺼번에 열려도 한 줄).
     toast(line, cyc > 0 ? "warn" : "info", "abyss-layer");
     if (D.ui && D.ui.rebuildRail) D.ui.rebuildRail();
     D.audio.warn();
   }
+
+  // 옛 저장의 지형이 이미 바닥 아래까지 펼쳐져 있으면, 그 자리에 바닥 홀과 암반을 다시 새깁니다.
+  // (v2.9 이전에 4000m 아래까지 내려간 저장도 심연의 바닥을 만날 수 있게.)
+  D.ensureBottom = function () {
+    const g = S.grid;
+    if (!g) return;
+    const botRow = D.rowOfDepth(D.BOTTOM_DEPTH);
+    if (g.h <= botRow) return;
+    // 이미 놓인 승강구 타일은 지우지 않습니다.
+    const keep = {};
+    D.LIFTS.forEach(l => { if (l.placed) keep[(l.row + 1) + "," + l.col] = true; });
+    for (let r = Math.max(1, botRow - 3); r <= botRow; r++) {
+      for (let c = 2; c < D.W - 2; c++) {
+        if (keep[r + "," + c]) continue;
+        const i = r * D.W + c;
+        if (g.k[i] !== K.BEDROCK) { g.k[i] = K.EMPTY; g.o[i] = 255; }
+      }
+    }
+    for (let r = botRow + 1; r < g.h; r++) {
+      for (let c = 0; c < D.W; c++) { const i = r * D.W + c; g.k[i] = K.BEDROCK; g.o[i] = 255; }
+    }
+  };
 
   // 이전 저장에서 생성된 심연에 새 승강구(1100·1300m)가 없을 때 그 자리에 놓아 줍니다.
   D.ensureAbyssLifts = function () {
@@ -5131,7 +5288,8 @@ window.DCM = window.DCM || {};
     const g = S.grid;
     D.LIFTS.forEach((l, i) => {
       if (!l.abyss || l.placed) return;
-      const row = D.rowOfDepth(l.depth) + 1;
+      const atBottom = l.depth >= D.BOTTOM_DEPTH;
+      const row = D.rowOfDepth(l.depth) + (atBottom ? 0 : 1);
       if (row + 1 >= g.h) return;              // 아직 그 깊이의 지형이 생성되지 않음
       let col = i % 2 === 0 ? 4 : D.W - 6;
       if (col < 3 || col > D.W - 4) col = D.W - 6;
@@ -5257,6 +5415,8 @@ window.DCM = window.DCM || {};
     } else {
       const l = D.LIFTS.find(x => x.depth === depth);
       if (!l || !S.unlocked[depth]) return;
+      // 이번 지형에 아직 그 깊이가 없으면(새 채굴 시작 직후) 엉뚱한 좌표로 보내지 않습니다.
+      if (!l.placed) { toast("아직 그 깊이의 지형이 열리지 않았습니다 — 직접 내려가며 찾으세요", "warn"); D.audio.deny(); return; }
       p.x = l.col; p.y = l.row + 1;
     }
     p.ox = 0; p.oy = 0;
@@ -5358,6 +5518,10 @@ window.DCM = window.DCM || {};
           if (riskOk) {
             if (risk.id === "hard" && !S.ach.contract_hard) { S.ach.contract_hard = true; D.ui.achieve("contract_hard"); }
             if (risk.id === "deep" && !S.ach.contract_deep) { S.ach.contract_deep = true; D.ui.achieve("contract_deep"); }
+          }
+          // 바닥의 화물 — 심연의 바닥까지 내려갔다가 화물을 싣고 돌아온 원정.
+          if (tripDepth >= D.BOTTOM_DEPTH && (S.saleCount || 0) > 0 && !S.ach.bottom_return) {
+            S.ach.bottom_return = true; D.ui.achieve("bottom_return");
           }
           // 한 원정 최고 정산 기록 — 이전 기록이 있을 때만 '경신'으로 표시합니다.
           const prevBest = S.bestTripGold || 0;
@@ -5810,7 +5974,13 @@ window.DCM = window.DCM || {};
     return (s ^ 0x5f3759df) >>> 0;
   };
   D.dailyMods = function () {
-    const seed = D.dailySeed();
+    return D.dailyModsFor(D.todayKey());
+  };
+  // 날짜 키('YYYY-MM-DD')로 그날의 시련 조건을 계산합니다 — 같은 날은 항상 같은 조건, 날이 바뀌면 새 조건.
+  D.dailyModsFor = function (key) {
+    const [y, mo, da] = String(key).split("-").map(Number);
+    const s = (y || 1970) * 10000 + (mo || 1) * 100 + (da || 1);
+    const seed = (s ^ 0x5f3759df) >>> 0;
     const rnd = D.rng(seed);
     const mods = {};
     const picks = [];
@@ -6295,6 +6465,16 @@ window.DCM = window.DCM || {};
       if ((S.best || 0) > 0 && (!abyss || (S.best || 0) > d)) parts.push("최고 " + (S.best || 0) + "m");
       if (abyss) parts.push(D.riskNow().tag);
       $("#pauseDepth").textContent = parts.join(" · ");
+      // 오늘의 시련 — 메뉴에서 오늘 기록이 한 줄로 보입니다(재방문 동기).
+      const pd = $("#pauseDaily");
+      if (pd) {
+        const dr = D.dailyRecord ? D.dailyRecord() : null;
+        const mods = D.dailyMods ? D.dailyMods() : null;
+        // 한 줄 — 조건 이름은 오늘의 시련 화면에 있고, 메뉴에는 오늘 기록만 남깁니다.
+        pd.textContent = dr && dr.depth > 0
+          ? "오늘의 시련 · 최고 " + dr.depth + "m · 정산 " + (dr.gold || 0).toLocaleString("ko-KR") + "\u00a0G · " + (dr.trips || 0) + "회"
+          : "오늘의 시련 · 아직 기록 없음";
+      }
       UI.showScreen("pause");
     }
     else UI.showScreen("game");
@@ -6339,8 +6519,9 @@ window.DCM = window.DCM || {};
     el.depth.textContent = Math.round(d);
     const abyss = d > D.CORE_DEPTH;
     // 좁은 화면에서는 지층 이름을 한 단어로 줄여 칩이 바 옆으로 밀고 나가지 않게 합니다.
+    const layerNow = abyss ? D.abyssLayerAt(d) : null;
     el.biome.textContent = abyss
-      ? ("심연 " + D.abyssGrade(d).tag + (UI.narrow ? "" : " · " + D.abyssLayerAt(d).name))
+      ? ("심연 " + D.abyssGrade(d).tag + (UI.narrow ? "" : " · " + (layerNow.bottom ? "바닥" : layerNow.name)))
       : D.biomeAt(d).name;
     if (el.depthTag) {
       if (abyss) {
@@ -6383,6 +6564,13 @@ window.DCM = window.DCM || {};
         const sameAsGoal = !!(na && ts.next && ts.next.type === "depth" && Math.abs((ts.next.target || 0) - (na.need || 0)) < 1);
         const achLine = (na && !retry && !sameAsGoal)
           ? '<div class="tc-line achnext"><span>다음 업적</span> ' + na.name + ' — ' + na.rem + ' 남음</div>' : '';
+        // 오늘의 시련 진행 — 시련 원정을 마쳤을 때만 한 줄로 더합니다(다른 원정에는 끼어들지 않게).
+        let dailyLine = '';
+        if (!compact && S.daily && D.dailyRecord) {
+          const dr = D.dailyRecord();
+          dailyLine = '<div class="tc-line daily"><span>오늘의 시련</span> 최고 ' + dr.depth + 'm · 최고 정산 ' +
+            (dr.gold || 0).toLocaleString("ko-KR") + ' G · ' + (dr.trips || 0) + '회</div>';
+        }
         el.tripChip.className = "trip-chip" + (compact ? " compact" : "") + (ts.seal ? " sealed" : "");
         el.tripChip.innerHTML =
           '<div class="tc-head"><span>원정 정산</span><b>' + ts.depth + 'm</b><em>광물 ' + ts.count + '개</em>' + (ts.record ? '<i class="tc-rec">최고 정산</i>' : '') + '<button class="tc-x" aria-label="닫기">✕</button></div>' +
@@ -6401,6 +6589,7 @@ window.DCM = window.DCM || {};
             ? '다음 목표 — 한 번 더 도전합니다'
             : (r && r.inPlay && !r.ok ? '다음 원정 — ' : '다음 목표 — ') + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 열립니다' : ''))) + '</div>' +
           achLine +
+          dailyLine +
           '<div class="tc-foot"><span>지난 원정 ' + (ts.recent || 0) + '회</span><span>최고 정산 ' + (ts.best || 0).toLocaleString("ko-KR") + ' G</span>' +
             (UI.retryLabel() ? '<button class="tc-retry" data-tcretry="1">' + UI.retryLabel() + '</button>' : '') +
             '<button class="tc-log" data-tclog="1">연대기</button></div>' +
@@ -6435,9 +6624,11 @@ window.DCM = window.DCM || {};
       else if (!surf && d > D.CORE_DEPTH) {
         // 심연에서는 지층 이름 대신 '다음 등급까지'를 보여 줍니다 — HUD 지층 표시와 겹치지 않게.
         const pr = D.abyssProgress(d);
+        // 목표 줄은 한눈에 읽히는 압축형 — 숫자는 등급 카드·도달 알림과 같고 수식어만 줄입니다.
+        const shortRew = t => String(t || "").replace(/최대 /g, "").replace(/광물 /g, "").replace(/선체 내구 /g, "선체 ");
         txt = pr.next
-          ? "심연 " + pr.next.tag + " " + pr.next.name + "까지 " + Math.max(0, pr.next.min - d) + "m · " + (pr.next.rewText || "")
-          : "심연 최심부 " + D.ABYSS_LAST_GRADE + "m+ — 승강구에서 지상 복귀";
+          ? "심연 " + pr.next.tag + " " + pr.next.name + "까지 " + Math.max(0, pr.next.min - d) + "m · " + shortRew(pr.next.rewText)
+          : "심연의 바닥 — 더 내려갈 곳이 없습니다 · 승강구로 복귀";
       }
       // 한 줄 코치 — 급한 경고나 코앞의 승강구 안내가 없을 때만 목표 줄을 대신합니다.
       let coach = false;
@@ -6623,6 +6814,19 @@ window.DCM = window.DCM || {};
     UI.toast("업적 달성 — " + a.name, "good");
     D.audio.upgrade();
     D.saveMeta();
+  };
+
+  // 심연의 바닥 — 계정당 한 번 지나가는 배너. 더 내려갈 곳이 없다는 것을 화면이 직접 말합니다.
+  UI.bottomBanner = function () {
+    const b = $("#bottomCard");
+    if (!b) return;
+    const d = $("#bottomDepth");
+    if (d) d.textContent = D.BOTTOM_DEPTH + "m";
+    b.classList.remove("hidden", "show");
+    void b.offsetWidth;
+    b.classList.add("show");
+    clearTimeout(UI._bcT);
+    UI._bcT = setTimeout(() => { b.classList.remove("show"); b.classList.add("hidden"); }, 3600);
   };
 
   // ── 상점 렌더 ────────────────────────────────────────
@@ -6824,15 +7028,19 @@ window.DCM = window.DCM || {};
           '<div><div class="cx-name">' + b.from + "~" + b.to + "m · " + (got ? b.name : "미탐사 지층") + '</div>' +
           '<div class="cx-desc">' + (got ? b.name + " — 이곳의 광맥을 기록했습니다." : "아직 도달하지 못했습니다") + '</div></div></div>';
       }).join("") + '</div>' +
-        '<div class="cx-sub">심연 지층 · 500m 아래 · 300m마다 순환 · 2000m 아래는 변주 지층</div>' +
+        '<div class="cx-sub">심연 지층 · 500m 아래 · 300m마다 순환 · 2000m 아래는 이름을 바꾼 변주 지층</div>' +
         '<div class="cx-grid">' + D.ABYSS_LAYERS.map((l, i) => {
           const got = S.codex.abyss && S.codex.abyss[l.id];
           const ores = D.layerOreNames(l, i).join(" · ");
+          // 만난 변주만 이름 그대로— HUD·승강구·목표 줄과 같은 표(D.variantName)를 씁니다.
+          const vars = D.ABYSS_LAYER_VARIANTS.map((v, vi) => (S.codex.abyssVar && S.codex.abyssVar[l.id + "." + vi]) ? D.variantName(v, l) : null).filter(Boolean);
           return '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
             '<span class="cx-art" style="background:' + (l.color || abyssCol[i % abyssCol.length]) + '"></span>' +
             '<div><div class="cx-name">' + D.abyssLayerBand(i) + ' · ' + (got ? l.name : "미탐사 지층") + '</div>' +
-            '<div class="cx-desc">' + (got ? l.desc + " · 위험: " + l.danger + " · 광물: " + ores : "아직 도달하지 못했습니다") + '</div></div></div>';
-        }).join("") + '</div>';
+            '<div class="cx-desc">' + (got ? l.desc + " · 위험: " + l.danger + " · 광물: " + ores : "아직 도달하지 못했습니다") + '</div>' +
+            (vars.length ? '<div class="cx-var">변주 — ' + vars.join(" · ") + '</div>' : '') + '</div></div>';
+        }).join("") + '</div>' +
+        '<div class="cx-sub">최심부 · ' + D.BOTTOM_DEPTH + 'm 심연의 바닥 — ' + D.deepOreNames().join(" · ") + '</div>';
     } else {
       const got = D.ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
       // 달성률이 낮게 느껴지는 초반에도 다음 한 걸음이 보이게, 가장 가까운 업적 두 개를 머리에 적습니다.
@@ -6865,7 +7073,8 @@ window.DCM = window.DCM || {};
     const rows = [];
     rows.push('<button class="lift-row surface" data-go="0"><span><span class="lr-depth">지상 기지</span> <span class="lr-tag">0m · 정산·보급</span></span><span>▲</span></button>');
     D.LIFTS.forEach(l => {
-      if (!S.unlocked[l.depth]) return;
+      // 해금했더라도 이번 지형에 아직 만들어지지 않은 깊이는 목록에 올리지 않습니다(새 채굴 시작 직후).
+      if (!S.unlocked[l.depth] || !l.placed) return;
       const area = l.abyss ? D.abyssLayerAt(l.depth).name : D.biomeAt(l.depth).name;
       rows.push('<button class="lift-row ' + (l.depth === cur ? "cur" : "") + '" data-go="' + l.depth + '"><span><span class="lr-depth">' + l.depth + 'm</span> <span class="lr-tag">' + area + '</span></span><span>' + (l.depth === cur ? "현재" : "이동") + '</span></button>');
     });
@@ -6887,10 +7096,9 @@ window.DCM = window.DCM || {};
     const d = new Date();
     $("#dailyDate").textContent = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 · 매일 바뀝니다";
     $("#dailyMods").innerHTML = mods.list.map(m => '<div class="mod-card"><b>' + m.name + '</b><span>' + m.desc + '</span></div>').join("");
-    let best = 0;
-    try { best = +(localStorage.getItem("dcm_daily_best_" + D.dailySeed()) || 0); } catch (e) {}
-    $("#dailyBest").textContent = best;
-    const rec = D.dailyRecord ? D.dailyRecord() : { depth: best, gold: 0, combo: 1, trips: 0 };
+    const rec = D.dailyRecord ? D.dailyRecord() : { depth: 0, gold: 0, combo: 1, trips: 0 };
+    if ($("#dailyBest")) $("#dailyBest").textContent = rec.depth + "m";
+    if ($("#dailyTrips")) $("#dailyTrips").textContent = rec.trips || 0;
     if ($("#drDepth")) $("#drDepth").textContent = rec.depth + "m";
     if ($("#drGold")) $("#drGold").textContent = (rec.gold || 0).toLocaleString("ko-KR") + " G";
     if ($("#drCombo")) $("#drCombo").textContent = "×" + (rec.combo || 1).toFixed(1);
@@ -6908,7 +7116,7 @@ window.DCM = window.DCM || {};
   UI.retryLabel = function () {
     if (!S.tripSummary || !D.abyssUnlocked()) return "";
     const ts = S.tripSummary;
-    const lifts = D.LIFTS.filter(l => l.abyss && S.unlocked && S.unlocked[l.depth]).sort((a, b) => b.depth - a.depth);
+    const lifts = D.LIFTS.filter(l => l.abyss && l.placed && S.unlocked && S.unlocked[l.depth]).sort((a, b) => b.depth - a.depth);
     if (!lifts.length) return "";
     if (ts.risk && ts.risk.inPlay && !ts.risk.ok) return "재도전 — " + ts.risk.target + "m";
     return "다시 내려가기 — " + lifts[0].depth + "m";
@@ -7055,11 +7263,19 @@ window.DCM = window.DCM || {};
   function abTabBody() {
     if (abTab === "lift") {
       const lifts = D.LIFTS.filter(l => l.abyss);
-      return '<div class="al-head">한 번 찾으면 바로 오르내립니다</div><div class="al-rows">' +
-        lifts.map(l => {
-          const on = S.unlocked && S.unlocked[l.depth];
-          return '<span class="al-chip' + (on ? " on" : "") + '">' + l.depth + 'm · ' + D.abyssLayerAt(l.depth).name + (on ? " · 해금" : "") + '</span>';
-        }).join("") + '</div>';
+      const groups = D.LIFT_BANDS.map(b => ({ b: b, list: lifts.filter(l => D.liftBand(l.depth) === b) })).filter(g => g.list.length);
+      return '<div class="al-head">한 번 찾으면 바로 오르내립니다 — 한 구간씩 내려가고 돌아오세요</div>' +
+        groups.map(g => {
+          const on = g.list.filter(l => S.unlocked && S.unlocked[l.depth]).length;
+          const d0 = g.list[0].depth, d1 = g.list[g.list.length - 1].depth;
+          const range = d0 === d1 ? d0 + "m" : d0 + " ~ " + d1 + "m" + (g.list.length > 2 ? " · " + (g.list[1].depth - d0) + "m마다" : "");
+          return '<div class="al-group"><div class="ag-head"><b>' + g.b.name + '</b><span>' + range + ' · ' + on + ' / ' + g.list.length + ' 해금</span></div>' +
+            '<div class="al-rows">' + g.list.map(l => {
+              const u = S.unlocked && S.unlocked[l.depth];
+              return '<span class="al-chip' + (u ? " on" : "") + '">' + l.depth + 'm' + (u ? " · 해금" : "") + '</span>';
+            }).join("") + '</div></div>';
+        }).join("") +
+        '<div class="al-note">마지막 승강구는 ' + D.BOTTOM_DEPTH + 'm — 심연의 바닥입니다</div>';
     }
     if (abTab === "grade") {
       const best = S.abyssBest || 0;
@@ -7074,7 +7290,8 @@ window.DCM = window.DCM || {};
         '<div class="al-txt"><b>' + (i + 1) + '구간 · ' + l.name + '</b>' +
         '<span class="al-danger">위험 ' + l.danger + '</span>' +
         '<span class="al-ore">광물 ' + names.slice(0, 2).join(" · ") + (names.length > 2 ? ' 외 ' + (names.length - 2) : '') + '</span></div></div>';
-    }).join("") + '</div>';
+    }).join("") + '</div>' +
+      '<div class="al-note">2000m 아래 — 같은 지층이 이름을 바꿔 돌아옵니다(도감 > 지층) · ' + D.BOTTOM_DEPTH + 'm에서 심연이 끝납니다</div>';
   }
   function renderAbyssIntro() {
     UI.renderRisk();

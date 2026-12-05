@@ -8,3 +8,5 @@ balance_result.json
 balance_result*.json
 bot_v20.js
 probe_*.py
+bot_v30.js
+*result*.json

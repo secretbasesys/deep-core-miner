@@ -33,6 +33,12 @@
     <p>500m 아래 — 이제 끝은 정해져 있지 않습니다</p>
   </div>
 
+  <div class="abyss-card bottom-card hidden" id="bottomCard" aria-hidden="true">
+    <span>THE BOTTOM</span>
+    <b>심연의 바닥</b>
+    <p><i id="bottomDepth">5,000m</i> — 더 내려갈 곳이 없습니다 · 기록을 남겼습니다</p>
+  </div>
+
   <div class="relic-banner seal-banner hidden" id="sealBanner" aria-live="polite">
     <span class="rb-kicker">CONTRACT SEAL</span>
     <b class="rb-name">인장</b>
@@ -222,6 +228,7 @@
         </div>
         <button class="btn danger-line" id="btnAbandon">원정 포기하고 기지로</button>
         <p class="tiny">포기하면 이번 원정의 화물은 정산되지 않습니다. 장비와 골드는 그대로입니다.</p>
+        <p class="pause-daily" id="pauseDaily"></p>
       </div>
     </div>
   </section>
@@ -285,7 +292,7 @@
       </header>
       <div class="daily-body">
         <div class="daily-mods" id="dailyMods"></div>
-        <p class="daily-note">매일 자정에 새 지반과 조건으로 바뀝니다. 오늘의 최고 깊이 <b id="dailyBest">0</b>m</p>
+        <p class="daily-note">매일 자정에 새 지반과 조건으로 바뀝니다 · 오늘의 최고 깊이 <b id="dailyBest">0m</b> · 원정 <b id="dailyTrips">0</b>회</p>
         <div class="daily-rec" id="dailyRec">
           <div><b id="drDepth">0</b><span>최고 깊이</span></div>
           <div><b id="drGold">0</b><span>최고 정산</span></div>

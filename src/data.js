@@ -3,13 +3,15 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.9.0";
+  D.VER = "3.0.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
   D.BASE_H = 111;      // 500m 격자의 행 수 (심연 구간 시작 행)
   D.CORE_DEPTH = 500;
   D.ABYSS_CHUNK = 60;  // 심연 한 구간(60행 = 300m)
+  // 심연의 바닥 — 이 아래로는 지형이 생성되지 않습니다. 더 내려갈 곳이 없는 마지막 깊이.
+  D.BOTTOM_DEPTH = 5000;
 
   D.BIOMES = [
     {
@@ -60,7 +62,10 @@ window.DCM = window.DCM || {};
     { id: "ember",    name: "용암 핵",    from: 500, to: 9999, value: 840, w: 1, hard: 2.35, color: "#ff7a2a", light: "#ffd08a", dark: "#8a2a06", shape: "nugget", abyss: true },
     { id: "frost",    name: "심연 빙정",  from: 700, to: 9999, value: 1150, w: 1, hard: 2.5, color: "#6fe8ff", light: "#d2faff", dark: "#1d7a96", shape: "crystal", abyss: true },
     { id: "myth",     name: "공허 정동",  from: 1000, to: 9999, value: 1520, w: 1, hard: 2.9, color: "#ff6bd6", light: "#ffc9ef", dark: "#8a2468", shape: "cluster", abyss: true },
-    { id: "heart",    name: "태고 심핵",  from: 1500, to: 9999, value: 2400, w: 1, hard: 3.1, color: "#fff3cf", light: "#ffffff", dark: "#c08a3a", shape: "star", abyss: true }
+    { id: "heart",    name: "태고 심핵",  from: 1500, to: 9999, value: 2400, w: 1, hard: 3.1, color: "#fff3cf", light: "#ffffff", dark: "#c08a3a", shape: "star", abyss: true },
+    // 최심부 전용 — 4000m 아래에서만 나옵니다. 심연의 바닥으로 이어지는 두 가지 이유.
+    { id: "deepheart", name: "심연의 심장", from: 4200, to: 9999, value: 3600, w: 1, hard: 3.3, color: "#c46bff", light: "#f0d4ff", dark: "#5c1f8a", shape: "cluster", abyss: true },
+    { id: "lastlight", name: "마지막 빛",  from: 4700, to: 9999, value: 5200, w: 1, hard: 3.6, color: "#ffe9b0", light: "#ffffff", dark: "#b8842a", shape: "star", abyss: true }
   ];
 
   // 심연 구간 — 60행(300m)마다 성격이 바뀝니다.
@@ -84,7 +89,11 @@ window.DCM = window.DCM || {};
     l.ore = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
   });
   // 깊이 해금 심연 광물 — 광물 정의의 from과 같은 숫자를 생성기가 씁니다.
-  D.ABYSS_DEPTH_ORES = ["frost", "myth", "heart"];
+  D.ABYSS_DEPTH_ORES = ["frost", "myth", "heart", "deepheart", "lastlight"];
+  // 최심부 전용 광물 이름 — 안내 카드·도감이 같은 표에서 읽습니다.
+  D.deepOreNames = function () {
+    return D.ORES.filter(o => o.from >= 4000).map(o => o.name);
+  };
   // 그 지층이 처음 놓이는 구간에서 실제로 나오는 광물 이름들(도감·안내 공용).
   D.layerOreNames = function (layer, layerIdx) {
     const ids = (layer.ore || []).slice();
@@ -96,16 +105,30 @@ window.DCM = window.DCM || {};
     return ids.map(id => (D.ORES.find(o => o.id === id) || {}).name).filter(Boolean);
   };
   // 지층 순환이 한 바퀴 돌면(2040m부터) 같은 지층이 이름과 빛을 바꿔 반복됩니다 — 깊은 순환의 변주.
+  // name은 예전처럼 형용사를 원래 지층 이름 앞에 붙이지 않고, 변주마다 지층별 이름을 따로 정해 둡니다.
+  // (예: '결정화된 수정 벌레 둥지' 같은 겹친 이름이 만들어지지 않습니다.)
   D.ABYSS_LAYER_VARIANTS = [
-    { prefix: "뒤틀린", tint: "#a06bd8", line: "지층이 비틀려 광맥이 어긋나 있습니다" },
-    { prefix: "결정화된", tint: "#6fd8e8", line: "모든 것이 결정으로 굳어 있습니다" },
-    { prefix: "불타는", tint: "#ff8a4a", line: "바닥까지 열기가 올라옵니다" },
-    { prefix: "메아리치는", tint: "#8f9bff", line: "발소리가 몇 겹으로 돌아옵니다" },
-    { prefix: "정지된", tint: "#c8c8d8", line: "먼지조차 떨어지지 않습니다" },
-    { prefix: "잊힌", tint: "#7f9ac8", line: "아무도 이름을 남기지 않은 지층입니다" },
-    { prefix: "노래하는", tint: "#b08fff", line: "광맥이 낮게 울립니다" },
-    { prefix: "뒤집힌", tint: "#ff9f7a", line: "중력이 아래를 잊은 듯합니다" }
+    { prefix: "뒤틀린", tint: "#a06bd8", line: "지층이 비틀려 광맥이 어긋나 있습니다",
+      names: { sink: "뒤틀린 모래 골", nest: "뒤틀린 굴", vent: "뒤틀린 열구", vein: "어긋난 광맥", machine: "뒤틀린 톱니 회랑" } },
+    { prefix: "결정화된", tint: "#6fd8e8", line: "모든 것이 결정으로 굳어 있습니다",
+      names: { sink: "결정 모래 벌판", nest: "결정에 갇힌 굴", vent: "굳어 버린 열구", vein: "결정 회랑", machine: "결정에 잠긴 폐허" } },
+    { prefix: "불타는", tint: "#ff8a4a", line: "바닥까지 열기가 올라옵니다",
+      names: { sink: "불탄 모래 언덕", nest: "재가 된 굴", vent: "불의 회랑", vein: "불탄 광맥", machine: "불탄 기계 폐허" } },
+    { prefix: "메아리치는", tint: "#8f9bff", line: "발소리가 몇 겹으로 돌아옵니다",
+      names: { sink: "메아리 모래 골", nest: "메아리 굴", vent: "메아리 열구", vein: "메아리 광맥", machine: "메아리 회랑" } },
+    { prefix: "정지된", tint: "#c8c8d8", line: "먼지조차 떨어지지 않습니다",
+      names: { sink: "멈춘 모래 벌판", nest: "잠든 굴", vent: "식은 열구", vein: "멈춘 광맥", machine: "멈춘 톱니" } },
+    { prefix: "잊힌", tint: "#7f9ac8", line: "아무도 이름을 남기지 않은 지층입니다",
+      names: { sink: "잊힌 모래 골", nest: "잊힌 굴", vent: "잊힌 열구", vein: "잊힌 광맥", machine: "잊힌 폐허" } },
+    { prefix: "노래하는", tint: "#b08fff", line: "광맥이 낮게 울립니다",
+      names: { sink: "노래하는 사구", nest: "노래하는 굴", vent: "노래하는 열구", vein: "노래하는 광맥", machine: "노래하는 톱니" } },
+    { prefix: "뒤집힌", tint: "#ff9f7a", line: "중력이 아래를 잊은 듯합니다",
+      names: { sink: "뒤집힌 사구", nest: "뒤집힌 굴", vent: "뒤집힌 열구", vein: "뒤집힌 광맥", machine: "뒤집힌 폐허" } }
   ];
+  // 변주 지층의 이름 하나를 돌려줍니다. 이름이 비어 있으면 원래 이름을 그대로 씁니다.
+  D.variantName = function (v, base) {
+    return (v && v.names && v.names[base.id]) || base.name;
+  };
 
   // 심연 등급 — 깊이 기록에 이름을 붙입니다. 등급에 닿으면 영구 보상이 붙습니다.
   D.ABYSS_GRADES = [
@@ -118,10 +141,12 @@ window.DCM = window.DCM || {};
     { min: 2100, tag: "VII", name: "심연의 군주", rew: { fuel: 15 }, rewText: "최대 연료 +15" },
     { min: 3000, tag: "VIII", name: "별을 삼킨 자", rew: { value: 0.04 }, rewText: "광물 정산 +4%" },
     { min: 3500, tag: "IX", name: "고요한 심층", rew: { fuel: 20 }, rewText: "최대 연료 +20" },
-    { min: 4000, tag: "X", name: "끝없는 어둠", rew: { value: 0.05, drill: 0.04 }, rewText: "광물 정산 +5% · 굴착 +4%" }
+    { min: 4000, tag: "X", name: "끝없는 어둠", rew: { value: 0.05, drill: 0.04 }, rewText: "광물 정산 +5% · 굴착 +4%" },
+    { min: 4500, tag: "XI", name: "마지막 어둠", rew: { fuel: 25, drill: 0.03 }, rewText: "최대 연료 +25 · 굴착 +3%" },
+    { min: 5000, tag: "XII", name: "심연의 바닥", rew: { value: 0.06, hp: 30 }, rewText: "광물 정산 +6% · 선체 내구 +30" }
   ];
-  // 가장 깊은 등급 — 이 아래로는 등급 대신 깊이 목표만 계속 올라갑니다.
-  D.ABYSS_LAST_GRADE = 4000;
+  // 가장 깊은 등급 — 심연의 바닥입니다. 이 아래로는 지형이 없습니다.
+  D.ABYSS_LAST_GRADE = 5000;
   // 심연 계약 — 진입할 때 고르는 위험 등급. 광물 가치와 위험 밀도가 함께 오르고,
   // 목표 깊이를 달성하면 정산 리포트에 달성/미달로 남깁니다.
   D.ABYSS_RISKS = [
@@ -175,17 +200,21 @@ window.DCM = window.DCM || {};
   // 2000m 아래에서는 같은 지층이 '뒤틀린 함몰 지대'처럼 변주된 이름으로 돌아옵니다.
   D.abyssLayerAt = function (depth) {
     if (depth <= D.CORE_DEPTH) return D.ABYSS_LAYERS[0];
+    if (depth >= D.BOTTOM_DEPTH) return D.BOTTOM_LAYER;
     const row = D.rowOfDepth(depth);
     const i = Math.max(0, Math.floor((row - D.BASE_H) / D.ABYSS_CHUNK));
     const base = D.ABYSS_LAYERS[i % D.ABYSS_LAYERS.length];
     const cyc = Math.floor(i / D.ABYSS_LAYERS.length);
     if (cyc < 1) return base;
-    const v = D.ABYSS_LAYER_VARIANTS[(cyc - 1) % D.ABYSS_LAYER_VARIANTS.length];
+    const vi = (cyc - 1) % D.ABYSS_LAYER_VARIANTS.length;
+    const v = D.ABYSS_LAYER_VARIANTS[vi];
     return {
-      id: base.id, name: v.prefix + " " + base.name, desc: v.line, danger: base.danger,
-      ore: base.ore, color: base.color, note: base.note, variant: v
+      id: base.id, name: D.variantName(v, base), desc: v.line, danger: base.danger,
+      ore: base.ore, color: base.color, note: base.note, variant: v, variantIdx: vi
     };
   };
+  // 심연의 바닥 — HUD·승강구·도감이 같은 이름을 씁니다.
+  D.BOTTOM_LAYER = { id: "bottom", name: "심연의 바닥", desc: "더 내려갈 곳이 없습니다", danger: "", ore: [], color: "#ffe9b0", bottom: true };
   // 순환 변주가 붙는 첫 깊이 — 안내·도감이 같은 숫자를 씁니다.
   D.ABYSS_VARIANT_FROM = 2040;
   // 그 지층이 처음 놓이는 깊이 구간 — 도감·안내 카드가 같은 숫자를 씁니다.
@@ -312,8 +341,30 @@ window.DCM = window.DCM || {};
     { depth: 1500, row: 0, col: 0, name: "1500m 심층 승강구", abyss: true },
     { depth: 1700, row: 0, col: 0, name: "1700m 심층 승강구", abyss: true },
     { depth: 1900, row: 0, col: 0, name: "1900m 심층 승강구", abyss: true },
-    { depth: 2100, row: 0, col: 0, name: "2100m 심층 승강구", abyss: true }
+    { depth: 2100, row: 0, col: 0, name: "2100m 심층 승강구", abyss: true },
+    // 2400m 아래 — 깊은 순환은 300m(한 구간)마다 승강구를 두어 한 구간씩 내려가고 돌아올 수 있습니다.
+    { depth: 2400, row: 0, col: 0, name: "2400m 깊은 승강구", abyss: true },
+    { depth: 2700, row: 0, col: 0, name: "2700m 깊은 승강구", abyss: true },
+    { depth: 3000, row: 0, col: 0, name: "3000m 깊은 승강구", abyss: true },
+    { depth: 3300, row: 0, col: 0, name: "3300m 깊은 승강구", abyss: true },
+    { depth: 3600, row: 0, col: 0, name: "3600m 깊은 승강구", abyss: true },
+    { depth: 3900, row: 0, col: 0, name: "3900m 깊은 승강구", abyss: true },
+    { depth: 4200, row: 0, col: 0, name: "4200m 최심부 승강구", abyss: true },
+    { depth: 4500, row: 0, col: 0, name: "4500m 최심부 승강구", abyss: true },
+    { depth: 4800, row: 0, col: 0, name: "4800m 최심부 승강구", abyss: true },
+    // 마지막 승강구 — 심연의 바닥에 서 있습니다.
+    { depth: 5000, row: 0, col: 0, name: "5000m 심연의 바닥 승강구", abyss: true, bottom: true }
   ];
+  // 승강구 안내 카드가 깊이대별로 묶어 보여 주는 단위 — 지하 여행 지도 역할.
+  D.LIFT_BANDS = [
+    { name: "심연 입구", from: 0, to: 1400 },
+    { name: "심층", from: 1400, to: 2200 },
+    { name: "깊은 순환", from: 2200, to: 4900 },
+    { name: "최심부", from: 4900, to: 99999 }
+  ];
+  D.liftBand = function (depth) {
+    return D.LIFT_BANDS.find(b => depth >= b.from && depth < b.to) || D.LIFT_BANDS[D.LIFT_BANDS.length - 1];
+  };
 
   D.ACHIEVEMENTS = [
     { id: "first_sale", name: "첫 정산", desc: "광물을 처음으로 팔았습니다" },
@@ -346,6 +397,10 @@ window.DCM = window.DCM || {};
     { id: "abyss8", name: "별을 삼킨 자", desc: "심연 3000m에 닿았습니다" },
     { id: "abyss9", name: "고요한 심층", desc: "심연 3500m에 닿았습니다" },
     { id: "abyss10", name: "끝없는 어둠", desc: "심연 4000m에 닿았습니다" },
+    { id: "abyss11", name: "마지막 어둠", desc: "심연 4500m에 닿았습니다" },
+    { id: "abyss12", name: "심연의 바닥", desc: "더 내려갈 곳이 없는 5000m에 닿았습니다" },
+    { id: "deepheart3", name: "심연의 심장", desc: "심연의 심장을 3개 캐냈습니다" },
+    { id: "bottom_return", name: "바닥의 화물", desc: "심연의 바닥에서 화물을 싣고 지상으로 돌아왔습니다" },
     { id: "abyss_relic4", name: "심연의 유물", desc: "심연 유물 4종을 모두 각성했습니다" },
     { id: "set_path", name: "탐사대의 유산", desc: "유물 세트 '탐사대의 유산'을 완성했습니다" },
     { id: "set_bulwark", name: "불굴의 선체", desc: "유물 세트 '불굴의 선체'를 완성했습니다" },
@@ -359,11 +414,11 @@ window.DCM = window.DCM || {};
   D.ACH_CATS = ["탐험", "수집", "전투 · 도구", "경제 · 기록", "심연"];
   const ACH_CAT = {
     d100: "탐험", d200: "탐험", d300: "탐험", d400: "탐험", core: "탐험", lift4: "탐험", deep_trip: "탐험", nohit: "탐험",
-    ore_all: "수집", relic5: "수집", relic_all: "수집", abyss_relic4: "수집", void20: "수집", frost10: "수집", myth5: "수집", heart3: "수집", rich10: "수집",
+    ore_all: "수집", relic5: "수집", relic_all: "수집", abyss_relic4: "수집", void20: "수집", frost10: "수집", myth5: "수집", heart3: "수집", rich10: "수집", deepheart3: "수집",
     set_path: "수집", set_bulwark: "수집", set_covenant: "수집",
     bug10: "전투 · 도구", golem1: "전투 · 도구", dyn10: "전투 · 도구", combo20: "전투 · 도구",
     first_sale: "경제 · 기록", gold10k: "경제 · 기록", gold50k: "경제 · 기록", trip_best: "경제 · 기록",
-    abyss2: "심연", abyss3: "심연", abyss5: "심연", abyss7: "심연", abyss8: "심연", abyss9: "심연", abyss10: "심연",
+    abyss2: "심연", abyss3: "심연", abyss5: "심연", abyss7: "심연", abyss8: "심연", abyss9: "심연", abyss10: "심연", abyss11: "심연", abyss12: "심연", bottom_return: "심연",
     contract_hard: "심연", contract_deep: "심연"
   };
   D.ACHIEVEMENTS.forEach(a => { a.cat = ACH_CAT[a.id] || "탐험"; });
