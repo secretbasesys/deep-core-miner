@@ -31,6 +31,7 @@ window.DCM = window.DCM || {};
     relicsOwned: {},
     combo: { n: 0, t: 0, mult: 1, best: 1, bestN: 0 },
     coreCracks: 0, coreFx: 0, coreFxT: 0,
+    abyssBest: 0, abyssLayer: null, relicFx: null, vents: [],
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
     moveCd: 0, fallCd: 0,
@@ -47,16 +48,17 @@ window.DCM = window.DCM || {};
 
   D.statsFor = function () {
     const lv = S.upgrades;
+    const B = D.upBase;
     return {
-      maxFuel: [120, 160, 205, 260, 320][lv.fuel - 1],
-      maxCargo: [8, 12, 16, 22, 28][lv.cargo - 1],
-      maxHp: [100, 125, 155, 190, 230][lv.hull - 1] + (D.hasRelic("hull") ? 30 : 0),
-      drill: (1 + 0.28 * (lv.drill - 1)) * (D.hasRelic("drill") ? 1.12 : 1),
+      maxFuel: B.fuel(lv.fuel),
+      maxCargo: B.cargo(lv.cargo),
+      maxHp: B.hull(lv.hull) + (D.hasRelic("hull") ? 30 : 0),
+      drill: B.drill(lv.drill) * (D.hasRelic("drill") ? 1.12 : 1),
       drillLvl: lv.drill,
-      speed: 0.135 - 0.012 * (lv.jet - 1),
+      speed: B.jet(lv.jet),
       fuelSave: (0.92 ** (lv.jet - 1)) * (D.hasRelic("fuel") ? 0.88 : 1),
-      sonar: [6, 8, 10, 12, 15][lv.util - 1] + (S.mods.sonar || 0) + (D.hasRelic("sonar") ? 3 : 0),
-      dynMax: [2, 3, 4, 5, 6][lv.util - 1],
+      sonar: B.sonar(lv.util) + (S.mods.sonar || 0) + (D.hasRelic("sonar") ? 3 : 0),
+      dynMax: B.dyn(lv.util),
       valueBonus: D.hasRelic("value") ? 1.15 : 1,
       magnet: D.hasRelic("magnet") ? 1.6 : 0
     };
@@ -69,7 +71,7 @@ window.DCM = window.DCM || {};
         unlocked: S.unlocked, best: S.best, totals: S.totals,
         bugsKilled: S.bugsKilled, dynUsed: S.dynUsed, relics: S.relics,
         codex: S.codex, ach: S.ach, endless: S.endless, endingShown: S.endingShown,
-        relicsOwned: S.relicsOwned,
+        relicsOwned: S.relicsOwned, abyssBest: S.abyssBest || 0,
         muted: D.audio.isMuted(), music: D.audio.isMusicOn()
       }));
     } catch (e) {}
@@ -91,6 +93,7 @@ window.DCM = window.DCM || {};
       S.codex = m.codex || { ore: {}, hazard: {}, biome: {} };
       S.ach = m.ach || {};
       S.relicsOwned = m.relicsOwned || {};
+      S.abyssBest = m.abyssBest || 0;
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;
       if (m.muted) D.audio.setMute(true);
@@ -201,6 +204,7 @@ window.DCM = window.DCM || {};
     S.bugsKilled = 0; S.relics = 0; S.noHitTrip = true;
     S.combo = { n: 0, t: 0, mult: 1, best: 1, bestN: 0 };
     S.coreCracks = 0; S.coreFx = 0; S.coreFxT = 0; S._coreEndingShown = false;
+    S.relicFx = null; S.vents = []; S.abyssLayer = null; S._lastGrade = null;
     S.endingShown = false;
     S.screen = "game";
     S.lastSell = 0;
@@ -244,6 +248,10 @@ window.DCM = window.DCM || {};
       S.parts = []; S.falls = []; S.damage = {}; S.armed = {};
       S.sonar = { t: 0, radius: 0 };
       S.bugs = []; S.golems = [];
+      S.relicFx = null;
+      scanVents();
+      S.abyssChunkIdx = Math.floor((S.pod.y - D.BASE_H) / D.ABYSS_CHUNK);
+      S.abyssLayer = S.abyssChunkIdx >= 0 ? D.ABYSS_LAYERS[S.abyssChunkIdx % D.ABYSS_LAYERS.length] : null;
       spawnEnemies();
       S.screen = "game";
       S.depth = Math.round(D.depthOfRow(S.pod.y));
@@ -376,6 +384,8 @@ window.DCM = window.DCM || {};
     else if (k === K.VAULT) hard = 2.4;
     else if (k === K.CORE) hard = 2.4;
     else if (k === K.RUBBLE) hard = 1.6;
+    else if (k === K.SAND) hard = 0.7;
+    else if (k === K.VENT) hard = 1.5;
     const b = D.biomeAt(D.depthOfRow(tr));
     const bIdx = D.BIOMES.indexOf(b);
     hard *= [1, 1.16, 1.3, 1.48, 1.62, 1.9][bIdx] || 1;
@@ -433,6 +443,35 @@ window.DCM = window.DCM || {};
       D.audio.hurt();
       return;
     }
+    if (k === K.SAND) {
+      // 함몰 모래 — 파는 순간 위쪽 모래가 무너져 내립니다.
+      setTile(tc, tr, K.EMPTY);
+      S.codex.hazard.sand = true;
+      let n = 0;
+      for (let up = 1; up <= 4; up++) {
+        if (tileAt(tc, tr - up) !== K.SAND) break;
+        setTile(tc, tr - up, K.EMPTY);
+        S.falls.push({ c: tc, r: tr - up, y: tr - up, vy: 0, sand: true });
+        n++;
+      }
+      burst(tc, tr, 10 + n * 4, "#b89a6e", "smoke", 2.2);
+      if (n) floatText(tc, tr - 1, "함몰!", "#ffcf6b", 15);
+      S.shake = Math.max(S.shake, 3 + n);
+      D.audio.breakRock();
+      moveTo(tc, tr);
+      S.moveCd = Math.max(S.moveCd, 0.05);
+      updateDepth();
+      return;
+    }
+    if (k === K.VENT) {
+      // 분출구를 뚫으면 바로 터집니다.
+      setTile(tc, tr, K.EMPTY);
+      S.codex.hazard.vent = true;
+      ventErupt(tc, tr, true);
+      S.fuel = Math.max(0, S.fuel - fuelCost(0.45));
+      S.moveCd = Math.max(S.moveCd, 0.7);
+      return;
+    }
     if (k === K.CORE) {
       coreHit(tc, tr);
       return;
@@ -447,6 +486,13 @@ window.DCM = window.DCM || {};
       armRock(tc, above);
     }
     setTile(tc, tr, K.EMPTY);
+    // 느슨한 모래는 받치는 게 없으면 무너져 내립니다 — 옆으로 파고들면 머리 위가 쏟아집니다.
+    if (tileAt(tc, tr - 1) === K.SAND) {
+      setTile(tc, tr - 1, K.EMPTY);
+      S.falls.push({ c: tc, r: tr - 1, y: tr - 1, vy: 0, sand: true });
+      S.codex.hazard.sand = true;
+      S.shake = Math.max(S.shake, 3);
+    }
     burst(tc, tr, k === K.ROCK ? 9 : 6, k === K.ROCK ? "#aab6bb" : "#b48a58", "spark", 2.2);
     D.audio.breakRock();
     if (S.mods.rocks && Math.random() < 0.12 * S.mods.rocks) {
@@ -485,7 +531,7 @@ window.DCM = window.DCM || {};
     if (D.ui && D.ui.syncCombo) D.ui.syncCombo();
   }
 
-  function awakenRelic(type) {
+  function awakenRelic(type, tc, tr) {
     if (!type || S.relicsOwned[type.id]) return false;
     S.relicsOwned[type.id] = true;
     const st = D.statsFor();
@@ -497,8 +543,26 @@ window.DCM = window.DCM || {};
     if (type.id === "beacon") { S.beaconMax = 2; S.beacons = Math.min(2, (S.beacons || 0) + 1); }
     if (type.id === "fuel") { S.maxFuel = Math.round(D.statsFor().maxFuel * (S.mods.fuel || 1)); S.fuel = S.maxFuel; }
     if (D.relicCount() >= D.RELICS.length && !S.ach.relic_all) { S.ach.relic_all = true; D.ui.achieve("relic_all"); }
+    // 각성 연출 — 빛 기둥·룬 흡수·전용 SFX·배너
+    S.relicFx = {
+      id: type.id, color: type.color, name: type.name, t: 1.9, dur: 1.9,
+      x: tc === undefined ? S.pod.x + 0.5 : tc + 0.5,
+      y: tr === undefined ? S.pod.y + 0.5 : tr + 0.5
+    };
+    for (let i = 0; i < 22; i++) {
+      const a = Math.random() * Math.PI * 2, rr = 1 + Math.random() * 2.4;
+      addPart({
+        t: "rune", x: (tc === undefined ? S.pod.x + 0.5 : tc + 0.5) + Math.cos(a) * rr,
+        y: (tr === undefined ? S.pod.y + 0.5 : tr + 0.5) + Math.sin(a) * rr * 0.6,
+        vx: 0, vy: -0.4 - Math.random(), color: type.color, size: 2 + Math.random() * 2,
+        life: 0.9 + Math.random() * 0.7, max: 1.6, ang: Math.random() * Math.PI
+      });
+    }
+    D.audio.relicAwaken(type.id);
+    S.shake = Math.max(S.shake, 10);
+    S.hitstop = Math.max(S.hitstop || 0, 0.09);
     toast("유물 각성 — " + type.name + " · " + type.desc, "good");
-    D.audio.relic();
+    if (D.ui && D.ui.relicBanner) D.ui.relicBanner(type, D.relicAwakenLine[type.id] || "");
     D.saveMeta();
     if (D.ui && D.ui.syncAll) D.ui.syncAll();
     return true;
@@ -554,7 +618,7 @@ window.DCM = window.DCM || {};
     S.pod.magnet = Math.max(S.pod.magnet || 0, 1);
     if (vault) {
       const type = D.RELICS[(S.grid.v[tr * S.grid.w + tc] || 0) % D.RELICS.length];
-      awakenRelic(type);
+      awakenRelic(type, tc, tr);
     }
     D.ui.syncHud();
     // 자석 인장 — 주변 광맥을 함께 빨아들입니다.
@@ -613,6 +677,15 @@ window.DCM = window.DCM || {};
     if (S.pod.y > D.SKY + 1) {
       const b = D.biomeAt(d);
       S.codex.biome[b.id] = true;
+    }
+    // 심연 기록·등급
+    if (d >= D.CORE_DEPTH) {
+      if (d > (S.abyssBest || 0)) { S.abyssBest = d; D.saveMeta(); }
+      const gr = D.abyssGrade(d);
+      if (S._gradeTag !== gr.tag) {
+        S._gradeTag = gr.tag;
+        if (d > D.CORE_DEPTH + 2) { toast("심연 " + gr.tag + " · " + gr.name + " — " + d + "m", "good"); D.audio.warn(); }
+      }
     }
     if (d < S.deepest) { /* descending back */ }
     D.ui.syncHud();
@@ -798,42 +871,92 @@ window.DCM = window.DCM || {};
     }
   }
 
+  // 심연 진입 보장 — 코어를 깬 직후 바로 첫 구간을 열어 둡니다.
+  D.ensureAbyss = function () {
+    if (!S.grid) return;
+    S.endless = true;
+    let guard = 0;
+    while (S.pod.y > S.grid.h - 30 && guard++ < 30) extendGrid();
+  };
+
   function extendGrid() {
-    const add = 60;
+    const add = D.ABYSS_CHUNK;
     const W = S.grid.w, H = S.grid.h;
     const nk = new Uint8Array(W * (H + add));
     const no = new Uint8Array(W * (H + add)).fill(255);
     const nv = new Uint8Array(W * (H + add));
     nk.set(S.grid.k); no.set(S.grid.o); nv.set(S.grid.v);
-    const rnd = D.rng((S.grid.seed ^ (H * 7919)) >>> 0);
-    for (let r = H; r < H + add; r++) {
-      for (let c = 0; c < W; c++) {
-        const i = r * W + c;
-        let k = K.DIRT;
-        if (c < 2 || c >= W - 2) k = K.BEDROCK;
-        else if (r === H + add - 1) k = K.BEDROCK;
-        else {
-          const rr = rnd();
-          if (rr < 0.1) k = K.EMPTY;
-          else if (rr < 0.2) k = K.ROCK;
-          else if (rr < 0.24) k = K.LAVA;
-          else if (rr < 0.27) k = K.GAS;
-          else if (rr < 0.31) k = K.UNSTABLE;
-        }
-        nk[i] = k;
-        nv[i] = (rnd() * 4) | 0;
-        if (k === K.DIRT || k === K.ROCK) {
-          if (rnd() < 0.1) {
-            const deep = H + add - r;
-            const oi = deep < 20 ? 8 : 9;
-            nk[i] = K.ORE; no[i] = oi;
-          }
+    const g2 = { w: W, h: H + add, k: nk, o: no, v: nv, liftCol: (S.grid.liftCol || []).slice() };
+    const chunkIdx = Math.max(0, Math.round((H - D.BASE_H) / add));
+    const rnd = D.rng((S.grid.seed ^ ((H + 1) * 7919)) >>> 0);
+    const res = D.makeAbyssChunk(g2, rnd, H, chunkIdx);
+    S.grid.k = nk; S.grid.o = no; S.grid.v = nv; S.grid.h = H + add;
+    S.grid.liftCol = g2.liftCol;
+    S.abyssChunkIdx = chunkIdx;
+    S.abyssLayer = res.layer;
+
+    // 새 구간의 벌레·골렘·분출구
+    res.spawns.forEach(sp => {
+      if (sp.type === "bug") S.bugs.push({ x: sp.c, y: sp.r, hp: 4, max: 4, cd: 0, face: 1, home: { x: sp.c, y: sp.r }, abyss: true });
+    });
+    if (chunkIdx % 2 === 1) {
+      for (let tries = 0; tries < 40; tries++) {
+        const c = 4 + ((rnd() * (W - 8)) | 0);
+        const r = H + 4 + ((rnd() * (add - 8)) | 0);
+        if (S.grid.k[r * W + c] === K.EMPTY) {
+          S.golems.push({ x: c, y: r, hp: 11, max: 11, cd: 0, face: 1, abyss: true });
+          break;
         }
       }
     }
-    S.grid.k = nk; S.grid.o = no; S.grid.v = nv; S.grid.h = H + add;
-    toast("심연이 더 깊어집니다 — " + ((S.grid.h - D.SKY) * 5) + "m", "info");
+    for (let r = H; r < H + add; r++) {
+      for (let c = 0; c < W; c++) {
+        if (S.grid.k[r * W + c] === K.VENT) {
+          S.vents.push({ c: c, r: r, t: 1.2 + ((c * 7 + r) % 10) * 0.42, ph: ((c * 13 + r) % 5) / 5 });
+        }
+      }
+    }
+    const depth = D.depthOfRow(H);
+    toast("심연 " + (chunkIdx + 1) + "구간 — " + res.layer.name + " · " + depth + "m부터", "info");
+    if (D.ui && D.ui.rebuildRail) D.ui.rebuildRail();
+    D.audio.warn();
   }
+
+  function scanVents() {
+    S.vents = [];
+    if (!S.grid) return;
+    const W = S.grid.w;
+    for (let r = 0; r < S.grid.h; r++) {
+      for (let c = 0; c < W; c++) {
+        if (S.grid.k[r * W + c] === K.VENT) {
+          S.vents.push({ c: c, r: r, t: 1.2 + ((c * 7 + r) % 10) * 0.42, ph: ((c * 13 + r) % 5) / 5 });
+        }
+      }
+    }
+  }
+  D.scanVents = scanVents;
+
+  // 용암 분출구 — 경고 뒤 불기둥, 위 3칸 안에 피해.
+  function ventErupt(c, r, forced) {
+    S.codex.hazard.vent = true;
+    const ts = D.render.ts();
+    for (let i = 1; i <= 3; i++) {
+      if (tileAt(c, r - i) !== K.EMPTY) break;
+      for (let k = 0; k < 5; k++) {
+        addPart({
+          t: "spark", x: c + 0.5 + (Math.random() - 0.5) * 0.5, y: r - i + 0.8,
+          vx: (Math.random() - 0.5) * 1.2, vy: -(2 + Math.random() * 2.4),
+          color: i === 1 ? "#ffd08a" : "#ff7a2a", size: 2 + Math.random() * 2,
+          life: 0.4 + Math.random() * 0.4, max: 0.8
+        });
+      }
+    }
+    addPart({ t: "ring", x: c + 0.5, y: r + 0.5, size: ts * 2.4, color: "#ff9a4a", life: 0.45, max: 0.45, vx: 0, vy: 0 });
+    D.audio.lava();
+    S.shake = Math.max(S.shake, forced ? 10 : 6);
+    if (S.pod && S.pod.x === c && S.pod.y >= r - 3 && S.pod.y <= r) damage(forced ? 10 : 12, "용암 분출");
+  }
+  D.ventErupt = ventErupt;
 
   // ── 소나/폭약/귀환 ───────────────────────────────────
   D.sonar = function () {
@@ -1116,18 +1239,52 @@ window.DCM = window.DCM || {};
       }
     }
     S.falls.forEach(f => {
-      f.vy += dt * 22;
+      f.vy += dt * (f.sand ? 15 : 22);
       f.y += f.vy * dt;
       const below = Math.floor(f.y + 1);
       if (below >= S.grid.h || tileAt(f.c, below) !== K.EMPTY) {
         f.done = true;
-        if (tileAt(f.c, below) !== K.BEDROCK) setTile(f.c, below, K.RUBBLE);
-        if (Math.abs(S.pod.x - f.c) <= 0 && Math.abs(S.pod.y - below) <= 1) damage(14, "낙석");
-        burst(f.c, below, 8, "#9a8a7a", "spark", 2);
-        S.shake = Math.max(S.shake, 6);
+        const podThere = (f.c === S.pod.x && below === S.pod.y);
+        if (!podThere && tileAt(f.c, below) !== K.BEDROCK) setTile(f.c, below, f.sand ? K.SAND : K.RUBBLE);
+        if (Math.abs(S.pod.x - f.c) <= 0 && Math.abs(S.pod.y - below) <= 1) damage(f.sand ? 6 : 14, f.sand ? "모래 함몰" : "낙석");
+        burst(f.c, below, f.sand ? 10 : 8, f.sand ? "#c9a56e" : "#9a8a7a", f.sand ? "smoke" : "spark", 2);
+        S.shake = Math.max(S.shake, f.sand ? 4 : 6);
       }
     });
     S.falls = S.falls.filter(f => !f.done);
+
+    // 용암 분출구 — 가까이 있을 때만 타이머를 돌립니다.
+    if (S.vents && S.vents.length) {
+      for (let i = 0; i < S.vents.length; i++) {
+        const v = S.vents[i];
+        if (Math.abs(v.r - S.pod.y) > 16) { if (v.t < 1.4) v.t = 1.4; continue; }
+        v.t -= dt;
+        if (v.t <= 0) {
+          v.t = 4 + (v.ph || 0) * 2.2;
+          ventErupt(v.c, v.r, false);
+        }
+      }
+    }
+
+    // 유물 상시 연출 — 연료 정제기의 배기, 풍요의 눈 금가루
+    if (S.pod) {
+      S.relicAmbT = (S.relicAmbT || 0) - dt;
+      if (S.relicAmbT <= 0) {
+        S.relicAmbT = 0.55;
+        if (D.hasRelic("fuel")) {
+          addPart({ t: "smoke", x: S.pod.x + 0.5, y: S.pod.y + 0.85, vx: (Math.random() - 0.5) * 0.4, vy: 0.55, color: "#8ff0cf", size: 1.6 + Math.random() * 1.4, life: 0.55, max: 0.8 });
+        }
+        if (D.hasRelic("value")) {
+          addPart({ t: "ember", x: S.pod.x + 0.2 + Math.random() * 0.6, y: S.pod.y + 0.6, vx: (Math.random() - 0.5) * 0.5, vy: 0.5 + Math.random() * 0.5, color: "#ffe08a", size: 1.4, life: 0.9, max: 1.1 });
+        }
+      }
+    }
+
+    // 유물 각성 연출 타이머
+    if (S.relicFx) {
+      S.relicFx.t -= dt;
+      if (S.relicFx.t <= 0) S.relicFx = null;
+    }
 
     // 폭약
     if (S.fuse) {
@@ -1207,6 +1364,11 @@ window.DCM = window.DCM || {};
         q.x = q.x + ((S.pod.x + 0.5) - q.x) * Math.min(1, dt * 14);
         q.y = q.y + ((S.pod.y + 0.5) - q.y) * Math.min(1, dt * 14);
         q.size = D.render.ts() * 0.5 * (1 - ease * 0.5);
+      } else if (q.t === "rune") {
+        // 각성 룬이 포드로 빨려듭니다
+        q.x += ((S.pod.x + 0.5) - q.x) * Math.min(1, dt * 1.9);
+        q.y += ((S.pod.y + 0.5) - q.y) * Math.min(1, dt * 1.9);
+        q.ang = (q.ang || 0) + dt * 2.4;
       } else if (q.t === "ring") {
         // 크기만
       } else if (q.t === "text") {

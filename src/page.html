@@ -13,6 +13,12 @@
 <div id="app">
   <canvas id="cv" aria-label="광산 화면"></canvas>
 
+  <div class="relic-banner hidden" id="relicBanner" aria-live="polite">
+    <span class="rb-kicker">RELIC AWAKENED</span>
+    <b class="rb-name">유물</b>
+    <p class="rb-line"></p>
+  </div>
+
   <div id="hud" class="hidden">
     <div class="hud-top">
       <div class="gauges">
@@ -87,7 +93,7 @@
         <b>이동</b>
         <p>화면에서 포드 기준 <span>상·하·좌·우</span>를 터치해 누르고 있으면 그 방향으로 이동·굴착합니다. <span>데스크톱</span>은 WASD·방향키, <span>Space</span> 폭약, <span>E</span> 소나, <span>R</span> 귀환.</p>
         <b>목표</b>
-        <p>광물을 캐 <span>지상(0m)</span>으로 돌아오면 자동으로 정산됩니다. 500m 아래 태양의 심장을 찾으세요.</p>
+        <p>광물을 캐 <span>지상(0m)</span>으로 돌아오면 자동으로 정산됩니다. 500m 아래 태양의 심장을 찾으세요. 코어를 깨면 <span>심연</span>이 열리고, 함몰 모래·수정 벌레·용암 분출이 기다립니다.</p>
         <button id="btnHintOk">알겠습니다</button>
       </div>
     </div>
@@ -116,6 +122,7 @@
           <i></i>
           <span>누적 <b id="totalGold">0</b> G</span>
         </div>
+        <div class="title-abyss" id="abyssMeta">심연 미개척 · 500m 코어를 깨면 열립니다</div>
       </div>
     </div>
     <div class="title-foot">
@@ -210,6 +217,7 @@
         <div><b id="endDepth">500</b><span>최고 깊이</span></div>
         <div><b id="endGold">0</b><span>누적 골드</span></div>
         <div><b id="endRelic">0</b><span>유물</span></div>
+        <div><b id="endAbyss">500</b><span>심연 깊이</span></div>
       </div>
       <button class="btn brass big" id="btnEndless">심연으로 더 내려가기</button>
       <button class="btn line" id="btnEndingTitle">기지로 돌아가기</button>

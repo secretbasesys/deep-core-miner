@@ -86,6 +86,8 @@ window.DCM = window.DCM || {};
     el.shopBtn = $("#btnShop");
     el.tripChip = $("#tripChip");
     el.hint = $("#hintFirst");
+    el.rail = $(".depth-rail");
+    el.relicBanner = $("#relicBanner");
   }
 
   function buildRail() {
@@ -94,8 +96,9 @@ window.DCM = window.DCM || {};
       const h = (Math.min(b.to, 500) - b.from) / 500 * 100;
       return '<i style="height:' + h + '%;background:' + (b.id === "soil" ? "#6b4327" : b.id === "lime" ? "#46555e" : b.id === "amethyst" ? "#473a60" : b.id === "lava" ? "#3d2f31" : "#274845") + '"></i>';
     }).join("");
-    el.railMarks.innerHTML = D.LIFTS.map(l => '<u style="bottom:' + (l.depth / 500 * 100) + '%"></u>').join("");
+    el.railMarks.innerHTML = D.LIFTS.filter(l => l.depth <= D.CORE_DEPTH).map(l => '<u style="bottom:' + Math.min(100, l.depth / 500 * 100) + '%"></u>').join("");
   }
+  UI.rebuildRail = buildRail;
 
   function applyTitleArt() {
     const wide = window.innerWidth >= 900 && UI.keys && UI.keys.key_wide;
@@ -133,6 +136,15 @@ window.DCM = window.DCM || {};
   function refreshTitle() {
     $("#bestDepth").textContent = (S.best || 0).toLocaleString("ko-KR");
     $("#totalGold").textContent = (S.totalGold || 0).toLocaleString("ko-KR");
+    const ab = $("#abyssMeta");
+    if (ab) {
+      if (S.abyssBest > D.CORE_DEPTH) {
+        const gr = D.abyssGrade(S.abyssBest);
+        ab.innerHTML = "심연 <b>" + S.abyssBest + "m</b> · " + gr.tag + " " + gr.name;
+      } else {
+        ab.textContent = "심연 미개척 · 500m 코어를 깨면 열립니다";
+      }
+    }
     $("#btnResume").hidden = !D.hasSavedRun();
     $("#verLabel").textContent = "v" + D.VER;
   }
@@ -171,25 +183,24 @@ window.DCM = window.DCM || {};
       b.addEventListener("pointerleave", up);
     });
 
-    // 화면 4분면 터치 이동
+    // 화면 4분면 터치 이동 — 누른 뒤 끌면 방향을 바꿀 수 있습니다.
     el.cv.addEventListener("pointerdown", e => {
       if (S.screen !== "game" || S.paused) return;
       D.audio.unlock();
       const r = el.cv.getBoundingClientRect();
       const px = e.clientX - r.left, py = e.clientY - r.top;
-      const ts = D.render.ts();
-      const podX = (S.pod.x + 0.5) * ts - S.cam.x;
-      const podY = (S.pod.y + 0.5) * ts - S.cam.y;
-      const dx = px - podX, dy = py - podY;
-      let dir;
-      if (Math.abs(dx) > Math.abs(dy)) dir = dx > 0 ? "right" : "left";
-      else dir = dy > 0 ? "down" : "up";
-      UI.heldDir = dir; UI.touchDir = dir;
       UI.touchId = e.pointerId;
+      UI.touchAnchor = { x: px, y: py };
+      touchDir(px, py, false);
+    });
+    el.cv.addEventListener("pointermove", e => {
+      if (UI.touchId !== e.pointerId) return;
+      const r = el.cv.getBoundingClientRect();
+      touchDir(e.clientX - r.left, e.clientY - r.top, true);
     });
     const clearTouch = e => {
       if (UI.touchId === e.pointerId) {
-        UI.touchId = null; UI.touchDir = null;
+        UI.touchId = null; UI.touchDir = null; UI.touchAnchor = null;
         if (!UI.padDir) UI.heldDir = null;
       }
     };
@@ -278,15 +289,31 @@ window.DCM = window.DCM || {};
     });
 
     // 엔딩
-    $("#btnEndless").onclick = () => { D.audio.click(); S.screen = "game"; S.paused = false; UI.showScreen("game"); D.audio.bgm("cave"); toast("심연 모드 — 끝없이 내려가세요", "good"); };
+    $("#btnEndless").onclick = () => { D.audio.click(); S.screen = "game"; S.paused = false; D.ensureAbyss(); UI.showScreen("game"); D.audio.bgm("cave"); toast("심연이 열렸습니다 — 아래로 내려가세요", "good"); };
     $("#btnEndingTitle").onclick = () => { D.audio.click(); S.screen = "title"; D.clearSavedRun(); refreshTitle(); UI.showScreen("title"); };
 
     // 오늘의 시련
     $("#btnDailyStart").onclick = () => { D.audio.unlock(); D.audio.click(); startNew(true); };
   }
 
-  function pauseMenu(on) {
-    S.paused = on;
+  // 터치 방향 — 처음 누른 지점 기준으로 끌면 방향이 바뀝니다(가상 조이스틱).
+  function touchDir(px, py, moving) {
+    const ts = D.render.ts();
+    let dx, dy;
+    if (moving && UI.touchAnchor) {
+      dx = px - UI.touchAnchor.x; dy = py - UI.touchAnchor.y;
+      if (Math.abs(dx) + Math.abs(dy) < 16) return;
+    } else {
+      const podX = (S.pod.x + 0.5) * ts - S.cam.x;
+      const podY = (S.pod.y + 0.5) * ts - S.cam.y;
+      dx = px - podX; dy = py - podY;
+      if (Math.abs(dx) + Math.abs(dy) < 9) return;
+    }
+    const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+    UI.heldDir = dir; UI.touchDir = dir;
+  }
+
+  function pauseMenu(on) {    S.paused = on;
     if (on) { D.saveRun(); $("#pauseDepth").textContent = "현재 " + Math.round(D.depthOfRow(S.pod.y)) + "m · 최고 " + S.best + "m"; UI.showScreen("pause"); }
     else UI.showScreen("game");
   }
@@ -326,7 +353,9 @@ window.DCM = window.DCM || {};
     const d = D.podDepth();
     S.depth = d;
     el.depth.textContent = Math.round(d);
-    el.biome.textContent = D.biomeAt(d).name;
+    const abyss = d > D.CORE_DEPTH;
+    el.biome.textContent = abyss ? "심연 " + D.abyssGrade(d).tag + " · " + (S.abyssLayer ? S.abyssLayer.name : "깊은 어둠") : D.biomeAt(d).name;
+    if (el.rail) el.rail.classList.toggle("abyss", abyss);
     el.railPod.style.top = Math.max(0, Math.min(100, d / 500 * 100)) + "%";
     el.cargoNum.textContent = S.cargo.length + "/" + st.maxCargo;
     let val = 0;
@@ -354,6 +383,7 @@ window.DCM = window.DCM || {};
       if (surf) txt = S.sellQueue ? "광물 정산 중…" : "지상 기지 · 아래로 파고들어 광물을 캐세요";
       else if (full) txt = "가방이 가득 찼습니다 — 지상으로 귀환하세요";
       else if (S.fuel / S.maxFuel < 0.25) txt = "연료가 얼마 남지 않았습니다 — 귀환을 준비하세요";
+      else if (d > D.CORE_DEPTH) txt = "심연 " + D.abyssGrade(d).tag + " · " + (S.abyssLayer ? S.abyssLayer.name : "깊은 어둠");
       el.objective.textContent = txt;
       el.objective.classList.toggle("gone", !txt || (!surf && !full && S.time > 26));
     }
@@ -428,17 +458,28 @@ window.DCM = window.DCM || {};
       const cost = maxed ? 0 : u.cost[lvl - 1];
       const can = !maxed && S.gold >= cost;
       const pips = u.levels.map((_, i) => '<i class="' + (i < lvl ? "on" : "") + '"></i>').join("");
+      const nowTxt = D.upNowText(u.id);
+      const nextTxt = maxed ? "" : D.upNoteText(u.id, lvl + 1);
       return '<div class="up-card ' + (maxed ? "max" : "") + '">' +
         '<span class="up-ico">' + ICONS[u.icon] + '</span>' +
         '<div class="up-main">' +
           '<div class="up-name">' + u.name + '</div>' +
           '<div class="up-pips">' + pips + '</div>' +
-          '<div class="up-eff">' + (maxed ? u.levels[lvl - 1].note + " · 최대" : u.levels[lvl].note) + '</div>' +
+          '<div class="up-eff"><em>지금</em> ' + nowTxt +
+            (maxed ? ' <span class="maxed-tag">최대</span>' : ' <span class="to">→</span> ' + nextTxt) + '</div>' +
         '</div>' +
         '<div class="up-buy">' + (maxed ? '<span class="maxed">최대</span>' :
           '<button data-up="' + u.id + '" ' + (can ? "" : "disabled") + '><span class="coin" style="width:11px;height:11px"></span><span class="cost">' + cost.toLocaleString("ko-KR") + '</span></button>') +
         '</div></div>';
     }).join("");
+    // 각성한 유물 — 지금 내 수치
+    const ownedRelics = D.RELICS.filter(r => S.relicsOwned && S.relicsOwned[r.id]);
+    box.innerHTML += '<div class="relic-strip">' +
+      '<div class="rs-head">각성한 유물 <b>' + ownedRelics.length + ' / ' + D.RELICS.length + '</b><span>지금 내 수치</span></div>' +
+      (ownedRelics.length ? ownedRelics.map(r =>
+        '<div class="rs-row"><i style="background:' + r.color + '"></i><b>' + r.name + '</b><span>' + (D.relicNow(r.id) || "") + '</span></div>'
+      ).join("") : '<div class="rs-empty">유물 금고를 열면 그 힘이 영구히 각성합니다 — 고대 코어층 415m 아래</div>') +
+      '</div>';
     const lines = ["“연료는 공짜일세. 장비는 안 그렇지.”", "“드릴이 울면 광맥이 가까운 거야.”", "“깊이 들어갈수록 한 번 더 생각하게 되지.”", "“승강구를 찾으면 목숨이 하나 늘어나는 셈이야.”"];
     $("#shopLine").textContent = pickShopLine(lines);
     const rn = $("#shopRelicNote");
@@ -479,7 +520,7 @@ window.DCM = window.DCM || {};
         return '<div class="cx-card ' + (got ? "" : "locked") + '">' +
           '<span class="cx-art"><canvas width="40" height="40" data-gem="' + o.id + '"></canvas></span>' +
           '<div><div class="cx-name">' + (got ? o.name : "???") + '</div>' +
-          '<div class="cx-desc">' + (got ? o.from + "~" + o.to + "m" : "아직 캐지 못했습니다") + '</div>' +
+          '<div class="cx-desc">' + (got ? (o.abyss ? "500m 이하 심연" : o.from + "~" + o.to + "m") : "아직 캐지 못했습니다") + '</div>' +
           '<div class="cx-val">' + (got ? o.value.toLocaleString("ko-KR") + " G" : "") + '</div></div></div>';
       }).join("") + '</div>';
       box.querySelectorAll("canvas[data-gem]").forEach(cv => {
@@ -498,7 +539,8 @@ window.DCM = window.DCM || {};
           '<span class="cx-art relic" style="border-color:' + (got ? r.color : "#26464e") + '">' +
           '<i style="background:' + (got ? r.color : "#26464e") + '"></i></span>' +
           '<div><div class="cx-name">' + (got ? r.name : "???") + '</div>' +
-          '<div class="cx-desc">' + (got ? r.desc : "고대 코어층의 유물 금고에서 발견할 수 있습니다") + '</div></div></div>';
+          '<div class="cx-desc">' + (got ? r.desc : "고대 코어층의 유물 금고에서 발견할 수 있습니다") + '</div>' +
+          (got ? '<div class="cx-now">' + (D.relicNow(r.id) || "") + '</div>' : '') + '</div></div>';
       }).join("") + '</div>';
     } else if (tab === "hazard") {
       box.innerHTML = '<div class="cx-grid">' + D.CODEX_HAZARD.map(h => {
@@ -592,7 +634,26 @@ window.DCM = window.DCM || {};
     $("#endDepth").textContent = (S.best || 500) + "m";
     $("#endGold").textContent = (S.totalGold || 0).toLocaleString("ko-KR");
     $("#endRelic").textContent = S.relics || 0;
+    const ab = $("#endAbyss");
+    if (ab) ab.textContent = (S.abyssBest || 500) + "m";
     UI.showScreen("ending");
+  };
+
+  // 유물 각성 배너 — 화면 중앙 금빛 카드
+  UI.relicBanner = function (type, line) {
+    const b = el.relicBanner;
+    if (!b) return;
+    b.style.setProperty("--rc", type.color);
+    const n = b.querySelector(".rb-name");
+    const l = b.querySelector(".rb-line");
+    if (n) n.textContent = type.name;
+    if (l) l.textContent = line || type.desc;
+    b.classList.remove("hidden");
+    b.classList.remove("show");
+    void b.offsetWidth;
+    b.classList.add("show");
+    clearTimeout(UI._rbT);
+    UI._rbT = setTimeout(() => { b.classList.remove("show"); b.classList.add("hidden"); }, 2700);
   };
 
   // ── 루프 ─────────────────────────────────────────────

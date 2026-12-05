@@ -157,14 +157,14 @@ b,strong{font-weight:700}
 .ico-shop:before{content:"";position:absolute;left:-2px;right:-2px;top:-6px;height:8px;background:#3a2408;clip-path:polygon(50% 0,100% 100%,0 100%)}
 
 /* 방향 패드 */
-.pad{position:absolute;left:calc(12px + var(--safe-l));bottom:calc(14px + var(--safe-b));width:132px;height:132px;pointer-events:auto}
-.pad-core{position:absolute;left:44px;top:44px;width:44px;height:44px;border-radius:50%;
+.pad{position:absolute;left:calc(12px + var(--safe-l));bottom:calc(16px + var(--safe-b));width:152px;height:152px;pointer-events:auto;touch-action:none}
+.pad-core{position:absolute;left:52px;top:52px;width:48px;height:48px;border-radius:50%;
   background:radial-gradient(#2b4a50,#122529);border:2px solid #0a1517;box-shadow:inset 0 0 0 1px #3a6068}
-.pad-btn{position:absolute;width:44px;height:44px;font-size:12px;color:#e8dcc0;
-  background:linear-gradient(#22404a,#12262c);border:2px solid #081113;border-radius:7px;
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 3px 0 #071012;display:flex;align-items:center;justify-content:center}
+.pad-btn{position:absolute;width:48px;height:48px;font-size:15px;color:#e8dcc0;
+  background:linear-gradient(#22404a,#12262c);border:2px solid #081113;border-radius:9px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 3px 0 #071012;display:flex;align-items:center;justify-content:center;touch-action:none}
 .pad-btn:active,.pad-btn.on{background:linear-gradient(#3d6a72,#1c3d45);transform:translateY(2px);box-shadow:inset 0 0 0 1px #7fd8c0}
-.pad-btn.up{left:44px;top:0}.pad-btn.left{left:0;top:44px}.pad-btn.right{left:88px;top:44px}.pad-btn.down{left:44px;top:88px}
+.pad-btn.up{left:52px;top:0}.pad-btn.left{left:0;top:52px}.pad-btn.right{left:104px;top:52px}.pad-btn.down{left:52px;top:104px}
 
 /* 액션 버튼 */
 .actions{position:absolute;right:calc(12px + var(--safe-r));bottom:calc(14px + var(--safe-b));display:flex;align-items:flex-end;gap:7px;pointer-events:auto}
@@ -221,8 +221,9 @@ b,strong{font-weight:700}
 
 /* 상점 */
 .shop-body{padding:12px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shop-body>*{min-width:0}
 .up-card{display:flex;align-items:center;gap:10px;padding:10px;background:linear-gradient(#14303a,#0e2229);
-  border:1px solid #24464d;border-radius:4px;position:relative}
+  border:1px solid #24464d;border-radius:4px;position:relative;min-width:0;overflow:hidden}
 .up-card.max{opacity:.72}
 .up-ico{width:40px;height:40px;flex:0 0 40px;background:#0a1b1f;border:1px solid #2c5057;border-radius:4px;display:flex;align-items:center;justify-content:center}
 .up-ico svg{width:30px;height:30px}
@@ -232,6 +233,21 @@ b,strong{font-weight:700}
 .up-pips i{width:13px;height:6px;background:#1d3a40;border:1px solid #2e555c;border-radius:1px}
 .up-pips i.on{background:linear-gradient(#ffd873,#d1963a);border-color:#6b4416}
 .up-eff{font-size:10px;color:#a7c6bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-eff em{font-style:normal;color:#8ff0cf}
+.up-eff .to{color:#ffd76a}
+.up-eff .maxed-tag{color:#8fd6c4}
+
+/* 각성한 유물 스트립 */
+.relic-strip{grid-column:1/-1;margin-top:2px;padding:10px 12px;border-radius:4px;min-width:0;
+  background:linear-gradient(#122a26,#0b1c1c);border:1px solid #2a5050}
+.relic-strip .rs-head{display:flex;align-items:center;gap:8px;font-size:12px;color:#ffe3a8;margin-bottom:6px}
+.relic-strip .rs-head b{color:#ffd06b}
+.relic-strip .rs-head span{margin-left:auto;font-size:10px;color:#8faeaa}
+.rs-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed #234444;font-size:11px;min-width:0}
+.rs-row i{width:9px;height:9px;flex:0 0 9px;transform:rotate(45deg);border-radius:1px;box-shadow:0 0 8px rgba(255,214,107,.4)}
+.rs-row b{color:#e8dcc0;font-weight:400;flex:0 0 86px}
+.rs-row span{color:#8ff0cf;font-size:11px;min-width:0}
+.rs-empty{font-size:11px;color:#8faeaa;padding:2px 0}
 .up-buy{flex:0 0 auto;text-align:right}
 .up-buy button{display:flex;align-items:center;gap:4px;padding:7px 9px;border-radius:3px;font-size:12px;
   background:linear-gradient(#ffcf7a,#df9c3c);color:#2a1a06;border:2px solid #0a1517;box-shadow:0 2px 0 #071012}
@@ -251,6 +267,7 @@ b,strong{font-weight:700}
 .cx-name{font-size:12px;color:#f2e2c2}
 .cx-desc{font-size:10px;color:#9dbab4;line-height:1.4;margin-top:2px}
 .cx-val{font-size:11px;color:#ffd76a;margin-top:2px}
+.cx-now{font-size:10px;color:#8ff0cf;margin-top:3px}
 .cx-wide{grid-column:1/-1}
 .cx-art.relic i{display:block;width:18px;height:18px;transform:rotate(45deg);border-radius:2px;
   box-shadow:0 0 10px rgba(255,214,107,.45),inset 0 0 0 2px rgba(0,0,0,.35)}
@@ -295,6 +312,7 @@ b,strong{font-weight:700}
 .ending-stats div{display:flex;flex-direction:column;gap:2px}
 .ending-stats b{font-size:20px;color:#ffe08a}
 .ending-stats span{font-size:10px;color:#b9a784}
+@media (max-width:520px){.ending-stats{gap:10px;padding:8px 10px}.ending-stats b{font-size:16px}}
 .ending-wrap .btn{width:min(320px,80vw)}
 
 /* 승강구 */
@@ -342,6 +360,27 @@ b,strong{font-weight:700}
 .title-meta{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;color:#cdb992;padding-top:2px}
 .title-meta b{color:#ffe08a}
 .title-meta i{width:1px;height:10px;background:#6b5a3c}
+.title-abyss{font-size:10px;color:#b48ce8;text-align:center;padding-top:3px;letter-spacing:.2px}
+.title-abyss b{color:#d9b6ff}
+
+/* 유물 각성 배너 */
+.relic-banner{position:absolute;left:50%;top:15%;transform:translate(-50%,-10px);z-index:18;pointer-events:none;text-align:center;
+  padding:11px 26px 13px;border-radius:6px;min-width:230px;max-width:88vw;
+  background:linear-gradient(rgba(30,23,8,.94),rgba(10,8,4,.97));
+  border:2px solid #0a1517;box-shadow:inset 0 0 0 1px var(--rc,#ffd06b),0 0 34px rgba(255,200,90,.3),0 16px 40px rgba(0,0,0,.5);
+  opacity:0;transition:opacity .22s ease,transform .34s cubic-bezier(.2,1.4,.4,1)}
+.relic-banner.show{opacity:1;transform:translate(-50%,0)}
+.relic-banner:before{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,220,140,.18),transparent 60%)}
+.rb-kicker{display:block;font-size:9px;letter-spacing:4px;color:#c9a15a}
+.rb-name{display:block;font-size:19px;color:#fff1c8;margin:3px 0 2px;text-shadow:0 2px 0 #4a2c08,0 0 18px var(--rc,#ffd06b)}
+.rb-line{display:block;margin:0;font-size:11px;color:#dcc9a4}
+@keyframes relicIn{0%{opacity:0;transform:translate(-50%,6px) scale(.9)}60%{opacity:1;transform:translate(-50%,0) scale(1.04)}100%{transform:translate(-50%,0) scale(1)}}
+.relic-banner.show{animation:relicIn .5s cubic-bezier(.2,1.5,.4,1) both}
+
+/* 심연 깊이 레일 */
+.depth-rail.abyss{background:rgba(24,10,34,.78);box-shadow:0 0 10px rgba(180,120,255,.35)}
+.depth-rail.abyss .rail-pod{background:#e6c4ff;box-shadow:0 0 10px #c79bff,0 0 3px #fff}
 .title-foot{position:absolute;left:0;right:0;bottom:calc(8px + var(--safe-b));display:flex;justify-content:space-between;
   padding:0 calc(16px + var(--safe-r)) 0 calc(16px + var(--safe-l));font-size:10px;color:#8d8269;z-index:3}
 .sound-toggle{cursor:pointer;text-decoration:underline dotted}
@@ -391,18 +430,24 @@ b,strong{font-weight:700}
   .depth-chip em{display:none}
   .gold-chip{padding:4px 6px;font-size:11px;gap:3px}
   .gold-chip b{font-size:13px}
-  .cargo-chip{font-size:11px;padding:5px 9px;bottom:calc(158px + var(--safe-b));gap:5px}
+  .cargo-chip{font-size:11px;padding:5px 9px;bottom:calc(178px + var(--safe-b));gap:5px}
   .cargo-slots i{width:4px;height:9px}
-  .trip-chip{bottom:calc(206px + var(--safe-b));max-width:calc(100vw - 26px);font-size:10px;padding:6px 10px;gap:6px;white-space:nowrap}
+  .trip-chip{bottom:calc(224px + var(--safe-b));max-width:calc(100vw - 26px);font-size:10px;padding:6px 10px;gap:6px;white-space:nowrap}
   .trip-chip b{font-size:13px}
   .trip-chip span{font-size:10px;overflow:hidden;text-overflow:ellipsis}
   .shop-body{grid-template-columns:1fr}
   .sheet-head h2{font-size:16px}
   .up-card{padding:8px}
-  .pad{width:124px;height:124px}
-  .pad-btn{width:41px;height:41px}
-  .pad-btn.up{left:41px}.pad-btn.left{top:41px}.pad-btn.right{left:82px;top:41px}.pad-btn.down{left:41px;top:82px}
-  .pad-core{left:41px;top:41px;width:41px;height:41px}
+  .up-eff{white-space:normal;line-height:1.35}
+  .up-buy button{padding:6px 7px}
+  .up-name{font-size:12px}
+  .relic-strip .rs-head{font-size:11px}
+}
+@media (max-width:374px){
+  .pad{width:140px;height:140px}
+  .pad-btn{width:45px;height:45px;font-size:14px}
+  .pad-btn.up{left:47.5px}.pad-btn.left{top:47.5px}.pad-btn.right{left:95px;top:47.5px}.pad-btn.down{left:47.5px;top:95px}
+  .pad-core{left:47.5px;top:47.5px;width:45px;height:45px}
   .act-btn{width:54px;height:54px}
 }
 
@@ -411,6 +456,12 @@ b,strong{font-weight:700}
 <body>
 <div id="app">
   <canvas id="cv" aria-label="광산 화면"></canvas>
+
+  <div class="relic-banner hidden" id="relicBanner" aria-live="polite">
+    <span class="rb-kicker">RELIC AWAKENED</span>
+    <b class="rb-name">유물</b>
+    <p class="rb-line"></p>
+  </div>
 
   <div id="hud" class="hidden">
     <div class="hud-top">
@@ -486,7 +537,7 @@ b,strong{font-weight:700}
         <b>이동</b>
         <p>화면에서 포드 기준 <span>상·하·좌·우</span>를 터치해 누르고 있으면 그 방향으로 이동·굴착합니다. <span>데스크톱</span>은 WASD·방향키, <span>Space</span> 폭약, <span>E</span> 소나, <span>R</span> 귀환.</p>
         <b>목표</b>
-        <p>광물을 캐 <span>지상(0m)</span>으로 돌아오면 자동으로 정산됩니다. 500m 아래 태양의 심장을 찾으세요.</p>
+        <p>광물을 캐 <span>지상(0m)</span>으로 돌아오면 자동으로 정산됩니다. 500m 아래 태양의 심장을 찾으세요. 코어를 깨면 <span>심연</span>이 열리고, 함몰 모래·수정 벌레·용암 분출이 기다립니다.</p>
         <button id="btnHintOk">알겠습니다</button>
       </div>
     </div>
@@ -515,6 +566,7 @@ b,strong{font-weight:700}
           <i></i>
           <span>누적 <b id="totalGold">0</b> G</span>
         </div>
+        <div class="title-abyss" id="abyssMeta">심연 미개척 · 500m 코어를 깨면 열립니다</div>
       </div>
     </div>
     <div class="title-foot">
@@ -609,6 +661,7 @@ b,strong{font-weight:700}
         <div><b id="endDepth">500</b><span>최고 깊이</span></div>
         <div><b id="endGold">0</b><span>누적 골드</span></div>
         <div><b id="endRelic">0</b><span>유물</span></div>
+        <div><b id="endAbyss">500</b><span>심연 깊이</span></div>
       </div>
       <button class="btn brass big" id="btnEndless">심연으로 더 내려가기</button>
       <button class="btn line" id="btnEndingTitle">기지로 돌아가기</button>
@@ -666,11 +719,13 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "1.2.0";
+  D.VER = "1.3.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
+  D.BASE_H = 111;      // 500m 격자의 행 수 (심연 구간 시작 행)
   D.CORE_DEPTH = 500;
+  D.ABYSS_CHUNK = 60;  // 심연 한 구간(60행 = 300m)
 
   D.BIOMES = [
     {
@@ -715,8 +770,34 @@ window.DCM = window.DCM || {};
     { id: "ruby",     name: "루비",       from: 300, to: 455, value: 310, w: 1, hard: 1.5, color: "#ff4a63", light: "#ffa3b0", dark: "#96202f", shape: "crystal" },
     { id: "titan",    name: "티타늄",     from: 335, to: 480, value: 250, w: 1, hard: 2.1, color: "#a9bccd", light: "#e6f2ff", dark: "#5b6c7c", shape: "lump" },
     { id: "star",     name: "별빛 수정",  from: 400, to: 498, value: 460, w: 1, hard: 1.7, color: "#7ce8ff", light: "#d6faff", dark: "#2c7f99", shape: "star" },
-    { id: "relic",    name: "고대 유물",  from: 428, to: 500, value: 700, w: 2, hard: 1.9, color: "#ffd06b", light: "#fff3c4", dark: "#a07421", shape: "relic" }
+    { id: "relic",    name: "고대 유물",  from: 428, to: 500, value: 700, w: 2, hard: 1.9, color: "#ffd06b", light: "#fff3c4", dark: "#a07421", shape: "relic" },
+    // 심연 전용 — 500m 아래에서만 나옵니다.
+    { id: "void",     name: "심연 수정",  from: 500, to: 9999, value: 660, w: 1, hard: 1.85, color: "#9a6bff", light: "#dcc4ff", dark: "#4a2a86", shape: "cluster", abyss: true },
+    { id: "ember",    name: "용암 핵",    from: 500, to: 9999, value: 840, w: 1, hard: 2.35, color: "#ff7a2a", light: "#ffd08a", dark: "#8a2a06", shape: "nugget", abyss: true }
   ];
+
+  // 심연 구간 — 60행(300m)마다 성격이 바뀝니다.
+  D.ABYSS_LAYERS = [
+    { id: "sink", name: "함몰 지대", desc: "모래가 무너지는 지층" },
+    { id: "nest", name: "수정 벌레 둥지", desc: "벌레 떼가 광맥을 지킨다" },
+    { id: "vent", name: "용암 분출 지대", desc: "바닥에서 불기둥이 솟는다" },
+    { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다" }
+  ];
+
+  // 심연 등급 — 깊이 기록에 이름을 붙입니다.
+  D.ABYSS_GRADES = [
+    { min: 500, tag: "I", name: "심연 진입" },
+    { min: 650, tag: "II", name: "하강자" },
+    { min: 800, tag: "III", name: "나락의 눈" },
+    { min: 950, tag: "IV", name: "무저갱" },
+    { min: 1100, tag: "V", name: "심장 도둑" },
+    { min: 1300, tag: "VI", name: "지하의 주인" }
+  ];
+  D.abyssGrade = function (depth) {
+    let g = D.ABYSS_GRADES[0];
+    D.ABYSS_GRADES.forEach(x => { if (depth >= x.min) g = x; });
+    return g;
+  };
 
   D.UPGRADES = [
     {
@@ -791,7 +872,11 @@ window.DCM = window.DCM || {};
     { depth: 100, row: 0, col: 0, name: "100m 승강구" },
     { depth: 200, row: 0, col: 0, name: "200m 승강구" },
     { depth: 300, row: 0, col: 0, name: "300m 승강구" },
-    { depth: 400, row: 0, col: 0, name: "400m 승강구" }
+    { depth: 400, row: 0, col: 0, name: "400m 승강구" },
+    // 심연 승강구 — 심연 구간이 열릴 때 배치됩니다.
+    { depth: 650, row: 0, col: 0, name: "650m 심연 승강구", abyss: true },
+    { depth: 800, row: 0, col: 0, name: "800m 심연 승강구", abyss: true },
+    { depth: 950, row: 0, col: 0, name: "950m 심연 승강구", abyss: true }
   ];
 
   D.ACHIEVEMENTS = [
@@ -854,7 +939,9 @@ window.DCM = window.DCM || {};
     { id: "rock", name: "불안정 낙석", desc: "아래를 파면 흔들리다 떨어집니다. 한 발 물러나 기다리세요." },
     { id: "bug", name: "결정 딱정벌레", desc: "광맥을 지킵니다. 드릴로 들이받거나 다이너마이트로 처치하세요." },
     { id: "golem", name: "고대 골렘", desc: "코어층의 수문장입니다. 다이너마이트 아니면 상대하기 어렵습니다." },
-    { id: "vault", name: "유물 금고", desc: "금빛 틈이 보이는 암반입니다. 뚫으면 고대 유물이 나옵니다." }
+    { id: "vault", name: "유물 금고", desc: "금빛 틈이 보이는 암반입니다. 뚫으면 고대 유물이 나옵니다." },
+    { id: "sand", name: "함몰 모래", desc: "심연의 무른 모래층입니다. 파면 위쪽 모래가 무너져 내립니다." },
+    { id: "vent", name: "용암 분출구", desc: "심연 바닥의 균열입니다. 붉게 달아오르면 곧 불기둥이 솟습니다." }
   ];
 
   D.TIPS = [
@@ -867,8 +954,79 @@ window.DCM = window.DCM || {};
     "깊은 곳의 광물일수록 비싸지만, 그만큼 돌아오기 어렵습니다.",
     "3초 안에 광물을 이어 캐면 연쇄 배율이 붙습니다 — 최대 ×2.0.",
     "금빛으로 반짝이는 황금 광맥은 값이 2.2배, 연쇄도 2칸 올려 줍니다.",
-    "유물 금고를 열면 그 유물의 힘이 영구히 각성합니다."
+    "유물 금고를 열면 그 유물의 힘이 영구히 각성합니다.",
+    "500m 코어를 깨면 심연이 열립니다 — 지층마다 다른 위험이 기다립니다.",
+    "심연의 함몰 모래는 파는 순간 위쪽이 무너집니다. 한 칸 물러나세요.",
+    "용암 분출구가 붉게 달아오르면 그 위를 비켜 지나가세요."
   ];
+
+  // ── 업그레이드 표기 단일 소스 ─────────────────────────
+  // 상점·툴팁·검증 스크립트가 모두 이 함수에서 문구를 가져와 수치가 어긋나지 않습니다.
+  const DRILL_MULT = lv => 1 + 0.28 * (lv - 1);
+  const JET_TIME = lv => 0.135 - 0.012 * (lv - 1);
+  const FUEL_MAX = lv => [120, 160, 205, 260, 320][lv - 1];
+  const CARGO_MAX = lv => [8, 12, 16, 22, 28][lv - 1];
+  const HULL_MAX = lv => [100, 125, 155, 190, 230][lv - 1];
+  const SONAR_R = lv => [6, 8, 10, 12, 15][lv - 1];
+  const DYN_N = lv => [2, 3, 4, 5, 6][lv - 1];
+  D.upBase = { drill: DRILL_MULT, jet: JET_TIME, fuel: FUEL_MAX, cargo: CARGO_MAX, hull: HULL_MAX, sonar: SONAR_R, dyn: DYN_N };
+
+  // 그 레벨에서 실제로 적용되는 효과 문구 (유물·오늘의 시련 보정 포함)
+  D.upNoteText = function (id, lv) {
+    switch (id) {
+      case "drill":
+        if (lv <= 1) return "기본 드릴";
+        return "굴착 시간 -" + Math.round((1 - 1 / DRILL_MULT(lv)) * 100) + "%" + (lv >= 3 ? " · 티타늄" : "");
+      case "jet":
+        if (lv <= 1) return "기본 부양";
+        return "이동 속도 +" + Math.round((0.135 / JET_TIME(lv) - 1) * 100) + "%";
+      case "fuel":
+        return "연료 " + FUEL_MAX(lv) + " L";
+      case "cargo":
+        return "가방 " + CARGO_MAX(lv) + "칸";
+      case "hull": {
+        const bonus = D.hasRelic && D.hasRelic("hull") ? 30 : 0;
+        return "내구 " + (HULL_MAX(lv) + bonus) + (bonus ? " (외골격 +30)" : "");
+      }
+      case "util": {
+        const sonar = SONAR_R(lv) + ((D.S && D.S.mods && D.S.mods.sonar) || 0) + (D.hasRelic && D.hasRelic("sonar") ? 3 : 0);
+        return "소나 " + sonar + "칸 · 폭약 " + DYN_N(lv);
+      }
+    }
+    return "";
+  };
+  D.upNowText = function (id) {
+    return D.upNoteText(id, (D.S && D.S.upgrades && D.S.upgrades[id]) || 1);
+  };
+
+  // 유물이 지금 내 수치에 얼마나 반영됐는지 — 보급소·도감 카드에 그대로 씁니다.
+  D.relicNow = function (id) {
+    const owned = D.hasRelic && D.hasRelic(id);
+    if (!owned) return null;
+    switch (id) {
+      case "magnet":  return "지금 반경 1.6칸 · 최대 2개 흡입";
+      case "lava":    return "지금 용암 피해 -60%";
+      case "drill":   return "지금 굴착 시간 -11%";
+      case "fuel":    return "지금 연료 소모 -12%";
+      case "value":   return "지금 정산 가치 +15%";
+      case "hull":    return "지금 선체 최대 " + (D.statsFor ? D.statsFor().maxHp : 100) + " (+30)";
+      case "beacon":  return "지금 비콘 " + (D.S ? (D.S.beaconMax || 2) : 2) + "개 · 화물 손실 15%";
+      case "sonar":   return "지금 소나 " + (D.statsFor ? D.statsFor().sonar : 6) + "칸 · 연료 5";
+    }
+    return null;
+  };
+
+  // 유물 각성 순간의 한 줄 연출 문구
+  D.relicAwakenLine = {
+    magnet: "광맥이 몸 쪽으로 휘어듭니다",
+    lava: "열기가 선체를 비껴갑니다",
+    drill: "드릴이 낮게 울립니다",
+    fuel: "연료 탱크가 맑게 채워집니다",
+    value: "광물이 더 무겁게 손에 남습니다",
+    hull: "선체에 강철 판이 덧대집니다",
+    beacon: "승강구의 불빛이 둘로 늘어납니다",
+    sonar: "귀에 파동이 먼저 닿습니다"
+  };
 })(window.DCM);
 
 /* ==== src/gen.js ==== */
@@ -879,7 +1037,8 @@ window.DCM = window.DCM || {};
 
   D.K = {
     EMPTY: 0, DIRT: 1, ROCK: 2, ORE: 3, LAVA: 4, GAS: 5,
-    UNSTABLE: 6, BEDROCK: 7, LIFT: 8, VAULT: 9, CORE: 10, RUBBLE: 11, RICH: 12
+    UNSTABLE: 6, BEDROCK: 7, LIFT: 8, VAULT: 9, CORE: 10, RUBBLE: 11, RICH: 12,
+    SAND: 13, VENT: 14
   };
 
   D.rng = function (seed) {
@@ -982,8 +1141,9 @@ window.DCM = window.DCM || {};
       }
     }
 
-    // 광맥 — 광물별 깊이대에 덩어리로
+    // 광맥 — 광물별 깊이대에 덩어리로 (심연 광물은 심연 생성기가 배치)
     D.ORES.forEach((ore, oi) => {
+      if (ore.abyss) return;
       let count;
       if (ore.id === "copper") count = 7;
       else if (ore.id === "coal") count = 6;
@@ -1022,11 +1182,12 @@ window.DCM = window.DCM || {};
       if (get(c, r) === D.K.DIRT) set(c, r, D.K.UNSTABLE);
     }
 
-    // 승강구 — 깊이별로 좌우 번갈아
+    // 승강구 — 500m까지는 좌우 번갈아 (심연 승강구는 심연 구간에서 배치)
     D.LIFTS.forEach((lift, i) => {
+      if (lift.depth > D.CORE_DEPTH) { lift.placed = false; return; }
       const r = D.rowOfDepth(lift.depth);
       const c = i % 2 === 0 ? 4 : W - 6;
-      lift.row = r; lift.col = c;
+      lift.row = r; lift.col = c; lift.placed = true;
       for (let dc = -1; dc <= 1; dc++) {
         for (let dr = -1; dr <= 1; dr++) {
           if (get(c + dc, r + dr) !== D.K.BEDROCK) set(c + dc, r + dr, D.K.EMPTY);
@@ -1117,7 +1278,161 @@ window.DCM = window.DCM || {};
       k: Uint8Array.from(s.k), o: Uint8Array.from(s.o), v: Uint8Array.from(s.v),
       front: new Uint8Array(W * H), core: s.core, liftCol: s.liftCol || []
     };
+    // 저장된 승강구 위치 복원 — 이어하기 후 승강구 인식이 어긋나지 않도록.
+    D.LIFTS.forEach((lift, i) => {
+      const c = g.liftCol[i];
+      if (c === undefined || c === null) return;
+      lift.col = c; lift.row = D.rowOfDepth(lift.depth); lift.placed = true;
+    });
     return g;
+  };
+
+  // ── 심연 구간 생성 ─────────────────────────────────
+  // 60행(300m) 단위로 지층 성격이 바뀝니다: 함몰 모래 / 수정 벌레 둥지 / 용암 분출 / 심연 광맥.
+  D.makeAbyssChunk = function (g, rnd, r0, layerIdx) {
+    const K = D.K, W = g.w, H = r0 + D.ABYSS_CHUNK;
+    const inb = (c, r) => c >= 0 && c < W && r >= r0 && r < H;
+    const set = (c, r, k, ore) => {
+      if (!inb(c, r)) return;
+      const i = r * W + c;
+      g.k[i] = k; g.o[i] = ore === undefined ? 255 : ore;
+    };
+    const get = (c, r) => inb(c, r) ? g.k[r * W + c] : K.BEDROCK;
+    const layer = D.ABYSS_LAYERS[layerIdx % D.ABYSS_LAYERS.length];
+    const voidIdx = D.ORES.findIndex(o => o.id === "void");
+    const emberIdx = D.ORES.findIndex(o => o.id === "ember");
+    const spawns = [];
+
+    for (let r = r0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        const i = r * W + c;
+        let k = K.DIRT;
+        if (c < 2 || c >= W - 2) k = K.BEDROCK;
+        g.k[i] = k;
+        g.o[i] = 255;
+        g.v[i] = (rnd() * 4) | 0;
+      }
+    }
+
+    // 동굴 — 구불구불한 빈 공간
+    const caveCount = layer.id === "nest" ? 9 : 5;
+    for (let i = 0; i < caveCount; i++) {
+      let c = 3 + ((rnd() * (W - 6)) | 0);
+      let r = r0 + 2 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
+      let ang = rnd() * Math.PI * 2;
+      const len = 6 + ((rnd() * 14) | 0);
+      for (let s = 0; s < len; s++) {
+        const rad = 1 + (rnd() < 0.35 ? 1 : 0);
+        for (let dc = -rad; dc <= rad; dc++) {
+          for (let dr = -rad; dr <= rad; dr++) {
+            if (dc * dc + dr * dr > rad * rad + 0.2) continue;
+            if (c + dc > 2 && c + dc < W - 3) set(c + dc, r + dr, K.EMPTY);
+          }
+        }
+        ang += (rnd() - 0.5) * 1.1;
+        c += Math.round(Math.cos(ang)); r += Math.round(Math.sin(ang));
+        c = Math.max(3, Math.min(W - 4, c)); r = Math.max(r0 + 1, Math.min(H - 3, r));
+      }
+    }
+
+    const blob = (count, k, fromIdx, toIdx) => {
+      for (let i = 0; i < count; i++) {
+        let c = 3 + ((rnd() * (W - 6)) | 0);
+        let r = r0 + 2 + ((rnd() * (D.ABYSS_CHUNK - 5)) | 0);
+        const len = 3 + ((rnd() * 4) | 0);
+        for (let s = 0; s < len; s++) {
+          const cur = get(c, r);
+          if (cur === K.DIRT || cur === K.ROCK) set(c, r, k, fromIdx !== undefined ? fromIdx : undefined);
+          if (rnd() < 0.55) c += (rnd() < 0.5 ? -1 : 1);
+          else r += (rnd() < 0.5 ? -1 : 1);
+          c = Math.max(3, Math.min(W - 4, c));
+          r = Math.max(r0 + 1, Math.min(H - 3, r));
+        }
+      }
+    };
+
+    // 단단한 암반 덩어리
+    for (let i = 0; i < 16; i++) {
+      let c = 3 + ((rnd() * (W - 6)) | 0);
+      let r = r0 + 2 + ((rnd() * (D.ABYSS_CHUNK - 5)) | 0);
+      const len = 3 + ((rnd() * 8) | 0);
+      for (let s = 0; s < len; s++) {
+        if (get(c, r) === K.DIRT) set(c, r, K.ROCK);
+        c += (rnd() * 3 | 0) - 1; r += (rnd() * 3 | 0) - 1;
+        c = Math.max(3, Math.min(W - 4, c)); r = Math.max(r0 + 1, Math.min(H - 3, r));
+      }
+    }
+
+    if (layer.id === "sink") {
+      blob(9, K.SAND);
+      blob(2, K.SAND);
+      blob(6, K.ORE, voidIdx);
+      blob(6, K.UNSTABLE);
+      for (let i = 0; i < 8; i++) {
+        const c = 3 + ((rnd() * (W - 6)) | 0);
+        const r = r0 + ((rnd() * D.ABYSS_CHUNK) | 0);
+        if (get(c, r) !== K.EMPTY) set(c, r, K.SAND);
+      }
+    } else if (layer.id === "nest") {
+      blob(8, K.ORE, voidIdx);
+      blob(2, K.ORE, emberIdx);
+      blob(3, K.RICH, voidIdx);
+      // 수정 벌레 둥지 — 빈 공간에 벌레 떼
+      for (let i = 0; i < 6; i++) {
+        for (let tries = 0; tries < 30; tries++) {
+          const c = 3 + ((rnd() * (W - 6)) | 0);
+          const r = r0 + 2 + ((rnd() * (D.ABYSS_CHUNK - 5)) | 0);
+          if (get(c, r) === K.EMPTY) { spawns.push({ type: "bug", c: c, r: r }); break; }
+        }
+      }
+    } else if (layer.id === "vent") {
+      // 용암 웅덩이 + 분출구
+      for (let p = 0; p < 3; p++) {
+        let c = 4 + ((rnd() * (W - 8)) | 0);
+        let r = r0 + 8 + ((rnd() * (D.ABYSS_CHUNK - 18)) | 0);
+        const len = 6 + ((rnd() * 10) | 0);
+        for (let s = 0; s < len; s++) {
+          if (get(c, r) !== K.BEDROCK) set(c, r, K.LAVA);
+          if (get(c, r - 1) === K.DIRT && rnd() < 0.5) set(c, r - 1, K.VENT);
+          c += (rnd() < 0.5 ? -1 : 1); r += (rnd() < 0.3 ? 1 : 0);
+          c = Math.max(3, Math.min(W - 4, c)); r = Math.max(r0 + 2, Math.min(H - 3, r));
+        }
+      }
+      for (let i = 0; i < 5; i++) {
+        const c = 3 + ((rnd() * (W - 6)) | 0);
+        const r = r0 + 3 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
+        if (get(c, r) === K.DIRT) set(c, r, K.VENT);
+      }
+      blob(5, K.ORE, emberIdx);
+      blob(3, K.ORE, voidIdx);
+      blob(4, K.UNSTABLE);
+    } else {
+      blob(9, K.ORE, voidIdx);
+      blob(5, K.ORE, emberIdx);
+      blob(4, K.RICH, emberIdx);
+      blob(2, K.GAS);
+    }
+
+    // 심연 승강구 — 구간 안에 들어오면 배치
+    const d0 = D.depthOfRow(r0), d1 = D.depthOfRow(H - 1);
+    D.LIFTS.forEach((lift, i) => {
+      if (!lift.abyss || lift.placed) return;
+      if (lift.depth < d0 || lift.depth >= d1) return;
+      const r = D.rowOfDepth(lift.depth) - r0;
+      const c = i % 2 === 0 ? 4 : W - 6;
+      lift.row = r0 + r; lift.col = c; lift.placed = true;
+      g.liftCol = g.liftCol || [];
+      g.liftCol[i] = c;
+      for (let dc = -1; dc <= 1; dc++) {
+        for (let dr = -1; dr <= 1; dr++) {
+          if (get(c + dc, r0 + r + dr) !== K.BEDROCK) set(c + dc, r0 + r + dr, K.EMPTY);
+        }
+      }
+      set(c, r0 + r + 1, K.LIFT);
+    });
+
+    for (let r = r0; r < H; r++) for (let c = 0; c < 2; c++) { set(c, r, K.BEDROCK); }
+    return { layer: layer, spawns: spawns };
   };
 })(window.DCM);
 
@@ -1226,6 +1541,17 @@ window.DCM = window.DCM || {};
       seq.forEach((f, i) => tone(f, i === seq.length - 1 ? 0.9 : 0.3, "triangle", 0.11, 1, A.rev, ctx ? ctx.currentTime + i * 0.11 : 0));
       tone(196, 0.8, "sine", 0.08);
     },
+    relicAwaken(id) {
+      const c0 = ctx ? ctx.currentTime : 0;
+      // 낮은 울림 → 솟는 빛줄기 → 반짝임
+      tone(73.42, 1.5, "sine", 0.26, 0.9);
+      tone(110, 1.1, "triangle", 0.12, 1.0, A.rev);
+      const rise = id === "sonar" ? [523, 784, 1046, 1568] : [392, 587, 784, 1175];
+      rise.forEach((f, i) => tone(f, 0.5, "triangle", 0.1, 1.02, A.rev, c0 + 0.16 + i * 0.1));
+      [2093, 2637, 3136].forEach((f, i) => tone(f, 0.28, "sine", 0.05, 1.0, A.rev, c0 + 0.62 + i * 0.07));
+      noise(0.6, 0.08, 1800, 0.9);
+    },
+    ventWarn() { tone(300, 0.16, "sawtooth", 0.08, 1.4); noise(0.2, 0.09, 260, 0.5, "lowpass"); },
     coreHit(stage) {
       const s = stage || 1;
       noise(0.35 + s * 0.12, 0.24 + s * 0.06, 180 - s * 20, 0.5, "lowpass");
@@ -1364,6 +1690,22 @@ window.DCM = window.DCM || {};
       for (let i = 0; i < 3; i++) {
         const hx = (rnd() * 58) | 0, hy = (rnd() * 50) | 0;
         x.fillStyle = "rgba(200,222,230,0.22)"; x.fillRect(hx, hy, 2, 10);
+      }
+    } else if (biome.id === "abyss") {
+      // 심연 — 보랏빛 수정 알갱이와 검은 광맥
+      for (let i = 0; i < 6; i++) {
+        const hx = (rnd() * 56) | 0, hy = (rnd() * 56) | 0;
+        x.fillStyle = "rgba(154,107,255,0.34)"; x.fillRect(hx, hy, 3, 2);
+        x.fillStyle = "rgba(232,206,255,0.55)"; x.fillRect(hx, hy, 1, 1);
+      }
+      for (let i = 0; i < 4; i++) {
+        const hx = (rnd() * 54) | 0, hy = (rnd() * 54) | 0;
+        x.strokeStyle = "rgba(10,5,18,0.55)"; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(hx, hy); x.lineTo(hx + 6, hy + 4); x.lineTo(hx + 4, hy + 11); x.stroke();
+      }
+      for (let i = 0; i < 2; i++) {
+        const hx = (rnd() * 58) | 0, hy = (rnd() * 58) | 0;
+        x.fillStyle = "rgba(240,190,255,0.20)"; x.fillRect(hx, hy, 12, 1);
       }
     }
     return cv2;
@@ -1559,15 +1901,15 @@ window.DCM = window.DCM || {};
   function drawBiomeFx(st) {
     const biome = D.biomeAt(st.depth);
     if (biome.id === "lava") {
-      // 열기 아지랑이 — 흔들리는 열선
-      for (let i = 0; i < 11; i++) {
-        const baseY = ((i * 74 + time * 24) % (H + 140)) - 70;
-        const a = 0.06 + 0.045 * Math.sin(time * 1.9 + i * 1.3);
+      // 열기 아지랑이 — 흔들리는 열선 (성능을 위해 6줄·굵은 간격)
+      for (let i = 0; i < 6; i++) {
+        const baseY = ((i * 128 + time * 26) % (H + 160)) - 80;
+        const a = 0.07 + 0.05 * Math.sin(time * 1.9 + i * 1.3);
         g.strokeStyle = "rgba(255,160,70," + Math.max(0.02, a) + ")";
         g.lineWidth = 2;
         g.beginPath();
-        for (let x = 0; x <= W; x += 10) {
-          const y = baseY + Math.sin(x * 0.033 + time * 2.2 + i) * 5;
+        for (let x = 0; x <= W; x += 18) {
+          const y = baseY + Math.sin(x * 0.031 + time * 2.2 + i) * 5;
           if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
         }
         g.stroke();
@@ -1578,6 +1920,38 @@ window.DCM = window.DCM || {};
       vg.addColorStop(0, "rgba(180,40,10,0)");
       vg.addColorStop(1, "rgba(220,80,18,0.22)");
       g.fillStyle = vg; g.fillRect(0, H * 0.55, W, H * 0.45);
+    } else if (biome.id === "abyss") {
+      // 심연 — 포자 같은 보랏빛 부유물과 떠다니는 수정 파편
+      const par = (st.cam.y * 0.28) % 260;
+      for (let i = 0; i < 6; i++) {
+        const x = ((i * 173 + 40) % (W + 200)) - 60;
+        const y = ((i * 311 + par) % (H + 200)) - 60;
+        const swing = Math.sin(time * 0.7 + i * 1.9) * 10;
+        g.globalAlpha = 0.13 + 0.1 * Math.sin(time * 1.1 + i);
+        g.fillStyle = i % 2 ? "#9a6bff" : "#d47bff";
+        g.beginPath();
+        g.moveTo(x + swing, y);
+        g.lineTo(x + swing + 9, y + 16);
+        g.lineTo(x + swing + 2, y + 34);
+        g.lineTo(x + swing - 7, y + 15);
+        g.closePath(); g.fill();
+        g.globalAlpha = 0.09 + 0.06 * Math.sin(time * 0.8 + i * 2);
+        g.fillStyle = "#ff9ae8";
+        g.beginPath(); g.arc(x + swing + 2, y + 40, 24 + Math.sin(time + i) * 4, 0, Math.PI * 2); g.fill();
+      }
+      g.globalAlpha = 1;
+      const warm = g.createLinearGradient(0, 0, 0, H);
+      warm.addColorStop(0, "rgba(60,20,80,0.22)");
+      warm.addColorStop(0.55, "rgba(10,4,18,0.1)");
+      warm.addColorStop(1, "rgba(140,40,120,0.16)");
+      g.fillStyle = warm; g.fillRect(0, 0, W, H);
+      // 아래에서 오르는 잔불
+      for (let i = 0; i < 4; i++) {
+        const yy = H - ((time * (20 + i * 9) + i * 140) % (H + 80));
+        const xx = ((i * 137 + Math.sin(time * 0.5 + i) * 40) % W);
+        g.fillStyle = "rgba(212,123,255," + (0.10 + 0.06 * Math.sin(time * 2 + i)) + ")";
+        g.fillRect(xx, yy, 3, 3);
+      }
     } else if (biome.id === "core") {
       // 발광 유적 — 패럴럭스로 떼 있는 룬 기둥
       const par = (st.cam.y * 0.35) % 220;
@@ -1764,6 +2138,17 @@ window.DCM = window.DCM || {};
     }
     if (k === K.DIRT) {
       drawDirt(x, y, c, r, B, gr.v[i]);
+      // 심연 암반에 박힌 보랏빛 수정 조각 — 단조로움을 덜어 줍니다.
+      if (B.id === "abyss" && hash(c * 5 + 3, r * 9 + 1) > 0.84) {
+        const hx = x + TS * (0.2 + hash(c, r) * 0.58);
+        const hy = y + TS * (0.25 + hash(r, c) * 0.5);
+        g.fillStyle = "rgba(154,107,255,0.6)";
+        g.beginPath();
+        g.moveTo(hx, hy - 4); g.lineTo(hx + 3, hy); g.lineTo(hx, hy + 4); g.lineTo(hx - 3, hy);
+        g.closePath(); g.fill();
+        g.fillStyle = "rgba(244,226,255,0.8)";
+        g.fillRect(hx - 1, hy - 2, 1, 2);
+      }
       drawTileEdges(x, y, c, r, st);
     } else if (k === K.ORE) {
       const ore = D.ORES[gr.o[i]] || D.ORES[0];
@@ -1848,6 +2233,50 @@ window.DCM = window.DCM || {};
       g.fillStyle = "rgba(255,210,120,0.25)";
       g.fillRect(x + 3, y + 3, 2, 2); g.fillRect(x + TS - 6, y + TS - 7, 2, 2);
       drawTileEdges(x, y, c, r, st);
+    } else if (k === K.SAND) {
+      // 함몰 모래 — 보랏빛 암반과 구분되는 따뜻한 모래 결
+      g.fillStyle = "#5e4a39"; g.fillRect(x, y, TS, TS);
+      g.fillStyle = "rgba(196,160,116,0.28)";
+      for (let q = 0; q < 3; q++) {
+        const yy = y + TS * (0.22 + q * 0.28) + Math.sin(time * 1.4 + c + q) * 1.5;
+        g.fillRect(x, yy, TS, 2);
+      }
+      const ph = (time * 0.7 + hash(c * 3, r * 7)) % 1;
+      g.fillStyle = "rgba(240,216,180,0.75)";
+      g.fillRect(x + TS * 0.2 + hash(c, r) * TS * 0.5, y + TS * (0.1 + ph * 0.7), 2, 3);
+      g.fillStyle = "rgba(16,8,10,0.4)";
+      g.fillRect(x, y + TS - 2, TS, 2);
+      g.strokeStyle = "rgba(40,24,16,0.55)"; g.lineWidth = 1;
+      g.strokeRect(x + 0.5, y + 0.5, TS - 1, TS - 1);
+      g.fillStyle = "rgba(210,180,140,0.35)";
+      g.fillRect(x, y + 1, TS, 2);
+      drawTileEdges(x, y, c, r, st);
+    } else if (k === K.VENT) {
+      // 용암 분출구 — 달아오를수록 밝게
+      const v = R.ventMap && R.ventMap[c + "," + r];
+      const hot = v ? Math.max(0, Math.min(1, 1 - Math.max(0, v.t) / 1.1)) : 0;
+      g.fillStyle = "#241512"; g.fillRect(x, y, TS, TS);
+      g.fillStyle = "#341c16"; g.fillRect(x + 2, y + 2, TS - 4, TS - 4);
+      const cx = x + TS / 2, cy = y + TS * 0.62;
+      const gr2 = g.createRadialGradient(cx, cy, 1, cx, cy, TS * 0.6);
+      gr2.addColorStop(0, "rgba(255," + Math.round(180 + hot * 70) + ",90," + (0.55 + hot * 0.45) + ")");
+      gr2.addColorStop(0.5, "rgba(240,90,26," + (0.35 + hot * 0.5) + ")");
+      gr2.addColorStop(1, "rgba(120,24,8,0)");
+      g.fillStyle = gr2;
+      g.fillRect(x, y, TS, TS);
+      g.strokeStyle = "rgba(12,6,4,0.85)"; g.lineWidth = Math.max(1, TS * 0.06);
+      g.beginPath();
+      g.moveTo(x + TS * 0.2, y + TS * 0.2); g.lineTo(x + TS * 0.46, y + TS * 0.5); g.lineTo(x + TS * 0.36, y + TS * 0.8);
+      g.moveTo(x + TS * 0.78, y + TS * 0.3); g.lineTo(x + TS * 0.58, y + TS * 0.58);
+      g.stroke();
+      if (hot > 0.02) {
+        g.globalAlpha = hot;
+        g.fillStyle = "#ffcf6b";
+        g.fillRect(cx - 1, y + TS * 0.1 + (1 - hot) * TS * 0.4, 2, TS * 0.3);
+        g.globalAlpha = 1;
+      }
+      g.strokeStyle = "rgba(255,140,60," + (0.3 + hot * 0.5) + ")"; g.lineWidth = 1;
+      g.strokeRect(x + 1.5, y + 1.5, TS - 3, TS - 3);
     } else if (k === K.BEDROCK) {
       g.fillStyle = "#141b1e"; g.fillRect(x, y, TS, TS);
       g.fillStyle = "#20302f"; g.fillRect(x + 2, y + 2, TS - 4, TS - 4);
@@ -1975,6 +2404,112 @@ window.DCM = window.DCM || {};
       g.restore();
       g.globalAlpha = 1;
     }
+
+    // ── 유물 상시 연출 — 각성한 유물이 몸 주위에 맴돕니다 ──
+    drawRelicAura(st, sx, sy);
+
+    // 화면을 누르고 있는 동안 방향 표시 (터치 손맛)
+    const hd = st.heldDir;
+    if (hd) {
+      const dirA = { right: 0, left: Math.PI, down: Math.PI / 2, up: -Math.PI / 2 }[hd] || 0;
+      const rr = TS * 0.78 + Math.sin(time * 10) * 1.5;
+      g.save();
+      g.translate(sx, sy);
+      g.rotate(dirA);
+      g.globalAlpha = 0.55;
+      g.fillStyle = "#ffe9a8";
+      g.beginPath();
+      g.moveTo(rr, 0);
+      g.lineTo(rr - TS * 0.26, -TS * 0.16);
+      g.lineTo(rr - TS * 0.26, TS * 0.16);
+      g.closePath(); g.fill();
+      g.restore();
+      g.globalAlpha = 1;
+    }
+  }
+
+  function drawRelicAura(st, sx, sy) {
+    const owned = D.RELICS.filter(r => st.relicsOwned && st.relicsOwned[r.id]);
+    if (!owned.length) return;
+    // 포드 주위를 도는 유물 룬 (최대 8개)
+    g.save();
+    g.translate(sx, sy);
+    owned.forEach((r, i) => {
+      const a = time * 0.55 + i * (Math.PI * 2 / owned.length);
+      const rad = TS * 1.22;
+      const x = Math.cos(a) * rad;
+      const y = Math.sin(a) * rad * 0.62 + Math.sin(time * 1.6 + i) * 2;
+      const front = Math.sin(a) > -0.2;
+      g.globalAlpha = front ? 0.95 : 0.45;
+      g.save();
+      g.translate(x, y);
+      g.rotate(a + Math.PI / 4 + time * 0.4);
+      g.fillStyle = r.color;
+      g.fillRect(-2.2, -2.2, 4.4, 4.4);
+      g.restore();
+      g.globalAlpha = front ? 0.3 : 0.14;
+      g.fillStyle = r.color;
+      g.beginPath(); g.arc(x, y, 6.5, 0, Math.PI * 2); g.fill();
+    });
+    g.restore();
+    g.globalAlpha = 1;
+
+    // 화염 수호 부적 — 열 차단막
+    if (st.relicsOwned && st.relicsOwned.lava) {
+      const hot = st.depth >= 300;
+      const pulse = 0.25 + 0.15 * Math.sin(time * 3.2);
+      g.save();
+      g.translate(sx, sy);
+      g.rotate(time * 0.35);
+      g.strokeStyle = "rgba(255,140,74," + (hot ? pulse + 0.25 : pulse * 0.6) + ")";
+      g.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        g.beginPath();
+        g.arc(0, 0, TS * (0.72 + i * 0.06), i * 2.4, i * 2.4 + 1.5);
+        g.stroke();
+      }
+      g.restore();
+    }
+    // 강철 외골격 — 판금 테두리
+    if (st.relicsOwned && st.relicsOwned.hull) {
+      g.strokeStyle = "rgba(190,214,228,0.4)";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(sx, sy, TS * 0.58, 0.25, Math.PI - 0.25);
+      g.stroke();
+    }
+    // 별의 나침반 — 바깥을 도는 소나 눈금과 주기적인 파동
+    if (st.relicsOwned && st.relicsOwned.sonar) {
+      g.save();
+      g.translate(sx, sy);
+      g.rotate(-time * 0.25);
+      g.strokeStyle = "rgba(180,140,232,0.18)";
+      g.lineWidth = 1;
+      g.beginPath(); g.arc(0, 0, TS * 2.5, 0, Math.PI * 2); g.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2;
+        g.beginPath();
+        g.moveTo(Math.cos(a) * TS * 2.3, Math.sin(a) * TS * 2.3);
+        g.lineTo(Math.cos(a) * TS * 2.7, Math.sin(a) * TS * 2.7);
+        g.stroke();
+      }
+      g.restore();
+      // 5.5초마다 옅은 파동 — 나침반이 광맥을 더듬는 느낌
+      const ph = (time % 5.5) / 5.5;
+      if (ph < 0.55) {
+        const k = ph / 0.55;
+        g.strokeStyle = "rgba(180,140,232," + (0.28 * (1 - k)) + ")";
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(sx, sy, TS * (1 + k * 3.2), 0, Math.PI * 2); g.stroke();
+      }
+    }
+    // 승강구 열쇠 — 비콘 준비 상태 표시
+    if (st.relicsOwned && st.relicsOwned.beacon) {
+      const b = 0.3 + 0.25 * Math.sin(time * 2.4);
+      g.strokeStyle = "rgba(159,216,255," + b + ")";
+      g.lineWidth = 1.5;
+      g.beginPath(); g.arc(sx, sy - TS * 0.7, TS * 0.22, 0, Math.PI * 2); g.stroke();
+    }
   }
 
   function drawEnemies(st) {
@@ -2050,6 +2585,17 @@ window.DCM = window.DCM || {};
         g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 6, 6);
         g.globalAlpha = a * 0.95;
         g.fillRect(Math.round(x), Math.round(y), 2, 2);
+        g.globalAlpha = 1;
+      } else if (p.t === "rune") {
+        g.save();
+        g.translate(x, y);
+        g.rotate((p.ang || 0) + time * 3);
+        g.globalAlpha = Math.min(1, a * 1.4);
+        g.fillStyle = p.color;
+        g.fillRect(-2.4, -2.4, 4.8, 4.8);
+        g.globalAlpha = Math.min(1, a * 0.4);
+        g.beginPath(); g.arc(0, 0, 7, 0, Math.PI * 2); g.fill();
+        g.restore();
         g.globalAlpha = 1;
       }
     });
@@ -2146,7 +2692,7 @@ window.DCM = window.DCM || {};
 
   function drawLiftHints(st) {
     D.LIFTS.forEach(l => {
-      if (st.unlocked[l.depth]) return;
+      if (st.unlocked[l.depth] || !l.placed) return;
       const x = (l.col + 0.5) * TS - R.camX;
       const y = (l.row + 1.5) * TS - R.camY;
       if (x < -60 || x > W + 60 || y < -60 || y > H + 60) return;
@@ -2218,18 +2764,19 @@ window.DCM = window.DCM || {};
   function drawDepthMarks(st) {
     const step = 50;
     const d0 = Math.floor((R.camY / TS - D.SKY + 1) * 5 / step) * step;
-    for (let d = d0; d <= d0 + 500; d += step) {
-      if (d < 0 || d > D.CORE_DEPTH) continue;
+    for (let d = d0; d <= d0 + 560; d += step) {
+      if (d < 0 || d > 2000) continue;
       const y = (D.rowOfDepth(d) * TS) - R.camY;
       if (y < 120 || y > H + 20) continue;
-      g.globalAlpha = 0.16;
-      g.strokeStyle = "#cfe8e4";
+      const abyss = d > D.CORE_DEPTH;
+      g.globalAlpha = abyss ? 0.2 : 0.16;
+      g.strokeStyle = abyss ? "#c79bff" : "#cfe8e4";
       g.setLineDash([4, 8]);
       g.lineWidth = 1;
       g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
       g.setLineDash([]);
       g.globalAlpha = 0.5;
-      g.fillStyle = "#dff3ef";
+      g.fillStyle = abyss ? "#e0c8ff" : "#dff3ef";
       g.font = "700 11px Galmuri11, monospace";
       g.textAlign = "left";
       g.fillText(d + "m", 8, y - 4);
@@ -2237,10 +2784,65 @@ window.DCM = window.DCM || {};
     }
   }
 
+  // ── 유물 각성 연출 — 빛 기둥·충격 링·포드로 빨려드는 룬 ──
+  function drawRelicFx(st) {
+    const fx = st.relicFx;
+    if (!fx) return;
+    const t = 1 - Math.max(0, fx.t / (fx.dur || 1.9));
+    const x = fx.x * TS - R.camX;
+    const y = fx.y * TS - R.camY;
+    const px = (st.pod.x + 0.5) * TS - R.camX;
+    const py = (st.pod.y + 0.5) * TS - R.camY;
+    if (x < -TS * 3 || x > W + TS * 3) return;
+    g.save();
+    // 빛 기둥 — 위로 솟았다가 잦아듭니다
+    const beamA = Math.sin(Math.min(1, t * 1.6) * Math.PI) * 0.9;
+    const bw = TS * (0.5 + t * 0.45);
+    const grad = g.createLinearGradient(x, y - TS * 10, x, y + TS);
+    grad.addColorStop(0, "rgba(255,255,255,0)");
+    grad.addColorStop(0.5, rgba(fx.color || "#ffd06b", 0.28 * beamA));
+    grad.addColorStop(1, rgba(fx.color || "#ffd06b", 0.7 * beamA));
+    g.fillStyle = grad;
+    g.fillRect(x - bw / 2, y - TS * 10, bw, TS * 11);
+    g.fillStyle = rgba(fx.color || "#ffd06b", 0.22 * beamA);
+    g.fillRect(x - bw, y - TS * 10, bw * 2, TS * 11);
+    // 충격 링
+    for (let i = 0; i < 3; i++) {
+      const rt = (t - i * 0.12) / 0.7;
+      if (rt <= 0 || rt >= 1) continue;
+      g.strokeStyle = rgba(fx.color || "#ffd06b", (1 - rt) * 0.8);
+      g.lineWidth = Math.max(1.5, 5 * (1 - rt));
+      g.beginPath(); g.arc(x, y, rt * TS * 6, 0, Math.PI * 2); g.stroke();
+    }
+    // 포드로 흡수되는 빛줄기
+    const a2 = Math.max(0, 1 - Math.abs(t - 0.55) * 2.2);
+    if (a2 > 0.02) {
+      g.strokeStyle = rgba(fx.color || "#ffd06b", a2 * 0.55);
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo((x + px) / 2 + Math.sin(time * 6) * 14, (y + py) / 2 - TS * 1.2, px, py);
+      g.stroke();
+    }
+    // 둘레 룬
+    for (let i = 0; i < 8; i++) {
+      const a = time * 1.4 + i * Math.PI / 4;
+      const rr = TS * (1.2 + t * 2.4);
+      g.globalAlpha = Math.max(0, 1 - t) * 0.8;
+      g.fillStyle = fx.color || "#ffd06b";
+      g.fillRect(x + Math.cos(a) * rr - 2, y + Math.sin(a) * rr - 2, 4, 4);
+    }
+    g.globalAlpha = 1;
+    g.restore();
+  }
+
   R.frame = function (st, dt) {
     time = st.time;
     R.camX = st.cam.x;
     R.camY = st.cam.y;
+    st.heldDir = D.ui && D.ui.heldDir;
+    R.ventMap = {};
+    if (st.vents) st.vents.forEach(v => { R.ventMap[v.c + "," + v.r] = v; });
     g.clearRect(0, 0, W, H);
     R.drawBackground(st);
     drawBiomeFx(st);
@@ -2259,6 +2861,7 @@ window.DCM = window.DCM || {};
     drawDepthMarks(st);
     drawLiftHints(st);
     drawCoreCracks(st);
+    drawRelicFx(st);
     drawEnemies(st);
     drawParticles(st);
     drawPod(st);
@@ -2356,6 +2959,7 @@ window.DCM = window.DCM || {};
     relicsOwned: {},
     combo: { n: 0, t: 0, mult: 1, best: 1, bestN: 0 },
     coreCracks: 0, coreFx: 0, coreFxT: 0,
+    abyssBest: 0, abyssLayer: null, relicFx: null, vents: [],
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
     moveCd: 0, fallCd: 0,
@@ -2372,16 +2976,17 @@ window.DCM = window.DCM || {};
 
   D.statsFor = function () {
     const lv = S.upgrades;
+    const B = D.upBase;
     return {
-      maxFuel: [120, 160, 205, 260, 320][lv.fuel - 1],
-      maxCargo: [8, 12, 16, 22, 28][lv.cargo - 1],
-      maxHp: [100, 125, 155, 190, 230][lv.hull - 1] + (D.hasRelic("hull") ? 30 : 0),
-      drill: (1 + 0.28 * (lv.drill - 1)) * (D.hasRelic("drill") ? 1.12 : 1),
+      maxFuel: B.fuel(lv.fuel),
+      maxCargo: B.cargo(lv.cargo),
+      maxHp: B.hull(lv.hull) + (D.hasRelic("hull") ? 30 : 0),
+      drill: B.drill(lv.drill) * (D.hasRelic("drill") ? 1.12 : 1),
       drillLvl: lv.drill,
-      speed: 0.135 - 0.012 * (lv.jet - 1),
+      speed: B.jet(lv.jet),
       fuelSave: (0.92 ** (lv.jet - 1)) * (D.hasRelic("fuel") ? 0.88 : 1),
-      sonar: [6, 8, 10, 12, 15][lv.util - 1] + (S.mods.sonar || 0) + (D.hasRelic("sonar") ? 3 : 0),
-      dynMax: [2, 3, 4, 5, 6][lv.util - 1],
+      sonar: B.sonar(lv.util) + (S.mods.sonar || 0) + (D.hasRelic("sonar") ? 3 : 0),
+      dynMax: B.dyn(lv.util),
       valueBonus: D.hasRelic("value") ? 1.15 : 1,
       magnet: D.hasRelic("magnet") ? 1.6 : 0
     };
@@ -2394,7 +2999,7 @@ window.DCM = window.DCM || {};
         unlocked: S.unlocked, best: S.best, totals: S.totals,
         bugsKilled: S.bugsKilled, dynUsed: S.dynUsed, relics: S.relics,
         codex: S.codex, ach: S.ach, endless: S.endless, endingShown: S.endingShown,
-        relicsOwned: S.relicsOwned,
+        relicsOwned: S.relicsOwned, abyssBest: S.abyssBest || 0,
         muted: D.audio.isMuted(), music: D.audio.isMusicOn()
       }));
     } catch (e) {}
@@ -2416,6 +3021,7 @@ window.DCM = window.DCM || {};
       S.codex = m.codex || { ore: {}, hazard: {}, biome: {} };
       S.ach = m.ach || {};
       S.relicsOwned = m.relicsOwned || {};
+      S.abyssBest = m.abyssBest || 0;
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;
       if (m.muted) D.audio.setMute(true);
@@ -2526,6 +3132,7 @@ window.DCM = window.DCM || {};
     S.bugsKilled = 0; S.relics = 0; S.noHitTrip = true;
     S.combo = { n: 0, t: 0, mult: 1, best: 1, bestN: 0 };
     S.coreCracks = 0; S.coreFx = 0; S.coreFxT = 0; S._coreEndingShown = false;
+    S.relicFx = null; S.vents = []; S.abyssLayer = null; S._lastGrade = null;
     S.endingShown = false;
     S.screen = "game";
     S.lastSell = 0;
@@ -2569,6 +3176,10 @@ window.DCM = window.DCM || {};
       S.parts = []; S.falls = []; S.damage = {}; S.armed = {};
       S.sonar = { t: 0, radius: 0 };
       S.bugs = []; S.golems = [];
+      S.relicFx = null;
+      scanVents();
+      S.abyssChunkIdx = Math.floor((S.pod.y - D.BASE_H) / D.ABYSS_CHUNK);
+      S.abyssLayer = S.abyssChunkIdx >= 0 ? D.ABYSS_LAYERS[S.abyssChunkIdx % D.ABYSS_LAYERS.length] : null;
       spawnEnemies();
       S.screen = "game";
       S.depth = Math.round(D.depthOfRow(S.pod.y));
@@ -2701,6 +3312,8 @@ window.DCM = window.DCM || {};
     else if (k === K.VAULT) hard = 2.4;
     else if (k === K.CORE) hard = 2.4;
     else if (k === K.RUBBLE) hard = 1.6;
+    else if (k === K.SAND) hard = 0.7;
+    else if (k === K.VENT) hard = 1.5;
     const b = D.biomeAt(D.depthOfRow(tr));
     const bIdx = D.BIOMES.indexOf(b);
     hard *= [1, 1.16, 1.3, 1.48, 1.62, 1.9][bIdx] || 1;
@@ -2758,6 +3371,35 @@ window.DCM = window.DCM || {};
       D.audio.hurt();
       return;
     }
+    if (k === K.SAND) {
+      // 함몰 모래 — 파는 순간 위쪽 모래가 무너져 내립니다.
+      setTile(tc, tr, K.EMPTY);
+      S.codex.hazard.sand = true;
+      let n = 0;
+      for (let up = 1; up <= 4; up++) {
+        if (tileAt(tc, tr - up) !== K.SAND) break;
+        setTile(tc, tr - up, K.EMPTY);
+        S.falls.push({ c: tc, r: tr - up, y: tr - up, vy: 0, sand: true });
+        n++;
+      }
+      burst(tc, tr, 10 + n * 4, "#b89a6e", "smoke", 2.2);
+      if (n) floatText(tc, tr - 1, "함몰!", "#ffcf6b", 15);
+      S.shake = Math.max(S.shake, 3 + n);
+      D.audio.breakRock();
+      moveTo(tc, tr);
+      S.moveCd = Math.max(S.moveCd, 0.05);
+      updateDepth();
+      return;
+    }
+    if (k === K.VENT) {
+      // 분출구를 뚫으면 바로 터집니다.
+      setTile(tc, tr, K.EMPTY);
+      S.codex.hazard.vent = true;
+      ventErupt(tc, tr, true);
+      S.fuel = Math.max(0, S.fuel - fuelCost(0.45));
+      S.moveCd = Math.max(S.moveCd, 0.7);
+      return;
+    }
     if (k === K.CORE) {
       coreHit(tc, tr);
       return;
@@ -2772,6 +3414,13 @@ window.DCM = window.DCM || {};
       armRock(tc, above);
     }
     setTile(tc, tr, K.EMPTY);
+    // 느슨한 모래는 받치는 게 없으면 무너져 내립니다 — 옆으로 파고들면 머리 위가 쏟아집니다.
+    if (tileAt(tc, tr - 1) === K.SAND) {
+      setTile(tc, tr - 1, K.EMPTY);
+      S.falls.push({ c: tc, r: tr - 1, y: tr - 1, vy: 0, sand: true });
+      S.codex.hazard.sand = true;
+      S.shake = Math.max(S.shake, 3);
+    }
     burst(tc, tr, k === K.ROCK ? 9 : 6, k === K.ROCK ? "#aab6bb" : "#b48a58", "spark", 2.2);
     D.audio.breakRock();
     if (S.mods.rocks && Math.random() < 0.12 * S.mods.rocks) {
@@ -2810,7 +3459,7 @@ window.DCM = window.DCM || {};
     if (D.ui && D.ui.syncCombo) D.ui.syncCombo();
   }
 
-  function awakenRelic(type) {
+  function awakenRelic(type, tc, tr) {
     if (!type || S.relicsOwned[type.id]) return false;
     S.relicsOwned[type.id] = true;
     const st = D.statsFor();
@@ -2822,8 +3471,26 @@ window.DCM = window.DCM || {};
     if (type.id === "beacon") { S.beaconMax = 2; S.beacons = Math.min(2, (S.beacons || 0) + 1); }
     if (type.id === "fuel") { S.maxFuel = Math.round(D.statsFor().maxFuel * (S.mods.fuel || 1)); S.fuel = S.maxFuel; }
     if (D.relicCount() >= D.RELICS.length && !S.ach.relic_all) { S.ach.relic_all = true; D.ui.achieve("relic_all"); }
+    // 각성 연출 — 빛 기둥·룬 흡수·전용 SFX·배너
+    S.relicFx = {
+      id: type.id, color: type.color, name: type.name, t: 1.9, dur: 1.9,
+      x: tc === undefined ? S.pod.x + 0.5 : tc + 0.5,
+      y: tr === undefined ? S.pod.y + 0.5 : tr + 0.5
+    };
+    for (let i = 0; i < 22; i++) {
+      const a = Math.random() * Math.PI * 2, rr = 1 + Math.random() * 2.4;
+      addPart({
+        t: "rune", x: (tc === undefined ? S.pod.x + 0.5 : tc + 0.5) + Math.cos(a) * rr,
+        y: (tr === undefined ? S.pod.y + 0.5 : tr + 0.5) + Math.sin(a) * rr * 0.6,
+        vx: 0, vy: -0.4 - Math.random(), color: type.color, size: 2 + Math.random() * 2,
+        life: 0.9 + Math.random() * 0.7, max: 1.6, ang: Math.random() * Math.PI
+      });
+    }
+    D.audio.relicAwaken(type.id);
+    S.shake = Math.max(S.shake, 10);
+    S.hitstop = Math.max(S.hitstop || 0, 0.09);
     toast("유물 각성 — " + type.name + " · " + type.desc, "good");
-    D.audio.relic();
+    if (D.ui && D.ui.relicBanner) D.ui.relicBanner(type, D.relicAwakenLine[type.id] || "");
     D.saveMeta();
     if (D.ui && D.ui.syncAll) D.ui.syncAll();
     return true;
@@ -2879,7 +3546,7 @@ window.DCM = window.DCM || {};
     S.pod.magnet = Math.max(S.pod.magnet || 0, 1);
     if (vault) {
       const type = D.RELICS[(S.grid.v[tr * S.grid.w + tc] || 0) % D.RELICS.length];
-      awakenRelic(type);
+      awakenRelic(type, tc, tr);
     }
     D.ui.syncHud();
     // 자석 인장 — 주변 광맥을 함께 빨아들입니다.
@@ -2938,6 +3605,15 @@ window.DCM = window.DCM || {};
     if (S.pod.y > D.SKY + 1) {
       const b = D.biomeAt(d);
       S.codex.biome[b.id] = true;
+    }
+    // 심연 기록·등급
+    if (d >= D.CORE_DEPTH) {
+      if (d > (S.abyssBest || 0)) { S.abyssBest = d; D.saveMeta(); }
+      const gr = D.abyssGrade(d);
+      if (S._gradeTag !== gr.tag) {
+        S._gradeTag = gr.tag;
+        if (d > D.CORE_DEPTH + 2) { toast("심연 " + gr.tag + " · " + gr.name + " — " + d + "m", "good"); D.audio.warn(); }
+      }
     }
     if (d < S.deepest) { /* descending back */ }
     D.ui.syncHud();
@@ -3123,42 +3799,92 @@ window.DCM = window.DCM || {};
     }
   }
 
+  // 심연 진입 보장 — 코어를 깬 직후 바로 첫 구간을 열어 둡니다.
+  D.ensureAbyss = function () {
+    if (!S.grid) return;
+    S.endless = true;
+    let guard = 0;
+    while (S.pod.y > S.grid.h - 30 && guard++ < 30) extendGrid();
+  };
+
   function extendGrid() {
-    const add = 60;
+    const add = D.ABYSS_CHUNK;
     const W = S.grid.w, H = S.grid.h;
     const nk = new Uint8Array(W * (H + add));
     const no = new Uint8Array(W * (H + add)).fill(255);
     const nv = new Uint8Array(W * (H + add));
     nk.set(S.grid.k); no.set(S.grid.o); nv.set(S.grid.v);
-    const rnd = D.rng((S.grid.seed ^ (H * 7919)) >>> 0);
-    for (let r = H; r < H + add; r++) {
-      for (let c = 0; c < W; c++) {
-        const i = r * W + c;
-        let k = K.DIRT;
-        if (c < 2 || c >= W - 2) k = K.BEDROCK;
-        else if (r === H + add - 1) k = K.BEDROCK;
-        else {
-          const rr = rnd();
-          if (rr < 0.1) k = K.EMPTY;
-          else if (rr < 0.2) k = K.ROCK;
-          else if (rr < 0.24) k = K.LAVA;
-          else if (rr < 0.27) k = K.GAS;
-          else if (rr < 0.31) k = K.UNSTABLE;
-        }
-        nk[i] = k;
-        nv[i] = (rnd() * 4) | 0;
-        if (k === K.DIRT || k === K.ROCK) {
-          if (rnd() < 0.1) {
-            const deep = H + add - r;
-            const oi = deep < 20 ? 8 : 9;
-            nk[i] = K.ORE; no[i] = oi;
-          }
+    const g2 = { w: W, h: H + add, k: nk, o: no, v: nv, liftCol: (S.grid.liftCol || []).slice() };
+    const chunkIdx = Math.max(0, Math.round((H - D.BASE_H) / add));
+    const rnd = D.rng((S.grid.seed ^ ((H + 1) * 7919)) >>> 0);
+    const res = D.makeAbyssChunk(g2, rnd, H, chunkIdx);
+    S.grid.k = nk; S.grid.o = no; S.grid.v = nv; S.grid.h = H + add;
+    S.grid.liftCol = g2.liftCol;
+    S.abyssChunkIdx = chunkIdx;
+    S.abyssLayer = res.layer;
+
+    // 새 구간의 벌레·골렘·분출구
+    res.spawns.forEach(sp => {
+      if (sp.type === "bug") S.bugs.push({ x: sp.c, y: sp.r, hp: 4, max: 4, cd: 0, face: 1, home: { x: sp.c, y: sp.r }, abyss: true });
+    });
+    if (chunkIdx % 2 === 1) {
+      for (let tries = 0; tries < 40; tries++) {
+        const c = 4 + ((rnd() * (W - 8)) | 0);
+        const r = H + 4 + ((rnd() * (add - 8)) | 0);
+        if (S.grid.k[r * W + c] === K.EMPTY) {
+          S.golems.push({ x: c, y: r, hp: 11, max: 11, cd: 0, face: 1, abyss: true });
+          break;
         }
       }
     }
-    S.grid.k = nk; S.grid.o = no; S.grid.v = nv; S.grid.h = H + add;
-    toast("심연이 더 깊어집니다 — " + ((S.grid.h - D.SKY) * 5) + "m", "info");
+    for (let r = H; r < H + add; r++) {
+      for (let c = 0; c < W; c++) {
+        if (S.grid.k[r * W + c] === K.VENT) {
+          S.vents.push({ c: c, r: r, t: 1.2 + ((c * 7 + r) % 10) * 0.42, ph: ((c * 13 + r) % 5) / 5 });
+        }
+      }
+    }
+    const depth = D.depthOfRow(H);
+    toast("심연 " + (chunkIdx + 1) + "구간 — " + res.layer.name + " · " + depth + "m부터", "info");
+    if (D.ui && D.ui.rebuildRail) D.ui.rebuildRail();
+    D.audio.warn();
   }
+
+  function scanVents() {
+    S.vents = [];
+    if (!S.grid) return;
+    const W = S.grid.w;
+    for (let r = 0; r < S.grid.h; r++) {
+      for (let c = 0; c < W; c++) {
+        if (S.grid.k[r * W + c] === K.VENT) {
+          S.vents.push({ c: c, r: r, t: 1.2 + ((c * 7 + r) % 10) * 0.42, ph: ((c * 13 + r) % 5) / 5 });
+        }
+      }
+    }
+  }
+  D.scanVents = scanVents;
+
+  // 용암 분출구 — 경고 뒤 불기둥, 위 3칸 안에 피해.
+  function ventErupt(c, r, forced) {
+    S.codex.hazard.vent = true;
+    const ts = D.render.ts();
+    for (let i = 1; i <= 3; i++) {
+      if (tileAt(c, r - i) !== K.EMPTY) break;
+      for (let k = 0; k < 5; k++) {
+        addPart({
+          t: "spark", x: c + 0.5 + (Math.random() - 0.5) * 0.5, y: r - i + 0.8,
+          vx: (Math.random() - 0.5) * 1.2, vy: -(2 + Math.random() * 2.4),
+          color: i === 1 ? "#ffd08a" : "#ff7a2a", size: 2 + Math.random() * 2,
+          life: 0.4 + Math.random() * 0.4, max: 0.8
+        });
+      }
+    }
+    addPart({ t: "ring", x: c + 0.5, y: r + 0.5, size: ts * 2.4, color: "#ff9a4a", life: 0.45, max: 0.45, vx: 0, vy: 0 });
+    D.audio.lava();
+    S.shake = Math.max(S.shake, forced ? 10 : 6);
+    if (S.pod && S.pod.x === c && S.pod.y >= r - 3 && S.pod.y <= r) damage(forced ? 10 : 12, "용암 분출");
+  }
+  D.ventErupt = ventErupt;
 
   // ── 소나/폭약/귀환 ───────────────────────────────────
   D.sonar = function () {
@@ -3441,18 +4167,52 @@ window.DCM = window.DCM || {};
       }
     }
     S.falls.forEach(f => {
-      f.vy += dt * 22;
+      f.vy += dt * (f.sand ? 15 : 22);
       f.y += f.vy * dt;
       const below = Math.floor(f.y + 1);
       if (below >= S.grid.h || tileAt(f.c, below) !== K.EMPTY) {
         f.done = true;
-        if (tileAt(f.c, below) !== K.BEDROCK) setTile(f.c, below, K.RUBBLE);
-        if (Math.abs(S.pod.x - f.c) <= 0 && Math.abs(S.pod.y - below) <= 1) damage(14, "낙석");
-        burst(f.c, below, 8, "#9a8a7a", "spark", 2);
-        S.shake = Math.max(S.shake, 6);
+        const podThere = (f.c === S.pod.x && below === S.pod.y);
+        if (!podThere && tileAt(f.c, below) !== K.BEDROCK) setTile(f.c, below, f.sand ? K.SAND : K.RUBBLE);
+        if (Math.abs(S.pod.x - f.c) <= 0 && Math.abs(S.pod.y - below) <= 1) damage(f.sand ? 6 : 14, f.sand ? "모래 함몰" : "낙석");
+        burst(f.c, below, f.sand ? 10 : 8, f.sand ? "#c9a56e" : "#9a8a7a", f.sand ? "smoke" : "spark", 2);
+        S.shake = Math.max(S.shake, f.sand ? 4 : 6);
       }
     });
     S.falls = S.falls.filter(f => !f.done);
+
+    // 용암 분출구 — 가까이 있을 때만 타이머를 돌립니다.
+    if (S.vents && S.vents.length) {
+      for (let i = 0; i < S.vents.length; i++) {
+        const v = S.vents[i];
+        if (Math.abs(v.r - S.pod.y) > 16) { if (v.t < 1.4) v.t = 1.4; continue; }
+        v.t -= dt;
+        if (v.t <= 0) {
+          v.t = 4 + (v.ph || 0) * 2.2;
+          ventErupt(v.c, v.r, false);
+        }
+      }
+    }
+
+    // 유물 상시 연출 — 연료 정제기의 배기, 풍요의 눈 금가루
+    if (S.pod) {
+      S.relicAmbT = (S.relicAmbT || 0) - dt;
+      if (S.relicAmbT <= 0) {
+        S.relicAmbT = 0.55;
+        if (D.hasRelic("fuel")) {
+          addPart({ t: "smoke", x: S.pod.x + 0.5, y: S.pod.y + 0.85, vx: (Math.random() - 0.5) * 0.4, vy: 0.55, color: "#8ff0cf", size: 1.6 + Math.random() * 1.4, life: 0.55, max: 0.8 });
+        }
+        if (D.hasRelic("value")) {
+          addPart({ t: "ember", x: S.pod.x + 0.2 + Math.random() * 0.6, y: S.pod.y + 0.6, vx: (Math.random() - 0.5) * 0.5, vy: 0.5 + Math.random() * 0.5, color: "#ffe08a", size: 1.4, life: 0.9, max: 1.1 });
+        }
+      }
+    }
+
+    // 유물 각성 연출 타이머
+    if (S.relicFx) {
+      S.relicFx.t -= dt;
+      if (S.relicFx.t <= 0) S.relicFx = null;
+    }
 
     // 폭약
     if (S.fuse) {
@@ -3532,6 +4292,11 @@ window.DCM = window.DCM || {};
         q.x = q.x + ((S.pod.x + 0.5) - q.x) * Math.min(1, dt * 14);
         q.y = q.y + ((S.pod.y + 0.5) - q.y) * Math.min(1, dt * 14);
         q.size = D.render.ts() * 0.5 * (1 - ease * 0.5);
+      } else if (q.t === "rune") {
+        // 각성 룬이 포드로 빨려듭니다
+        q.x += ((S.pod.x + 0.5) - q.x) * Math.min(1, dt * 1.9);
+        q.y += ((S.pod.y + 0.5) - q.y) * Math.min(1, dt * 1.9);
+        q.ang = (q.ang || 0) + dt * 2.4;
       } else if (q.t === "ring") {
         // 크기만
       } else if (q.t === "text") {
@@ -3723,6 +4488,8 @@ window.DCM = window.DCM || {};
     el.shopBtn = $("#btnShop");
     el.tripChip = $("#tripChip");
     el.hint = $("#hintFirst");
+    el.rail = $(".depth-rail");
+    el.relicBanner = $("#relicBanner");
   }
 
   function buildRail() {
@@ -3731,8 +4498,9 @@ window.DCM = window.DCM || {};
       const h = (Math.min(b.to, 500) - b.from) / 500 * 100;
       return '<i style="height:' + h + '%;background:' + (b.id === "soil" ? "#6b4327" : b.id === "lime" ? "#46555e" : b.id === "amethyst" ? "#473a60" : b.id === "lava" ? "#3d2f31" : "#274845") + '"></i>';
     }).join("");
-    el.railMarks.innerHTML = D.LIFTS.map(l => '<u style="bottom:' + (l.depth / 500 * 100) + '%"></u>').join("");
+    el.railMarks.innerHTML = D.LIFTS.filter(l => l.depth <= D.CORE_DEPTH).map(l => '<u style="bottom:' + Math.min(100, l.depth / 500 * 100) + '%"></u>').join("");
   }
+  UI.rebuildRail = buildRail;
 
   function applyTitleArt() {
     const wide = window.innerWidth >= 900 && UI.keys && UI.keys.key_wide;
@@ -3770,6 +4538,15 @@ window.DCM = window.DCM || {};
   function refreshTitle() {
     $("#bestDepth").textContent = (S.best || 0).toLocaleString("ko-KR");
     $("#totalGold").textContent = (S.totalGold || 0).toLocaleString("ko-KR");
+    const ab = $("#abyssMeta");
+    if (ab) {
+      if (S.abyssBest > D.CORE_DEPTH) {
+        const gr = D.abyssGrade(S.abyssBest);
+        ab.innerHTML = "심연 <b>" + S.abyssBest + "m</b> · " + gr.tag + " " + gr.name;
+      } else {
+        ab.textContent = "심연 미개척 · 500m 코어를 깨면 열립니다";
+      }
+    }
     $("#btnResume").hidden = !D.hasSavedRun();
     $("#verLabel").textContent = "v" + D.VER;
   }
@@ -3808,25 +4585,24 @@ window.DCM = window.DCM || {};
       b.addEventListener("pointerleave", up);
     });
 
-    // 화면 4분면 터치 이동
+    // 화면 4분면 터치 이동 — 누른 뒤 끌면 방향을 바꿀 수 있습니다.
     el.cv.addEventListener("pointerdown", e => {
       if (S.screen !== "game" || S.paused) return;
       D.audio.unlock();
       const r = el.cv.getBoundingClientRect();
       const px = e.clientX - r.left, py = e.clientY - r.top;
-      const ts = D.render.ts();
-      const podX = (S.pod.x + 0.5) * ts - S.cam.x;
-      const podY = (S.pod.y + 0.5) * ts - S.cam.y;
-      const dx = px - podX, dy = py - podY;
-      let dir;
-      if (Math.abs(dx) > Math.abs(dy)) dir = dx > 0 ? "right" : "left";
-      else dir = dy > 0 ? "down" : "up";
-      UI.heldDir = dir; UI.touchDir = dir;
       UI.touchId = e.pointerId;
+      UI.touchAnchor = { x: px, y: py };
+      touchDir(px, py, false);
+    });
+    el.cv.addEventListener("pointermove", e => {
+      if (UI.touchId !== e.pointerId) return;
+      const r = el.cv.getBoundingClientRect();
+      touchDir(e.clientX - r.left, e.clientY - r.top, true);
     });
     const clearTouch = e => {
       if (UI.touchId === e.pointerId) {
-        UI.touchId = null; UI.touchDir = null;
+        UI.touchId = null; UI.touchDir = null; UI.touchAnchor = null;
         if (!UI.padDir) UI.heldDir = null;
       }
     };
@@ -3915,15 +4691,31 @@ window.DCM = window.DCM || {};
     });
 
     // 엔딩
-    $("#btnEndless").onclick = () => { D.audio.click(); S.screen = "game"; S.paused = false; UI.showScreen("game"); D.audio.bgm("cave"); toast("심연 모드 — 끝없이 내려가세요", "good"); };
+    $("#btnEndless").onclick = () => { D.audio.click(); S.screen = "game"; S.paused = false; D.ensureAbyss(); UI.showScreen("game"); D.audio.bgm("cave"); toast("심연이 열렸습니다 — 아래로 내려가세요", "good"); };
     $("#btnEndingTitle").onclick = () => { D.audio.click(); S.screen = "title"; D.clearSavedRun(); refreshTitle(); UI.showScreen("title"); };
 
     // 오늘의 시련
     $("#btnDailyStart").onclick = () => { D.audio.unlock(); D.audio.click(); startNew(true); };
   }
 
-  function pauseMenu(on) {
-    S.paused = on;
+  // 터치 방향 — 처음 누른 지점 기준으로 끌면 방향이 바뀝니다(가상 조이스틱).
+  function touchDir(px, py, moving) {
+    const ts = D.render.ts();
+    let dx, dy;
+    if (moving && UI.touchAnchor) {
+      dx = px - UI.touchAnchor.x; dy = py - UI.touchAnchor.y;
+      if (Math.abs(dx) + Math.abs(dy) < 16) return;
+    } else {
+      const podX = (S.pod.x + 0.5) * ts - S.cam.x;
+      const podY = (S.pod.y + 0.5) * ts - S.cam.y;
+      dx = px - podX; dy = py - podY;
+      if (Math.abs(dx) + Math.abs(dy) < 9) return;
+    }
+    const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+    UI.heldDir = dir; UI.touchDir = dir;
+  }
+
+  function pauseMenu(on) {    S.paused = on;
     if (on) { D.saveRun(); $("#pauseDepth").textContent = "현재 " + Math.round(D.depthOfRow(S.pod.y)) + "m · 최고 " + S.best + "m"; UI.showScreen("pause"); }
     else UI.showScreen("game");
   }
@@ -3963,7 +4755,9 @@ window.DCM = window.DCM || {};
     const d = D.podDepth();
     S.depth = d;
     el.depth.textContent = Math.round(d);
-    el.biome.textContent = D.biomeAt(d).name;
+    const abyss = d > D.CORE_DEPTH;
+    el.biome.textContent = abyss ? "심연 " + D.abyssGrade(d).tag + " · " + (S.abyssLayer ? S.abyssLayer.name : "깊은 어둠") : D.biomeAt(d).name;
+    if (el.rail) el.rail.classList.toggle("abyss", abyss);
     el.railPod.style.top = Math.max(0, Math.min(100, d / 500 * 100)) + "%";
     el.cargoNum.textContent = S.cargo.length + "/" + st.maxCargo;
     let val = 0;
@@ -3991,6 +4785,7 @@ window.DCM = window.DCM || {};
       if (surf) txt = S.sellQueue ? "광물 정산 중…" : "지상 기지 · 아래로 파고들어 광물을 캐세요";
       else if (full) txt = "가방이 가득 찼습니다 — 지상으로 귀환하세요";
       else if (S.fuel / S.maxFuel < 0.25) txt = "연료가 얼마 남지 않았습니다 — 귀환을 준비하세요";
+      else if (d > D.CORE_DEPTH) txt = "심연 " + D.abyssGrade(d).tag + " · " + (S.abyssLayer ? S.abyssLayer.name : "깊은 어둠");
       el.objective.textContent = txt;
       el.objective.classList.toggle("gone", !txt || (!surf && !full && S.time > 26));
     }
@@ -4065,17 +4860,28 @@ window.DCM = window.DCM || {};
       const cost = maxed ? 0 : u.cost[lvl - 1];
       const can = !maxed && S.gold >= cost;
       const pips = u.levels.map((_, i) => '<i class="' + (i < lvl ? "on" : "") + '"></i>').join("");
+      const nowTxt = D.upNowText(u.id);
+      const nextTxt = maxed ? "" : D.upNoteText(u.id, lvl + 1);
       return '<div class="up-card ' + (maxed ? "max" : "") + '">' +
         '<span class="up-ico">' + ICONS[u.icon] + '</span>' +
         '<div class="up-main">' +
           '<div class="up-name">' + u.name + '</div>' +
           '<div class="up-pips">' + pips + '</div>' +
-          '<div class="up-eff">' + (maxed ? u.levels[lvl - 1].note + " · 최대" : u.levels[lvl].note) + '</div>' +
+          '<div class="up-eff"><em>지금</em> ' + nowTxt +
+            (maxed ? ' <span class="maxed-tag">최대</span>' : ' <span class="to">→</span> ' + nextTxt) + '</div>' +
         '</div>' +
         '<div class="up-buy">' + (maxed ? '<span class="maxed">최대</span>' :
           '<button data-up="' + u.id + '" ' + (can ? "" : "disabled") + '><span class="coin" style="width:11px;height:11px"></span><span class="cost">' + cost.toLocaleString("ko-KR") + '</span></button>') +
         '</div></div>';
     }).join("");
+    // 각성한 유물 — 지금 내 수치
+    const ownedRelics = D.RELICS.filter(r => S.relicsOwned && S.relicsOwned[r.id]);
+    box.innerHTML += '<div class="relic-strip">' +
+      '<div class="rs-head">각성한 유물 <b>' + ownedRelics.length + ' / ' + D.RELICS.length + '</b><span>지금 내 수치</span></div>' +
+      (ownedRelics.length ? ownedRelics.map(r =>
+        '<div class="rs-row"><i style="background:' + r.color + '"></i><b>' + r.name + '</b><span>' + (D.relicNow(r.id) || "") + '</span></div>'
+      ).join("") : '<div class="rs-empty">유물 금고를 열면 그 힘이 영구히 각성합니다 — 고대 코어층 415m 아래</div>') +
+      '</div>';
     const lines = ["“연료는 공짜일세. 장비는 안 그렇지.”", "“드릴이 울면 광맥이 가까운 거야.”", "“깊이 들어갈수록 한 번 더 생각하게 되지.”", "“승강구를 찾으면 목숨이 하나 늘어나는 셈이야.”"];
     $("#shopLine").textContent = pickShopLine(lines);
     const rn = $("#shopRelicNote");
@@ -4116,7 +4922,7 @@ window.DCM = window.DCM || {};
         return '<div class="cx-card ' + (got ? "" : "locked") + '">' +
           '<span class="cx-art"><canvas width="40" height="40" data-gem="' + o.id + '"></canvas></span>' +
           '<div><div class="cx-name">' + (got ? o.name : "???") + '</div>' +
-          '<div class="cx-desc">' + (got ? o.from + "~" + o.to + "m" : "아직 캐지 못했습니다") + '</div>' +
+          '<div class="cx-desc">' + (got ? (o.abyss ? "500m 이하 심연" : o.from + "~" + o.to + "m") : "아직 캐지 못했습니다") + '</div>' +
           '<div class="cx-val">' + (got ? o.value.toLocaleString("ko-KR") + " G" : "") + '</div></div></div>';
       }).join("") + '</div>';
       box.querySelectorAll("canvas[data-gem]").forEach(cv => {
@@ -4135,7 +4941,8 @@ window.DCM = window.DCM || {};
           '<span class="cx-art relic" style="border-color:' + (got ? r.color : "#26464e") + '">' +
           '<i style="background:' + (got ? r.color : "#26464e") + '"></i></span>' +
           '<div><div class="cx-name">' + (got ? r.name : "???") + '</div>' +
-          '<div class="cx-desc">' + (got ? r.desc : "고대 코어층의 유물 금고에서 발견할 수 있습니다") + '</div></div></div>';
+          '<div class="cx-desc">' + (got ? r.desc : "고대 코어층의 유물 금고에서 발견할 수 있습니다") + '</div>' +
+          (got ? '<div class="cx-now">' + (D.relicNow(r.id) || "") + '</div>' : '') + '</div></div>';
       }).join("") + '</div>';
     } else if (tab === "hazard") {
       box.innerHTML = '<div class="cx-grid">' + D.CODEX_HAZARD.map(h => {
@@ -4229,7 +5036,26 @@ window.DCM = window.DCM || {};
     $("#endDepth").textContent = (S.best || 500) + "m";
     $("#endGold").textContent = (S.totalGold || 0).toLocaleString("ko-KR");
     $("#endRelic").textContent = S.relics || 0;
+    const ab = $("#endAbyss");
+    if (ab) ab.textContent = (S.abyssBest || 500) + "m";
     UI.showScreen("ending");
+  };
+
+  // 유물 각성 배너 — 화면 중앙 금빛 카드
+  UI.relicBanner = function (type, line) {
+    const b = el.relicBanner;
+    if (!b) return;
+    b.style.setProperty("--rc", type.color);
+    const n = b.querySelector(".rb-name");
+    const l = b.querySelector(".rb-line");
+    if (n) n.textContent = type.name;
+    if (l) l.textContent = line || type.desc;
+    b.classList.remove("hidden");
+    b.classList.remove("show");
+    void b.offsetWidth;
+    b.classList.add("show");
+    clearTimeout(UI._rbT);
+    UI._rbT = setTimeout(() => { b.classList.remove("show"); b.classList.add("hidden"); }, 2700);
   };
 
   // ── 루프 ─────────────────────────────────────────────

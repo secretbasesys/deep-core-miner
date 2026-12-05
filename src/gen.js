@@ -5,7 +5,8 @@ window.DCM = window.DCM || {};
 
   D.K = {
     EMPTY: 0, DIRT: 1, ROCK: 2, ORE: 3, LAVA: 4, GAS: 5,
-    UNSTABLE: 6, BEDROCK: 7, LIFT: 8, VAULT: 9, CORE: 10, RUBBLE: 11, RICH: 12
+    UNSTABLE: 6, BEDROCK: 7, LIFT: 8, VAULT: 9, CORE: 10, RUBBLE: 11, RICH: 12,
+    SAND: 13, VENT: 14
   };
 
   D.rng = function (seed) {
@@ -108,8 +109,9 @@ window.DCM = window.DCM || {};
       }
     }
 
-    // 광맥 — 광물별 깊이대에 덩어리로
+    // 광맥 — 광물별 깊이대에 덩어리로 (심연 광물은 심연 생성기가 배치)
     D.ORES.forEach((ore, oi) => {
+      if (ore.abyss) return;
       let count;
       if (ore.id === "copper") count = 7;
       else if (ore.id === "coal") count = 6;
@@ -148,11 +150,12 @@ window.DCM = window.DCM || {};
       if (get(c, r) === D.K.DIRT) set(c, r, D.K.UNSTABLE);
     }
 
-    // 승강구 — 깊이별로 좌우 번갈아
+    // 승강구 — 500m까지는 좌우 번갈아 (심연 승강구는 심연 구간에서 배치)
     D.LIFTS.forEach((lift, i) => {
+      if (lift.depth > D.CORE_DEPTH) { lift.placed = false; return; }
       const r = D.rowOfDepth(lift.depth);
       const c = i % 2 === 0 ? 4 : W - 6;
-      lift.row = r; lift.col = c;
+      lift.row = r; lift.col = c; lift.placed = true;
       for (let dc = -1; dc <= 1; dc++) {
         for (let dr = -1; dr <= 1; dr++) {
           if (get(c + dc, r + dr) !== D.K.BEDROCK) set(c + dc, r + dr, D.K.EMPTY);
@@ -243,6 +246,160 @@ window.DCM = window.DCM || {};
       k: Uint8Array.from(s.k), o: Uint8Array.from(s.o), v: Uint8Array.from(s.v),
       front: new Uint8Array(W * H), core: s.core, liftCol: s.liftCol || []
     };
+    // 저장된 승강구 위치 복원 — 이어하기 후 승강구 인식이 어긋나지 않도록.
+    D.LIFTS.forEach((lift, i) => {
+      const c = g.liftCol[i];
+      if (c === undefined || c === null) return;
+      lift.col = c; lift.row = D.rowOfDepth(lift.depth); lift.placed = true;
+    });
     return g;
+  };
+
+  // ── 심연 구간 생성 ─────────────────────────────────
+  // 60행(300m) 단위로 지층 성격이 바뀝니다: 함몰 모래 / 수정 벌레 둥지 / 용암 분출 / 심연 광맥.
+  D.makeAbyssChunk = function (g, rnd, r0, layerIdx) {
+    const K = D.K, W = g.w, H = r0 + D.ABYSS_CHUNK;
+    const inb = (c, r) => c >= 0 && c < W && r >= r0 && r < H;
+    const set = (c, r, k, ore) => {
+      if (!inb(c, r)) return;
+      const i = r * W + c;
+      g.k[i] = k; g.o[i] = ore === undefined ? 255 : ore;
+    };
+    const get = (c, r) => inb(c, r) ? g.k[r * W + c] : K.BEDROCK;
+    const layer = D.ABYSS_LAYERS[layerIdx % D.ABYSS_LAYERS.length];
+    const voidIdx = D.ORES.findIndex(o => o.id === "void");
+    const emberIdx = D.ORES.findIndex(o => o.id === "ember");
+    const spawns = [];
+
+    for (let r = r0; r < H; r++) {
+      for (let c = 0; c < W; c++) {
+        const i = r * W + c;
+        let k = K.DIRT;
+        if (c < 2 || c >= W - 2) k = K.BEDROCK;
+        g.k[i] = k;
+        g.o[i] = 255;
+        g.v[i] = (rnd() * 4) | 0;
+      }
+    }
+
+    // 동굴 — 구불구불한 빈 공간
+    const caveCount = layer.id === "nest" ? 9 : 5;
+    for (let i = 0; i < caveCount; i++) {
+      let c = 3 + ((rnd() * (W - 6)) | 0);
+      let r = r0 + 2 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
+      let ang = rnd() * Math.PI * 2;
+      const len = 6 + ((rnd() * 14) | 0);
+      for (let s = 0; s < len; s++) {
+        const rad = 1 + (rnd() < 0.35 ? 1 : 0);
+        for (let dc = -rad; dc <= rad; dc++) {
+          for (let dr = -rad; dr <= rad; dr++) {
+            if (dc * dc + dr * dr > rad * rad + 0.2) continue;
+            if (c + dc > 2 && c + dc < W - 3) set(c + dc, r + dr, K.EMPTY);
+          }
+        }
+        ang += (rnd() - 0.5) * 1.1;
+        c += Math.round(Math.cos(ang)); r += Math.round(Math.sin(ang));
+        c = Math.max(3, Math.min(W - 4, c)); r = Math.max(r0 + 1, Math.min(H - 3, r));
+      }
+    }
+
+    const blob = (count, k, fromIdx, toIdx) => {
+      for (let i = 0; i < count; i++) {
+        let c = 3 + ((rnd() * (W - 6)) | 0);
+        let r = r0 + 2 + ((rnd() * (D.ABYSS_CHUNK - 5)) | 0);
+        const len = 3 + ((rnd() * 4) | 0);
+        for (let s = 0; s < len; s++) {
+          const cur = get(c, r);
+          if (cur === K.DIRT || cur === K.ROCK) set(c, r, k, fromIdx !== undefined ? fromIdx : undefined);
+          if (rnd() < 0.55) c += (rnd() < 0.5 ? -1 : 1);
+          else r += (rnd() < 0.5 ? -1 : 1);
+          c = Math.max(3, Math.min(W - 4, c));
+          r = Math.max(r0 + 1, Math.min(H - 3, r));
+        }
+      }
+    };
+
+    // 단단한 암반 덩어리
+    for (let i = 0; i < 16; i++) {
+      let c = 3 + ((rnd() * (W - 6)) | 0);
+      let r = r0 + 2 + ((rnd() * (D.ABYSS_CHUNK - 5)) | 0);
+      const len = 3 + ((rnd() * 8) | 0);
+      for (let s = 0; s < len; s++) {
+        if (get(c, r) === K.DIRT) set(c, r, K.ROCK);
+        c += (rnd() * 3 | 0) - 1; r += (rnd() * 3 | 0) - 1;
+        c = Math.max(3, Math.min(W - 4, c)); r = Math.max(r0 + 1, Math.min(H - 3, r));
+      }
+    }
+
+    if (layer.id === "sink") {
+      blob(9, K.SAND);
+      blob(2, K.SAND);
+      blob(6, K.ORE, voidIdx);
+      blob(6, K.UNSTABLE);
+      for (let i = 0; i < 8; i++) {
+        const c = 3 + ((rnd() * (W - 6)) | 0);
+        const r = r0 + ((rnd() * D.ABYSS_CHUNK) | 0);
+        if (get(c, r) !== K.EMPTY) set(c, r, K.SAND);
+      }
+    } else if (layer.id === "nest") {
+      blob(8, K.ORE, voidIdx);
+      blob(2, K.ORE, emberIdx);
+      blob(3, K.RICH, voidIdx);
+      // 수정 벌레 둥지 — 빈 공간에 벌레 떼
+      for (let i = 0; i < 6; i++) {
+        for (let tries = 0; tries < 30; tries++) {
+          const c = 3 + ((rnd() * (W - 6)) | 0);
+          const r = r0 + 2 + ((rnd() * (D.ABYSS_CHUNK - 5)) | 0);
+          if (get(c, r) === K.EMPTY) { spawns.push({ type: "bug", c: c, r: r }); break; }
+        }
+      }
+    } else if (layer.id === "vent") {
+      // 용암 웅덩이 + 분출구
+      for (let p = 0; p < 3; p++) {
+        let c = 4 + ((rnd() * (W - 8)) | 0);
+        let r = r0 + 8 + ((rnd() * (D.ABYSS_CHUNK - 18)) | 0);
+        const len = 6 + ((rnd() * 10) | 0);
+        for (let s = 0; s < len; s++) {
+          if (get(c, r) !== K.BEDROCK) set(c, r, K.LAVA);
+          if (get(c, r - 1) === K.DIRT && rnd() < 0.5) set(c, r - 1, K.VENT);
+          c += (rnd() < 0.5 ? -1 : 1); r += (rnd() < 0.3 ? 1 : 0);
+          c = Math.max(3, Math.min(W - 4, c)); r = Math.max(r0 + 2, Math.min(H - 3, r));
+        }
+      }
+      for (let i = 0; i < 5; i++) {
+        const c = 3 + ((rnd() * (W - 6)) | 0);
+        const r = r0 + 3 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
+        if (get(c, r) === K.DIRT) set(c, r, K.VENT);
+      }
+      blob(5, K.ORE, emberIdx);
+      blob(3, K.ORE, voidIdx);
+      blob(4, K.UNSTABLE);
+    } else {
+      blob(9, K.ORE, voidIdx);
+      blob(5, K.ORE, emberIdx);
+      blob(4, K.RICH, emberIdx);
+      blob(2, K.GAS);
+    }
+
+    // 심연 승강구 — 구간 안에 들어오면 배치
+    const d0 = D.depthOfRow(r0), d1 = D.depthOfRow(H - 1);
+    D.LIFTS.forEach((lift, i) => {
+      if (!lift.abyss || lift.placed) return;
+      if (lift.depth < d0 || lift.depth >= d1) return;
+      const r = D.rowOfDepth(lift.depth) - r0;
+      const c = i % 2 === 0 ? 4 : W - 6;
+      lift.row = r0 + r; lift.col = c; lift.placed = true;
+      g.liftCol = g.liftCol || [];
+      g.liftCol[i] = c;
+      for (let dc = -1; dc <= 1; dc++) {
+        for (let dr = -1; dr <= 1; dr++) {
+          if (get(c + dc, r0 + r + dr) !== K.BEDROCK) set(c + dc, r0 + r + dr, K.EMPTY);
+        }
+      }
+      set(c, r0 + r + 1, K.LIFT);
+    });
+
+    for (let r = r0; r < H; r++) for (let c = 0; c < 2; c++) { set(c, r, K.BEDROCK); }
+    return { layer: layer, spawns: spawns };
   };
 })(window.DCM);

@@ -92,6 +92,22 @@ window.DCM = window.DCM || {};
         const hx = (rnd() * 58) | 0, hy = (rnd() * 50) | 0;
         x.fillStyle = "rgba(200,222,230,0.22)"; x.fillRect(hx, hy, 2, 10);
       }
+    } else if (biome.id === "abyss") {
+      // 심연 — 보랏빛 수정 알갱이와 검은 광맥
+      for (let i = 0; i < 6; i++) {
+        const hx = (rnd() * 56) | 0, hy = (rnd() * 56) | 0;
+        x.fillStyle = "rgba(154,107,255,0.34)"; x.fillRect(hx, hy, 3, 2);
+        x.fillStyle = "rgba(232,206,255,0.55)"; x.fillRect(hx, hy, 1, 1);
+      }
+      for (let i = 0; i < 4; i++) {
+        const hx = (rnd() * 54) | 0, hy = (rnd() * 54) | 0;
+        x.strokeStyle = "rgba(10,5,18,0.55)"; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(hx, hy); x.lineTo(hx + 6, hy + 4); x.lineTo(hx + 4, hy + 11); x.stroke();
+      }
+      for (let i = 0; i < 2; i++) {
+        const hx = (rnd() * 58) | 0, hy = (rnd() * 58) | 0;
+        x.fillStyle = "rgba(240,190,255,0.20)"; x.fillRect(hx, hy, 12, 1);
+      }
     }
     return cv2;
   }
@@ -286,15 +302,15 @@ window.DCM = window.DCM || {};
   function drawBiomeFx(st) {
     const biome = D.biomeAt(st.depth);
     if (biome.id === "lava") {
-      // 열기 아지랑이 — 흔들리는 열선
-      for (let i = 0; i < 11; i++) {
-        const baseY = ((i * 74 + time * 24) % (H + 140)) - 70;
-        const a = 0.06 + 0.045 * Math.sin(time * 1.9 + i * 1.3);
+      // 열기 아지랑이 — 흔들리는 열선 (성능을 위해 6줄·굵은 간격)
+      for (let i = 0; i < 6; i++) {
+        const baseY = ((i * 128 + time * 26) % (H + 160)) - 80;
+        const a = 0.07 + 0.05 * Math.sin(time * 1.9 + i * 1.3);
         g.strokeStyle = "rgba(255,160,70," + Math.max(0.02, a) + ")";
         g.lineWidth = 2;
         g.beginPath();
-        for (let x = 0; x <= W; x += 10) {
-          const y = baseY + Math.sin(x * 0.033 + time * 2.2 + i) * 5;
+        for (let x = 0; x <= W; x += 18) {
+          const y = baseY + Math.sin(x * 0.031 + time * 2.2 + i) * 5;
           if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
         }
         g.stroke();
@@ -305,6 +321,38 @@ window.DCM = window.DCM || {};
       vg.addColorStop(0, "rgba(180,40,10,0)");
       vg.addColorStop(1, "rgba(220,80,18,0.22)");
       g.fillStyle = vg; g.fillRect(0, H * 0.55, W, H * 0.45);
+    } else if (biome.id === "abyss") {
+      // 심연 — 포자 같은 보랏빛 부유물과 떠다니는 수정 파편
+      const par = (st.cam.y * 0.28) % 260;
+      for (let i = 0; i < 6; i++) {
+        const x = ((i * 173 + 40) % (W + 200)) - 60;
+        const y = ((i * 311 + par) % (H + 200)) - 60;
+        const swing = Math.sin(time * 0.7 + i * 1.9) * 10;
+        g.globalAlpha = 0.13 + 0.1 * Math.sin(time * 1.1 + i);
+        g.fillStyle = i % 2 ? "#9a6bff" : "#d47bff";
+        g.beginPath();
+        g.moveTo(x + swing, y);
+        g.lineTo(x + swing + 9, y + 16);
+        g.lineTo(x + swing + 2, y + 34);
+        g.lineTo(x + swing - 7, y + 15);
+        g.closePath(); g.fill();
+        g.globalAlpha = 0.09 + 0.06 * Math.sin(time * 0.8 + i * 2);
+        g.fillStyle = "#ff9ae8";
+        g.beginPath(); g.arc(x + swing + 2, y + 40, 24 + Math.sin(time + i) * 4, 0, Math.PI * 2); g.fill();
+      }
+      g.globalAlpha = 1;
+      const warm = g.createLinearGradient(0, 0, 0, H);
+      warm.addColorStop(0, "rgba(60,20,80,0.22)");
+      warm.addColorStop(0.55, "rgba(10,4,18,0.1)");
+      warm.addColorStop(1, "rgba(140,40,120,0.16)");
+      g.fillStyle = warm; g.fillRect(0, 0, W, H);
+      // 아래에서 오르는 잔불
+      for (let i = 0; i < 4; i++) {
+        const yy = H - ((time * (20 + i * 9) + i * 140) % (H + 80));
+        const xx = ((i * 137 + Math.sin(time * 0.5 + i) * 40) % W);
+        g.fillStyle = "rgba(212,123,255," + (0.10 + 0.06 * Math.sin(time * 2 + i)) + ")";
+        g.fillRect(xx, yy, 3, 3);
+      }
     } else if (biome.id === "core") {
       // 발광 유적 — 패럴럭스로 떼 있는 룬 기둥
       const par = (st.cam.y * 0.35) % 220;
@@ -491,6 +539,17 @@ window.DCM = window.DCM || {};
     }
     if (k === K.DIRT) {
       drawDirt(x, y, c, r, B, gr.v[i]);
+      // 심연 암반에 박힌 보랏빛 수정 조각 — 단조로움을 덜어 줍니다.
+      if (B.id === "abyss" && hash(c * 5 + 3, r * 9 + 1) > 0.84) {
+        const hx = x + TS * (0.2 + hash(c, r) * 0.58);
+        const hy = y + TS * (0.25 + hash(r, c) * 0.5);
+        g.fillStyle = "rgba(154,107,255,0.6)";
+        g.beginPath();
+        g.moveTo(hx, hy - 4); g.lineTo(hx + 3, hy); g.lineTo(hx, hy + 4); g.lineTo(hx - 3, hy);
+        g.closePath(); g.fill();
+        g.fillStyle = "rgba(244,226,255,0.8)";
+        g.fillRect(hx - 1, hy - 2, 1, 2);
+      }
       drawTileEdges(x, y, c, r, st);
     } else if (k === K.ORE) {
       const ore = D.ORES[gr.o[i]] || D.ORES[0];
@@ -575,6 +634,50 @@ window.DCM = window.DCM || {};
       g.fillStyle = "rgba(255,210,120,0.25)";
       g.fillRect(x + 3, y + 3, 2, 2); g.fillRect(x + TS - 6, y + TS - 7, 2, 2);
       drawTileEdges(x, y, c, r, st);
+    } else if (k === K.SAND) {
+      // 함몰 모래 — 보랏빛 암반과 구분되는 따뜻한 모래 결
+      g.fillStyle = "#5e4a39"; g.fillRect(x, y, TS, TS);
+      g.fillStyle = "rgba(196,160,116,0.28)";
+      for (let q = 0; q < 3; q++) {
+        const yy = y + TS * (0.22 + q * 0.28) + Math.sin(time * 1.4 + c + q) * 1.5;
+        g.fillRect(x, yy, TS, 2);
+      }
+      const ph = (time * 0.7 + hash(c * 3, r * 7)) % 1;
+      g.fillStyle = "rgba(240,216,180,0.75)";
+      g.fillRect(x + TS * 0.2 + hash(c, r) * TS * 0.5, y + TS * (0.1 + ph * 0.7), 2, 3);
+      g.fillStyle = "rgba(16,8,10,0.4)";
+      g.fillRect(x, y + TS - 2, TS, 2);
+      g.strokeStyle = "rgba(40,24,16,0.55)"; g.lineWidth = 1;
+      g.strokeRect(x + 0.5, y + 0.5, TS - 1, TS - 1);
+      g.fillStyle = "rgba(210,180,140,0.35)";
+      g.fillRect(x, y + 1, TS, 2);
+      drawTileEdges(x, y, c, r, st);
+    } else if (k === K.VENT) {
+      // 용암 분출구 — 달아오를수록 밝게
+      const v = R.ventMap && R.ventMap[c + "," + r];
+      const hot = v ? Math.max(0, Math.min(1, 1 - Math.max(0, v.t) / 1.1)) : 0;
+      g.fillStyle = "#241512"; g.fillRect(x, y, TS, TS);
+      g.fillStyle = "#341c16"; g.fillRect(x + 2, y + 2, TS - 4, TS - 4);
+      const cx = x + TS / 2, cy = y + TS * 0.62;
+      const gr2 = g.createRadialGradient(cx, cy, 1, cx, cy, TS * 0.6);
+      gr2.addColorStop(0, "rgba(255," + Math.round(180 + hot * 70) + ",90," + (0.55 + hot * 0.45) + ")");
+      gr2.addColorStop(0.5, "rgba(240,90,26," + (0.35 + hot * 0.5) + ")");
+      gr2.addColorStop(1, "rgba(120,24,8,0)");
+      g.fillStyle = gr2;
+      g.fillRect(x, y, TS, TS);
+      g.strokeStyle = "rgba(12,6,4,0.85)"; g.lineWidth = Math.max(1, TS * 0.06);
+      g.beginPath();
+      g.moveTo(x + TS * 0.2, y + TS * 0.2); g.lineTo(x + TS * 0.46, y + TS * 0.5); g.lineTo(x + TS * 0.36, y + TS * 0.8);
+      g.moveTo(x + TS * 0.78, y + TS * 0.3); g.lineTo(x + TS * 0.58, y + TS * 0.58);
+      g.stroke();
+      if (hot > 0.02) {
+        g.globalAlpha = hot;
+        g.fillStyle = "#ffcf6b";
+        g.fillRect(cx - 1, y + TS * 0.1 + (1 - hot) * TS * 0.4, 2, TS * 0.3);
+        g.globalAlpha = 1;
+      }
+      g.strokeStyle = "rgba(255,140,60," + (0.3 + hot * 0.5) + ")"; g.lineWidth = 1;
+      g.strokeRect(x + 1.5, y + 1.5, TS - 3, TS - 3);
     } else if (k === K.BEDROCK) {
       g.fillStyle = "#141b1e"; g.fillRect(x, y, TS, TS);
       g.fillStyle = "#20302f"; g.fillRect(x + 2, y + 2, TS - 4, TS - 4);
@@ -702,6 +805,112 @@ window.DCM = window.DCM || {};
       g.restore();
       g.globalAlpha = 1;
     }
+
+    // ── 유물 상시 연출 — 각성한 유물이 몸 주위에 맴돕니다 ──
+    drawRelicAura(st, sx, sy);
+
+    // 화면을 누르고 있는 동안 방향 표시 (터치 손맛)
+    const hd = st.heldDir;
+    if (hd) {
+      const dirA = { right: 0, left: Math.PI, down: Math.PI / 2, up: -Math.PI / 2 }[hd] || 0;
+      const rr = TS * 0.78 + Math.sin(time * 10) * 1.5;
+      g.save();
+      g.translate(sx, sy);
+      g.rotate(dirA);
+      g.globalAlpha = 0.55;
+      g.fillStyle = "#ffe9a8";
+      g.beginPath();
+      g.moveTo(rr, 0);
+      g.lineTo(rr - TS * 0.26, -TS * 0.16);
+      g.lineTo(rr - TS * 0.26, TS * 0.16);
+      g.closePath(); g.fill();
+      g.restore();
+      g.globalAlpha = 1;
+    }
+  }
+
+  function drawRelicAura(st, sx, sy) {
+    const owned = D.RELICS.filter(r => st.relicsOwned && st.relicsOwned[r.id]);
+    if (!owned.length) return;
+    // 포드 주위를 도는 유물 룬 (최대 8개)
+    g.save();
+    g.translate(sx, sy);
+    owned.forEach((r, i) => {
+      const a = time * 0.55 + i * (Math.PI * 2 / owned.length);
+      const rad = TS * 1.22;
+      const x = Math.cos(a) * rad;
+      const y = Math.sin(a) * rad * 0.62 + Math.sin(time * 1.6 + i) * 2;
+      const front = Math.sin(a) > -0.2;
+      g.globalAlpha = front ? 0.95 : 0.45;
+      g.save();
+      g.translate(x, y);
+      g.rotate(a + Math.PI / 4 + time * 0.4);
+      g.fillStyle = r.color;
+      g.fillRect(-2.2, -2.2, 4.4, 4.4);
+      g.restore();
+      g.globalAlpha = front ? 0.3 : 0.14;
+      g.fillStyle = r.color;
+      g.beginPath(); g.arc(x, y, 6.5, 0, Math.PI * 2); g.fill();
+    });
+    g.restore();
+    g.globalAlpha = 1;
+
+    // 화염 수호 부적 — 열 차단막
+    if (st.relicsOwned && st.relicsOwned.lava) {
+      const hot = st.depth >= 300;
+      const pulse = 0.25 + 0.15 * Math.sin(time * 3.2);
+      g.save();
+      g.translate(sx, sy);
+      g.rotate(time * 0.35);
+      g.strokeStyle = "rgba(255,140,74," + (hot ? pulse + 0.25 : pulse * 0.6) + ")";
+      g.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        g.beginPath();
+        g.arc(0, 0, TS * (0.72 + i * 0.06), i * 2.4, i * 2.4 + 1.5);
+        g.stroke();
+      }
+      g.restore();
+    }
+    // 강철 외골격 — 판금 테두리
+    if (st.relicsOwned && st.relicsOwned.hull) {
+      g.strokeStyle = "rgba(190,214,228,0.4)";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(sx, sy, TS * 0.58, 0.25, Math.PI - 0.25);
+      g.stroke();
+    }
+    // 별의 나침반 — 바깥을 도는 소나 눈금과 주기적인 파동
+    if (st.relicsOwned && st.relicsOwned.sonar) {
+      g.save();
+      g.translate(sx, sy);
+      g.rotate(-time * 0.25);
+      g.strokeStyle = "rgba(180,140,232,0.18)";
+      g.lineWidth = 1;
+      g.beginPath(); g.arc(0, 0, TS * 2.5, 0, Math.PI * 2); g.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2;
+        g.beginPath();
+        g.moveTo(Math.cos(a) * TS * 2.3, Math.sin(a) * TS * 2.3);
+        g.lineTo(Math.cos(a) * TS * 2.7, Math.sin(a) * TS * 2.7);
+        g.stroke();
+      }
+      g.restore();
+      // 5.5초마다 옅은 파동 — 나침반이 광맥을 더듬는 느낌
+      const ph = (time % 5.5) / 5.5;
+      if (ph < 0.55) {
+        const k = ph / 0.55;
+        g.strokeStyle = "rgba(180,140,232," + (0.28 * (1 - k)) + ")";
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(sx, sy, TS * (1 + k * 3.2), 0, Math.PI * 2); g.stroke();
+      }
+    }
+    // 승강구 열쇠 — 비콘 준비 상태 표시
+    if (st.relicsOwned && st.relicsOwned.beacon) {
+      const b = 0.3 + 0.25 * Math.sin(time * 2.4);
+      g.strokeStyle = "rgba(159,216,255," + b + ")";
+      g.lineWidth = 1.5;
+      g.beginPath(); g.arc(sx, sy - TS * 0.7, TS * 0.22, 0, Math.PI * 2); g.stroke();
+    }
   }
 
   function drawEnemies(st) {
@@ -777,6 +986,17 @@ window.DCM = window.DCM || {};
         g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 6, 6);
         g.globalAlpha = a * 0.95;
         g.fillRect(Math.round(x), Math.round(y), 2, 2);
+        g.globalAlpha = 1;
+      } else if (p.t === "rune") {
+        g.save();
+        g.translate(x, y);
+        g.rotate((p.ang || 0) + time * 3);
+        g.globalAlpha = Math.min(1, a * 1.4);
+        g.fillStyle = p.color;
+        g.fillRect(-2.4, -2.4, 4.8, 4.8);
+        g.globalAlpha = Math.min(1, a * 0.4);
+        g.beginPath(); g.arc(0, 0, 7, 0, Math.PI * 2); g.fill();
+        g.restore();
         g.globalAlpha = 1;
       }
     });
@@ -873,7 +1093,7 @@ window.DCM = window.DCM || {};
 
   function drawLiftHints(st) {
     D.LIFTS.forEach(l => {
-      if (st.unlocked[l.depth]) return;
+      if (st.unlocked[l.depth] || !l.placed) return;
       const x = (l.col + 0.5) * TS - R.camX;
       const y = (l.row + 1.5) * TS - R.camY;
       if (x < -60 || x > W + 60 || y < -60 || y > H + 60) return;
@@ -945,18 +1165,19 @@ window.DCM = window.DCM || {};
   function drawDepthMarks(st) {
     const step = 50;
     const d0 = Math.floor((R.camY / TS - D.SKY + 1) * 5 / step) * step;
-    for (let d = d0; d <= d0 + 500; d += step) {
-      if (d < 0 || d > D.CORE_DEPTH) continue;
+    for (let d = d0; d <= d0 + 560; d += step) {
+      if (d < 0 || d > 2000) continue;
       const y = (D.rowOfDepth(d) * TS) - R.camY;
       if (y < 120 || y > H + 20) continue;
-      g.globalAlpha = 0.16;
-      g.strokeStyle = "#cfe8e4";
+      const abyss = d > D.CORE_DEPTH;
+      g.globalAlpha = abyss ? 0.2 : 0.16;
+      g.strokeStyle = abyss ? "#c79bff" : "#cfe8e4";
       g.setLineDash([4, 8]);
       g.lineWidth = 1;
       g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
       g.setLineDash([]);
       g.globalAlpha = 0.5;
-      g.fillStyle = "#dff3ef";
+      g.fillStyle = abyss ? "#e0c8ff" : "#dff3ef";
       g.font = "700 11px Galmuri11, monospace";
       g.textAlign = "left";
       g.fillText(d + "m", 8, y - 4);
@@ -964,10 +1185,65 @@ window.DCM = window.DCM || {};
     }
   }
 
+  // ── 유물 각성 연출 — 빛 기둥·충격 링·포드로 빨려드는 룬 ──
+  function drawRelicFx(st) {
+    const fx = st.relicFx;
+    if (!fx) return;
+    const t = 1 - Math.max(0, fx.t / (fx.dur || 1.9));
+    const x = fx.x * TS - R.camX;
+    const y = fx.y * TS - R.camY;
+    const px = (st.pod.x + 0.5) * TS - R.camX;
+    const py = (st.pod.y + 0.5) * TS - R.camY;
+    if (x < -TS * 3 || x > W + TS * 3) return;
+    g.save();
+    // 빛 기둥 — 위로 솟았다가 잦아듭니다
+    const beamA = Math.sin(Math.min(1, t * 1.6) * Math.PI) * 0.9;
+    const bw = TS * (0.5 + t * 0.45);
+    const grad = g.createLinearGradient(x, y - TS * 10, x, y + TS);
+    grad.addColorStop(0, "rgba(255,255,255,0)");
+    grad.addColorStop(0.5, rgba(fx.color || "#ffd06b", 0.28 * beamA));
+    grad.addColorStop(1, rgba(fx.color || "#ffd06b", 0.7 * beamA));
+    g.fillStyle = grad;
+    g.fillRect(x - bw / 2, y - TS * 10, bw, TS * 11);
+    g.fillStyle = rgba(fx.color || "#ffd06b", 0.22 * beamA);
+    g.fillRect(x - bw, y - TS * 10, bw * 2, TS * 11);
+    // 충격 링
+    for (let i = 0; i < 3; i++) {
+      const rt = (t - i * 0.12) / 0.7;
+      if (rt <= 0 || rt >= 1) continue;
+      g.strokeStyle = rgba(fx.color || "#ffd06b", (1 - rt) * 0.8);
+      g.lineWidth = Math.max(1.5, 5 * (1 - rt));
+      g.beginPath(); g.arc(x, y, rt * TS * 6, 0, Math.PI * 2); g.stroke();
+    }
+    // 포드로 흡수되는 빛줄기
+    const a2 = Math.max(0, 1 - Math.abs(t - 0.55) * 2.2);
+    if (a2 > 0.02) {
+      g.strokeStyle = rgba(fx.color || "#ffd06b", a2 * 0.55);
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo((x + px) / 2 + Math.sin(time * 6) * 14, (y + py) / 2 - TS * 1.2, px, py);
+      g.stroke();
+    }
+    // 둘레 룬
+    for (let i = 0; i < 8; i++) {
+      const a = time * 1.4 + i * Math.PI / 4;
+      const rr = TS * (1.2 + t * 2.4);
+      g.globalAlpha = Math.max(0, 1 - t) * 0.8;
+      g.fillStyle = fx.color || "#ffd06b";
+      g.fillRect(x + Math.cos(a) * rr - 2, y + Math.sin(a) * rr - 2, 4, 4);
+    }
+    g.globalAlpha = 1;
+    g.restore();
+  }
+
   R.frame = function (st, dt) {
     time = st.time;
     R.camX = st.cam.x;
     R.camY = st.cam.y;
+    st.heldDir = D.ui && D.ui.heldDir;
+    R.ventMap = {};
+    if (st.vents) st.vents.forEach(v => { R.ventMap[v.c + "," + v.r] = v; });
     g.clearRect(0, 0, W, H);
     R.drawBackground(st);
     drawBiomeFx(st);
@@ -986,6 +1262,7 @@ window.DCM = window.DCM || {};
     drawDepthMarks(st);
     drawLiftHints(st);
     drawCoreCracks(st);
+    drawRelicFx(st);
     drawEnemies(st);
     drawParticles(st);
     drawPod(st);

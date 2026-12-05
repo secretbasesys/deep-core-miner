@@ -3,11 +3,13 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "1.2.0";
+  D.VER = "1.3.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
+  D.BASE_H = 111;      // 500m 격자의 행 수 (심연 구간 시작 행)
   D.CORE_DEPTH = 500;
+  D.ABYSS_CHUNK = 60;  // 심연 한 구간(60행 = 300m)
 
   D.BIOMES = [
     {
@@ -52,8 +54,34 @@ window.DCM = window.DCM || {};
     { id: "ruby",     name: "루비",       from: 300, to: 455, value: 310, w: 1, hard: 1.5, color: "#ff4a63", light: "#ffa3b0", dark: "#96202f", shape: "crystal" },
     { id: "titan",    name: "티타늄",     from: 335, to: 480, value: 250, w: 1, hard: 2.1, color: "#a9bccd", light: "#e6f2ff", dark: "#5b6c7c", shape: "lump" },
     { id: "star",     name: "별빛 수정",  from: 400, to: 498, value: 460, w: 1, hard: 1.7, color: "#7ce8ff", light: "#d6faff", dark: "#2c7f99", shape: "star" },
-    { id: "relic",    name: "고대 유물",  from: 428, to: 500, value: 700, w: 2, hard: 1.9, color: "#ffd06b", light: "#fff3c4", dark: "#a07421", shape: "relic" }
+    { id: "relic",    name: "고대 유물",  from: 428, to: 500, value: 700, w: 2, hard: 1.9, color: "#ffd06b", light: "#fff3c4", dark: "#a07421", shape: "relic" },
+    // 심연 전용 — 500m 아래에서만 나옵니다.
+    { id: "void",     name: "심연 수정",  from: 500, to: 9999, value: 660, w: 1, hard: 1.85, color: "#9a6bff", light: "#dcc4ff", dark: "#4a2a86", shape: "cluster", abyss: true },
+    { id: "ember",    name: "용암 핵",    from: 500, to: 9999, value: 840, w: 1, hard: 2.35, color: "#ff7a2a", light: "#ffd08a", dark: "#8a2a06", shape: "nugget", abyss: true }
   ];
+
+  // 심연 구간 — 60행(300m)마다 성격이 바뀝니다.
+  D.ABYSS_LAYERS = [
+    { id: "sink", name: "함몰 지대", desc: "모래가 무너지는 지층" },
+    { id: "nest", name: "수정 벌레 둥지", desc: "벌레 떼가 광맥을 지킨다" },
+    { id: "vent", name: "용암 분출 지대", desc: "바닥에서 불기둥이 솟는다" },
+    { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다" }
+  ];
+
+  // 심연 등급 — 깊이 기록에 이름을 붙입니다.
+  D.ABYSS_GRADES = [
+    { min: 500, tag: "I", name: "심연 진입" },
+    { min: 650, tag: "II", name: "하강자" },
+    { min: 800, tag: "III", name: "나락의 눈" },
+    { min: 950, tag: "IV", name: "무저갱" },
+    { min: 1100, tag: "V", name: "심장 도둑" },
+    { min: 1300, tag: "VI", name: "지하의 주인" }
+  ];
+  D.abyssGrade = function (depth) {
+    let g = D.ABYSS_GRADES[0];
+    D.ABYSS_GRADES.forEach(x => { if (depth >= x.min) g = x; });
+    return g;
+  };
 
   D.UPGRADES = [
     {
@@ -128,7 +156,11 @@ window.DCM = window.DCM || {};
     { depth: 100, row: 0, col: 0, name: "100m 승강구" },
     { depth: 200, row: 0, col: 0, name: "200m 승강구" },
     { depth: 300, row: 0, col: 0, name: "300m 승강구" },
-    { depth: 400, row: 0, col: 0, name: "400m 승강구" }
+    { depth: 400, row: 0, col: 0, name: "400m 승강구" },
+    // 심연 승강구 — 심연 구간이 열릴 때 배치됩니다.
+    { depth: 650, row: 0, col: 0, name: "650m 심연 승강구", abyss: true },
+    { depth: 800, row: 0, col: 0, name: "800m 심연 승강구", abyss: true },
+    { depth: 950, row: 0, col: 0, name: "950m 심연 승강구", abyss: true }
   ];
 
   D.ACHIEVEMENTS = [
@@ -191,7 +223,9 @@ window.DCM = window.DCM || {};
     { id: "rock", name: "불안정 낙석", desc: "아래를 파면 흔들리다 떨어집니다. 한 발 물러나 기다리세요." },
     { id: "bug", name: "결정 딱정벌레", desc: "광맥을 지킵니다. 드릴로 들이받거나 다이너마이트로 처치하세요." },
     { id: "golem", name: "고대 골렘", desc: "코어층의 수문장입니다. 다이너마이트 아니면 상대하기 어렵습니다." },
-    { id: "vault", name: "유물 금고", desc: "금빛 틈이 보이는 암반입니다. 뚫으면 고대 유물이 나옵니다." }
+    { id: "vault", name: "유물 금고", desc: "금빛 틈이 보이는 암반입니다. 뚫으면 고대 유물이 나옵니다." },
+    { id: "sand", name: "함몰 모래", desc: "심연의 무른 모래층입니다. 파면 위쪽 모래가 무너져 내립니다." },
+    { id: "vent", name: "용암 분출구", desc: "심연 바닥의 균열입니다. 붉게 달아오르면 곧 불기둥이 솟습니다." }
   ];
 
   D.TIPS = [
@@ -204,6 +238,77 @@ window.DCM = window.DCM || {};
     "깊은 곳의 광물일수록 비싸지만, 그만큼 돌아오기 어렵습니다.",
     "3초 안에 광물을 이어 캐면 연쇄 배율이 붙습니다 — 최대 ×2.0.",
     "금빛으로 반짝이는 황금 광맥은 값이 2.2배, 연쇄도 2칸 올려 줍니다.",
-    "유물 금고를 열면 그 유물의 힘이 영구히 각성합니다."
+    "유물 금고를 열면 그 유물의 힘이 영구히 각성합니다.",
+    "500m 코어를 깨면 심연이 열립니다 — 지층마다 다른 위험이 기다립니다.",
+    "심연의 함몰 모래는 파는 순간 위쪽이 무너집니다. 한 칸 물러나세요.",
+    "용암 분출구가 붉게 달아오르면 그 위를 비켜 지나가세요."
   ];
+
+  // ── 업그레이드 표기 단일 소스 ─────────────────────────
+  // 상점·툴팁·검증 스크립트가 모두 이 함수에서 문구를 가져와 수치가 어긋나지 않습니다.
+  const DRILL_MULT = lv => 1 + 0.28 * (lv - 1);
+  const JET_TIME = lv => 0.135 - 0.012 * (lv - 1);
+  const FUEL_MAX = lv => [120, 160, 205, 260, 320][lv - 1];
+  const CARGO_MAX = lv => [8, 12, 16, 22, 28][lv - 1];
+  const HULL_MAX = lv => [100, 125, 155, 190, 230][lv - 1];
+  const SONAR_R = lv => [6, 8, 10, 12, 15][lv - 1];
+  const DYN_N = lv => [2, 3, 4, 5, 6][lv - 1];
+  D.upBase = { drill: DRILL_MULT, jet: JET_TIME, fuel: FUEL_MAX, cargo: CARGO_MAX, hull: HULL_MAX, sonar: SONAR_R, dyn: DYN_N };
+
+  // 그 레벨에서 실제로 적용되는 효과 문구 (유물·오늘의 시련 보정 포함)
+  D.upNoteText = function (id, lv) {
+    switch (id) {
+      case "drill":
+        if (lv <= 1) return "기본 드릴";
+        return "굴착 시간 -" + Math.round((1 - 1 / DRILL_MULT(lv)) * 100) + "%" + (lv >= 3 ? " · 티타늄" : "");
+      case "jet":
+        if (lv <= 1) return "기본 부양";
+        return "이동 속도 +" + Math.round((0.135 / JET_TIME(lv) - 1) * 100) + "%";
+      case "fuel":
+        return "연료 " + FUEL_MAX(lv) + " L";
+      case "cargo":
+        return "가방 " + CARGO_MAX(lv) + "칸";
+      case "hull": {
+        const bonus = D.hasRelic && D.hasRelic("hull") ? 30 : 0;
+        return "내구 " + (HULL_MAX(lv) + bonus) + (bonus ? " (외골격 +30)" : "");
+      }
+      case "util": {
+        const sonar = SONAR_R(lv) + ((D.S && D.S.mods && D.S.mods.sonar) || 0) + (D.hasRelic && D.hasRelic("sonar") ? 3 : 0);
+        return "소나 " + sonar + "칸 · 폭약 " + DYN_N(lv);
+      }
+    }
+    return "";
+  };
+  D.upNowText = function (id) {
+    return D.upNoteText(id, (D.S && D.S.upgrades && D.S.upgrades[id]) || 1);
+  };
+
+  // 유물이 지금 내 수치에 얼마나 반영됐는지 — 보급소·도감 카드에 그대로 씁니다.
+  D.relicNow = function (id) {
+    const owned = D.hasRelic && D.hasRelic(id);
+    if (!owned) return null;
+    switch (id) {
+      case "magnet":  return "지금 반경 1.6칸 · 최대 2개 흡입";
+      case "lava":    return "지금 용암 피해 -60%";
+      case "drill":   return "지금 굴착 시간 -11%";
+      case "fuel":    return "지금 연료 소모 -12%";
+      case "value":   return "지금 정산 가치 +15%";
+      case "hull":    return "지금 선체 최대 " + (D.statsFor ? D.statsFor().maxHp : 100) + " (+30)";
+      case "beacon":  return "지금 비콘 " + (D.S ? (D.S.beaconMax || 2) : 2) + "개 · 화물 손실 15%";
+      case "sonar":   return "지금 소나 " + (D.statsFor ? D.statsFor().sonar : 6) + "칸 · 연료 5";
+    }
+    return null;
+  };
+
+  // 유물 각성 순간의 한 줄 연출 문구
+  D.relicAwakenLine = {
+    magnet: "광맥이 몸 쪽으로 휘어듭니다",
+    lava: "열기가 선체를 비껴갑니다",
+    drill: "드릴이 낮게 울립니다",
+    fuel: "연료 탱크가 맑게 채워집니다",
+    value: "광물이 더 무겁게 손에 남습니다",
+    hull: "선체에 강철 판이 덧대집니다",
+    beacon: "승강구의 불빛이 둘로 늘어납니다",
+    sonar: "귀에 파동이 먼저 닿습니다"
+  };
 })(window.DCM);

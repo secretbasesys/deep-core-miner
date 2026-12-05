@@ -102,6 +102,17 @@ window.DCM = window.DCM || {};
       seq.forEach((f, i) => tone(f, i === seq.length - 1 ? 0.9 : 0.3, "triangle", 0.11, 1, A.rev, ctx ? ctx.currentTime + i * 0.11 : 0));
       tone(196, 0.8, "sine", 0.08);
     },
+    relicAwaken(id) {
+      const c0 = ctx ? ctx.currentTime : 0;
+      // 낮은 울림 → 솟는 빛줄기 → 반짝임
+      tone(73.42, 1.5, "sine", 0.26, 0.9);
+      tone(110, 1.1, "triangle", 0.12, 1.0, A.rev);
+      const rise = id === "sonar" ? [523, 784, 1046, 1568] : [392, 587, 784, 1175];
+      rise.forEach((f, i) => tone(f, 0.5, "triangle", 0.1, 1.02, A.rev, c0 + 0.16 + i * 0.1));
+      [2093, 2637, 3136].forEach((f, i) => tone(f, 0.28, "sine", 0.05, 1.0, A.rev, c0 + 0.62 + i * 0.07));
+      noise(0.6, 0.08, 1800, 0.9);
+    },
+    ventWarn() { tone(300, 0.16, "sawtooth", 0.08, 1.4); noise(0.2, 0.09, 260, 0.5, "lowpass"); },
     coreHit(stage) {
       const s = stage || 1;
       noise(0.35 + s * 0.12, 0.24 + s * 0.06, 180 - s * 20, 0.5, "lowpass");
