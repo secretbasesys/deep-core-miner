@@ -115,12 +115,14 @@ b,strong{font-weight:700}
 .rail-pod{position:absolute;left:-5px;width:17px;height:5px;background:#ffe9a8;border-radius:1px;box-shadow:0 0 8px #ffcf6b,0 0 2px #fff}
 
 .objective{position:absolute;top:calc(78px + var(--safe-t));left:50%;transform:translateX(-50%);
-  font-size:11px;color:#cfe7df;background:rgba(7,18,19,.72);border:1px solid #28474a;padding:5px 10px;border-radius:20px;
-  white-space:nowrap;max-width:86vw;overflow:hidden;text-overflow:ellipsis;transition:opacity .5s}
+  font-size:11px;color:#e4f6ee;background:rgba(7,18,19,.94);border:1px solid #3a6064;padding:5px 11px;border-radius:16px;
+  white-space:normal;text-align:center;line-height:1.35;max-width:min(88vw,520px);
+  box-shadow:0 3px 10px rgba(0,0,0,.45);transition:opacity .5s}
 .objective.gone{opacity:0}
 .objective.coach{border-color:#7fbfa8;background:rgba(10,28,24,.85);color:#e8fff4;font-weight:700}
 /* 토스트가 뜨는 동안에는 목표 pill을 비켜 세워 두 줄이 동시에 차지하지 않게 합니다. */
-#hud.toasting .objective{opacity:0}
+/* 숨김은 즉시 — .5초 투명도 전환 때문에 토스트와 겹쳐 보이던 프레임을 없앱니다. */
+#hud.toasting .objective{opacity:0;transition:none}
 /* 첫 원정에서는 덜 중요한 층 레일·연쇄 칩을 접습니다. */
 #hud.first-trip .depth-rail,#hud.first-trip .combo-chip{display:none}
 /* 코치가 가리키는 버튼 — 금빛으로 천천히 맥동 */
@@ -172,6 +174,8 @@ b,strong{font-weight:700}
 .trip-chip .tc-line b.no{color:#2a0e08;background:#ff9a7a}
 .trip-chip .tc-line.risk i{width:7px;height:7px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 5px currentColor}
 .trip-chip .tc-line.next{color:#ffe9a8;font-weight:700}
+.trip-chip .tc-line.achnext{color:#9dd8c6}
+.trip-chip .tc-line.achnext span{font-size:9.5px;color:#6f958c;letter-spacing:.4px}
 .trip-chip .tc-x{position:absolute;right:-2px;top:-2px;width:26px;height:26px;border-radius:4px;font-size:12px;line-height:1;
   color:#a9d9b9;background:#0d1f16;border:1px solid #2f5a3e;pointer-events:auto}
 .trip-chip .tc-x:after{content:"";position:absolute;inset:-8px;border-radius:8px}
@@ -421,6 +425,7 @@ b,strong{font-weight:700}
 .ach-cat:first-of-type{margin-top:4px}
 .ach-cat b{font-size:11px;letter-spacing:.6px;color:#8fd6c4}
 .ach-cat span{margin-left:auto;font-size:9.5px;color:#7e968f}
+.ach-next{margin:-2px 0 8px;padding:6px 9px;border:1px dashed #2d5a58;border-radius:4px;background:rgba(10,26,26,.6);font-size:10.5px;color:#cfe6d4;line-height:1.4}
 
 /* 일시정지 */
 .pause-panel{max-width:420px}
@@ -696,7 +701,7 @@ b,strong{font-weight:700}
   .cargo-chip{bottom:22px;left:50%}
   .combo-chip{right:20px;bottom:108px}
   .shop-btn{bottom:22px;left:20px}
-  .toasts{top:calc(132px + var(--safe-t))}
+  .toasts{top:calc(144px + var(--safe-t))}
   .title-wrap{justify-content:flex-end;padding:40px 6vw 56px;max-width:1300px;margin:0 auto}
   .logo{position:absolute;left:6vw;top:12vh}
   .logo-en{font-size:64px}
@@ -4300,6 +4305,37 @@ window.DCM = window.DCM || {};
   }
   D.nextGoal = nextGoal;
 
+  // ── 다음 업적 ─────────────────────────────────────────
+  // 지금 가장 가까운 업적 1~2개를 셉니다. 실제로 세는 값(깊이·골드·처치·해금·도감)만 쓰고,
+  // 셀 수 없는 업적은 목록에서 빠집니다 — 도감 업적 탭과 정산 카드가 같은 함수를 씁니다.
+  D.nearAch = function (n) {
+    const out = [];
+    const push = (id, cur, need, fmt) => {
+      if (S.ach && S.ach[id]) return;
+      if (!(need > 0) || cur >= need) return;
+      out.push({ id: id, cur: cur, need: need, ratio: cur / need, rem: fmt(need - cur) });
+    };
+    const best = S.best || 0;
+    [["d100", 100], ["d200", 200], ["d300", 300], ["d400", 400], ["core", 500],
+      ["abyss2", 650], ["abyss3", 800], ["abyss5", 1100], ["abyss7", 2100],
+      ["abyss8", 3000], ["abyss9", 3500], ["abyss10", 4000]]
+      .forEach(pair => push(pair[0], best, pair[1], r => r + "m"));
+    push("gold10k", S.totalGold || 0, 10000, r => r.toLocaleString("ko-KR") + " G");
+    push("gold50k", S.totalGold || 0, 50000, r => r.toLocaleString("ko-KR") + " G");
+    push("bug10", S.bugsKilled || 0, 10, r => r + "마리");
+    push("dyn10", S.dynUsed || 0, 10, r => r + "번");
+    push("rich10", S.richCount || 0, 10, r => r + "개");
+    push("relic5", S.relics || 0, 5, r => r + "개");
+    push("combo20", (S.combo && S.combo.best) || 1, 2, r => "×" + r.toFixed(1));
+    push("lift4", D.LIFTS.filter(l => S.unlocked[l.depth]).length, D.LIFTS.length, r => r + "곳");
+    push("ore_all", Object.keys((S.codex && S.codex.ore) || {}).length, D.ORES.length, r => r + "종");
+    out.sort((a, b) => b.ratio - a.ratio || a.need - b.need);
+    return out.slice(0, Math.max(1, n || 1)).map(r => {
+      const a = D.ACHIEVEMENTS.find(x => x.id === r.id) || { name: r.id, desc: "" };
+      return { id: r.id, name: a.name, desc: a.desc, rem: r.rem, ratio: r.ratio, need: r.need };
+    });
+  };
+
   // 지상에서 아래로 내려가는 순간 한 번만 원정 장부를 엽니다.
   function beginTrip() {
     if (S.trip && S.trip.active) return;
@@ -5693,8 +5729,15 @@ window.DCM = window.DCM || {};
     if (worldW <= sz.w) tx = (worldW - sz.w) / 2;
     else tx = Math.max(0, Math.min(worldW - sz.w, tx));
     ty = Math.max(-ts * 2.2, Math.min(S.grid.h * ts - sz.h, ty));
-    S.cam.x += (tx - S.cam.x) * Math.min(1, dt * 7.5);
-    S.cam.y += (ty - S.cam.y) * Math.min(1, dt * 7.5);
+    // 승강구 이동처럼 포드가 화면 밖으로 크게 점프하면 카메라를 바로 붙입니다 —
+    // 따라가는 동안 HUD 깊이와 화면의 깊이 눈금이 서로 다른 구간을 보이던 문제를 없앱니다.
+    const jumpX = Math.abs(tx - S.cam.x) > sz.w * 1.2;
+    const jumpY = Math.abs(ty - S.cam.y) > sz.h * 1.2;
+    if (jumpX || jumpY) { S.cam.x = tx; S.cam.y = ty; }
+    else {
+      S.cam.x += (tx - S.cam.x) * Math.min(1, dt * 7.5);
+      S.cam.y += (ty - S.cam.y) * Math.min(1, dt * 7.5);
+    }
 
     if (!S.screenShake) S.screenShake = 0;
     S.screenShake = S.shake;
@@ -6332,6 +6375,12 @@ window.DCM = window.DCM || {};
         const r = ts.risk;
         const gold = (ts.gold || 0).toLocaleString("ko-KR");
         const compact = !!ts.compact;
+        // 다음 업적 — 계약 재도전이 걸려 있거나 다음 목표와 같은 깊이면 겹치므로 한 줄만 남깁니다.
+        const na = (D.nearAch && !compact) ? D.nearAch(1)[0] : null;
+        const retry = !!(r && r.inPlay && !r.ok);
+        const sameAsGoal = !!(na && ts.next && ts.next.type === "depth" && Math.abs((ts.next.target || 0) - (na.need || 0)) < 1);
+        const achLine = (na && !retry && !sameAsGoal)
+          ? '<div class="tc-line achnext"><span>다음 업적</span> ' + na.name + ' — ' + na.rem + ' 남음</div>' : '';
         el.tripChip.className = "trip-chip" + (compact ? " compact" : "") + (ts.seal ? " sealed" : "");
         el.tripChip.innerHTML =
           '<div class="tc-head"><span>원정 정산</span><b>' + ts.depth + 'm</b><em>광물 ' + ts.count + '개</em>' + (ts.record ? '<i class="tc-rec">최고 정산</i>' : '') + '<button class="tc-x" aria-label="닫기">✕</button></div>' +
@@ -6347,6 +6396,7 @@ window.DCM = window.DCM || {};
           (r && r.inPlay ? '<div class="tc-line risk"' + (compact ? ' style="padding-top:2px"' : '') + '><i style="background:' + r.color + '"></i>' + r.tag + ' · ' + r.target + 'm <b class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "달성" : "미달") + '</b></div>' : '') +
           (ts.seal ? '<div class="tc-line seal" style="--rc:' + ts.seal.color + '"><em class="tc-seal"></em>' + ts.seal.name + ' 획득 — ' + ts.seal.line + '</div>' : '') +
           '<div class="tc-line next">' + (r && r.inPlay && !r.ok ? '다음 원정 — ' : '다음 목표 — ') + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 해금' : '')) + '</div>' +
+          achLine +
           '<div class="tc-foot"><span>지난 원정 ' + (ts.recent || 0) + '회</span><span>최고 정산 ' + (ts.best || 0).toLocaleString("ko-KR") + ' G</span>' +
             (UI.retryLabel() ? '<button class="tc-retry" data-tcretry="1">' + UI.retryLabel() + '</button>' : '') +
             '<button class="tc-log" data-tclog="1">연대기</button></div>' +
@@ -6383,7 +6433,7 @@ window.DCM = window.DCM || {};
         const pr = D.abyssProgress(d);
         txt = pr.next
           ? "심연 " + pr.next.tag + " " + pr.next.name + "까지 " + Math.max(0, pr.next.min - d) + "m · " + (pr.next.rewText || "")
-          : "심연 최심부 " + D.ABYSS_LAST_GRADE + "m+ — 등급 보상은 여기까지 · 승강구로 정산하세요";
+          : "심연 최심부 " + D.ABYSS_LAST_GRADE + "m+ — 승강구에서 지상 복귀";
       }
       // 한 줄 코치 — 급한 경고나 코앞의 승강구 안내가 없을 때만 목표 줄을 대신합니다.
       let coach = false;
@@ -6781,6 +6831,8 @@ window.DCM = window.DCM || {};
         }).join("") + '</div>';
     } else {
       const got = D.ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
+      // 달성률이 낮게 느껴지는 초반에도 다음 한 걸음이 보이게, 가장 가까운 업적 두 개를 머리에 적습니다.
+      const near = (D.nearAch ? D.nearAch(2) : []).map(a => a.name + ' <em style="font-style:normal;color:#8ff0cf">' + a.rem + '</em>').join(' · ');
       // 업적 정리 — 다섯 묶음으로 나눠 묶음별 달성 수를 함께 보여 줍니다.
       const cats = D.ACH_CATS || ["업적"];
       const rows = cats.map(cat => {
@@ -6791,7 +6843,7 @@ window.DCM = window.DCM || {};
           list.map(a => '<div class="ach-row ' + (S.ach[a.id] ? "on" : "") + '"><i class="ach-badge"></i><div>' + a.name +
             '<div style="font-size:10px;color:#9dbab4">' + a.desc + '</div></div><span>' + (S.ach[a.id] ? "달성" : "") + '</span></div>').join("");
       }).join("");
-      box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">달성 ' + got + " / " + D.ACHIEVEMENTS.length + '</div>' + rows;
+      box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">달성 ' + got + " / " + D.ACHIEVEMENTS.length + '</div>' + (near ? '<div class="ach-next">다음 업적 — ' + near + '</div>' : '') + rows;
     }
   }
   UI.renderCodex = renderCodex;

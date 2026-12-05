@@ -1,0 +1,4 @@
+PRE-SHOP {"cargo": 0, "maxCargo": 8, "gold": 227, "y": 3, "sky": 4, "depth": 0, "fuel": 120, "screen": "game", "sell": false, "trip": false, "obj": "정산 +227 G — 보급소에서 장비를 강화해 보세요", "objShown": true, "coachPad": false, "coachCargo": false, "coachHome": false, "coachShop": true, "upgrades": {"drill": 1, "jet": 1, "fuel": 1, "cargo": 1, "hull": 1, "util": 1}, "guide": {"dig": 1, "mine": 1, "home": 1, "sale": 1}, "trips": 1}
+SHOPBTN {'cls': 'shop-btn coach-target', 'y': 3, 'sky': 4, 'screen': 'game', 'paused': False, 'hud': ''}
+OK 26 FAIL 0
+NOTES {"steps_to_dig": "새 채굴 시작 → 바로 시작 → ▼ (2번 누름)", "depth_at_full": 110, "fuel_at_full": 80, "first_upgrade": {"item": "제트팩 추력", "levels": ["jet"]}, "guide": {"dig": 1, "mine": 1, "home": 1, "sale": 1, "upgrade": 1}}

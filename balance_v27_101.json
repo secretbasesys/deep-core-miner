@@ -9,145 +9,145 @@
   "trips": [
    {
     "n": 1,
-    "gain": 167,
-    "gold": 167,
-    "depth": 50,
+    "gain": 178,
+    "gold": 178,
+    "depth": 60,
     "upgrades": "{\"drill\":1,\"jet\":1,\"fuel\":1,\"cargo\":1,\"hull\":1,\"util\":1}",
     "t": 9
    },
    {
     "n": 2,
     "gain": 237,
-    "gold": 404,
-    "depth": 55,
+    "gold": 415,
+    "depth": 60,
     "upgrades": "{\"drill\":1,\"jet\":1,\"fuel\":1,\"cargo\":1,\"hull\":1,\"util\":1}",
-    "t": 21
+    "t": 20
    },
    {
     "n": 3,
     "gain": 183,
-    "gold": 297,
-    "depth": 55,
+    "gold": 358,
+    "depth": 60,
     "upgrades": "{\"drill\":1,\"jet\":1,\"fuel\":2,\"cargo\":1,\"hull\":1,\"util\":1}",
     "t": 32
    },
    {
     "n": 4,
-    "gain": 697,
-    "gold": 794,
-    "depth": 120,
+    "gain": 275,
+    "gold": 433,
+    "depth": 90,
     "upgrades": "{\"drill\":1,\"jet\":1,\"fuel\":2,\"cargo\":2,\"hull\":1,\"util\":1}",
-    "t": 54
+    "t": 52
    },
    {
     "n": 5,
-    "gain": 288,
-    "gold": 312,
-    "depth": 120,
-    "upgrades": "{\"drill\":1,\"jet\":1,\"fuel\":2,\"cargo\":3,\"hull\":1,\"util\":1}",
-    "t": 94
+    "gain": 602,
+    "gold": 615,
+    "depth": 90,
+    "upgrades": "{\"drill\":2,\"jet\":2,\"fuel\":2,\"cargo\":2,\"hull\":1,\"util\":1}",
+    "t": 71
    },
    {
     "n": 6,
-    "gain": 363,
-    "gold": 415,
-    "depth": 145,
-    "upgrades": "{\"drill\":2,\"jet\":1,\"fuel\":2,\"cargo\":3,\"hull\":1,\"util\":1}",
-    "t": 119
+    "gain": 758,
+    "gold": 953,
+    "depth": 125,
+    "upgrades": "{\"drill\":2,\"jet\":2,\"fuel\":2,\"cargo\":2,\"hull\":2,\"util\":2}",
+    "t": 91
    },
    {
     "n": 7,
-    "gain": 583,
-    "gold": 818,
-    "depth": 180,
-    "upgrades": "{\"drill\":2,\"jet\":2,\"fuel\":2,\"cargo\":3,\"hull\":1,\"util\":1}",
-    "t": 158
+    "gain": 1046,
+    "gold": 1099,
+    "depth": 170,
+    "upgrades": "{\"drill\":2,\"jet\":2,\"fuel\":3,\"cargo\":2,\"hull\":2,\"util\":2}",
+    "t": 116
    },
    {
     "n": 8,
-    "gain": 1428,
-    "gold": 1546,
-    "depth": 220,
-    "upgrades": "{\"drill\":2,\"jet\":3,\"fuel\":2,\"cargo\":3,\"hull\":1,\"util\":1}",
-    "t": 185
+    "gain": 2709,
+    "gold": 3078,
+    "depth": 210,
+    "upgrades": "{\"drill\":2,\"jet\":2,\"fuel\":3,\"cargo\":3,\"hull\":2,\"util\":2}",
+    "t": 148
    },
    {
     "n": 9,
-    "gain": 4310,
-    "gold": 4406,
-    "depth": 220,
-    "upgrades": "{\"drill\":2,\"jet\":3,\"fuel\":3,\"cargo\":3,\"hull\":2,\"util\":2}",
-    "t": 209
+    "gain": 3686,
+    "gold": 4404,
+    "depth": 225,
+    "upgrades": "{\"drill\":3,\"jet\":3,\"fuel\":3,\"cargo\":3,\"hull\":3,\"util\":2}",
+    "t": 179
    },
    {
     "n": 10,
-    "gain": 4016,
-    "gold": 4802,
-    "depth": 310,
-    "upgrades": "{\"drill\":2,\"jet\":3,\"fuel\":4,\"cargo\":3,\"hull\":2,\"util\":2}",
-    "t": 252
+    "gain": 4041,
+    "gold": 4865,
+    "depth": 325,
+    "upgrades": "{\"drill\":3,\"jet\":3,\"fuel\":4,\"cargo\":3,\"hull\":3,\"util\":2}",
+    "t": 226
    },
    {
     "n": 11,
-    "gain": 9060,
-    "gold": 9762,
-    "depth": 375,
-    "upgrades": "{\"drill\":3,\"jet\":3,\"fuel\":4,\"cargo\":4,\"hull\":2,\"util\":2}",
-    "t": 297
+    "gain": 8034,
+    "gold": 8709,
+    "depth": 420,
+    "upgrades": "{\"drill\":3,\"jet\":3,\"fuel\":4,\"cargo\":4,\"hull\":3,\"util\":3}",
+    "t": 270
    },
    {
     "n": 12,
-    "gain": 12608,
-    "gold": 13470,
+    "gain": 12061,
+    "gold": 12670,
     "depth": 435,
-    "upgrades": "{\"drill\":3,\"jet\":3,\"fuel\":5,\"cargo\":4,\"hull\":3,\"util\":2}",
-    "t": 348
+    "upgrades": "{\"drill\":3,\"jet\":3,\"fuel\":5,\"cargo\":4,\"hull\":3,\"util\":3}",
+    "t": 320
    },
    {
     "n": 13,
-    "gain": 17438,
-    "gold": 17548,
-    "depth": 475,
-    "upgrades": "{\"drill\":4,\"jet\":4,\"fuel\":5,\"cargo\":5,\"hull\":3,\"util\":2}",
-    "t": 394
+    "gain": 11964,
+    "gold": 14114,
+    "depth": 465,
+    "upgrades": "{\"drill\":4,\"jet\":3,\"fuel\":5,\"cargo\":5,\"hull\":3,\"util\":3}",
+    "t": 373
    }
   ],
   "screen": "game",
   "uiScreen": "ending",
   "paused": true,
-  "depth": 445,
+  "depth": 440,
   "deepest": 510,
-  "gold": 98,
-  "totalGold": 51538,
-  "fuel": 234,
+  "gold": 214,
+  "totalGold": 46014,
+  "fuel": 227,
   "maxFuel": 320,
-  "cargo": 28,
+  "cargo": 27,
   "maxCargo": 28,
-  "hp": 220,
+  "hp": 200,
   "upgrades": {
    "drill": 5,
-   "jet": 5,
+   "jet": 4,
    "fuel": 5,
    "cargo": 5,
    "hull": 4,
-   "util": 2
+   "util": 3
   },
   "endless": true,
   "best": 510,
   "relics": 8,
-  "time": 434,
+  "time": 416,
   "fuelLv": 5,
   "comboBest": 2,
   "log": [
-   "TRIP 8 +1428G total 1546 depth 220 up {\"drill\":2,\"jet\":3,\"fuel\":2,\"cargo\":3,\"hull\":1,\"util\":1}",
-   "TRIP 9 +4310G total 4406 depth 220 up {\"drill\":2,\"jet\":3,\"fuel\":3,\"cargo\":3,\"hull\":2,\"util\":2}",
-   "TRIP 10 +4016G total 4802 depth 310 up {\"drill\":2,\"jet\":3,\"fuel\":4,\"cargo\":3,\"hull\":2,\"util\":2}",
-   "TRIP 11 +9060G total 9762 depth 375 up {\"drill\":3,\"jet\":3,\"fuel\":4,\"cargo\":4,\"hull\":2,\"util\":2}",
-   "TRIP 12 +12608G total 13470 depth 435 up {\"drill\":3,\"jet\":3,\"fuel\":5,\"cargo\":4,\"hull\":3,\"util\":2}",
-   "TRIP 13 +17438G total 17548 depth 475 up {\"drill\":4,\"jet\":4,\"fuel\":5,\"cargo\":5,\"hull\":3,\"util\":2}"
+   "TRIP 8 +2709G total 3078 depth 210 up {\"drill\":2,\"jet\":2,\"fuel\":3,\"cargo\":3,\"hull\":2,\"util\":2}",
+   "TRIP 9 +3686G total 4404 depth 225 up {\"drill\":3,\"jet\":3,\"fuel\":3,\"cargo\":3,\"hull\":3,\"util\":2}",
+   "TRIP 10 +4041G total 4865 depth 325 up {\"drill\":3,\"jet\":3,\"fuel\":4,\"cargo\":3,\"hull\":3,\"util\":2}",
+   "TRIP 11 +8034G total 8709 depth 420 up {\"drill\":3,\"jet\":3,\"fuel\":4,\"cargo\":4,\"hull\":3,\"util\":3}",
+   "TRIP 12 +12061G total 12670 depth 435 up {\"drill\":3,\"jet\":3,\"fuel\":5,\"cargo\":4,\"hull\":3,\"util\":3}",
+   "TRIP 13 +11964G total 14114 depth 465 up {\"drill\":4,\"jet\":3,\"fuel\":5,\"cargo\":5,\"hull\":3,\"util\":3}"
   ],
   "crash": null
  },
- "time": 434,
+ "time": 416,
  "errs": []
 }

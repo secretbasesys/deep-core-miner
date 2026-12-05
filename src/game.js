@@ -369,6 +369,36 @@ window.DCM = window.DCM || {};
   }
   D.nextGoal = nextGoal;
 
+  // ── 다음 업적 ─────────────────────────────────────────
+  // 지금 가장 가까운 업적 1~2개를 셉니다. 실제로 세는 값(깊이·골드·처치·해금·도감)만 쓰고,
+  // 셀 수 없는 업적은 목록에서 빠집니다 — 도감 업적 탭과 정산 카드가 같은 함수를 씁니다.
+  D.nearAch = function (n) {
+    const out = [];
+    const push = (id, cur, need, fmt) => {
+      if (S.ach && S.ach[id]) return;
+      if (!(need > 0) || cur >= need) return;
+      out.push({ id: id, cur: cur, need: need, ratio: cur / need, rem: fmt(need - cur) });
+    };
+    const best = S.best || 0;
+    [["d100", 100], ["d200", 200], ["d300", 300], ["d400", 400], ["core", 500],
+      ["abyss2", 650], ["abyss3", 800], ["abyss5", 1100], ["abyss7", 2100],
+      ["abyss8", 3000], ["abyss9", 3500], ["abyss10", 4000]]
+      .forEach(pair => push(pair[0], best, pair[1], r => r + "m"));
+    push("gold10k", S.totalGold || 0, 10000, r => r.toLocaleString("ko-KR") + " G");
+    push("gold50k", S.totalGold || 0, 50000, r => r.toLocaleString("ko-KR") + " G");
+    push("bug10", S.bugsKilled || 0, 10, r => r + "마리");
+    push("dyn10", S.dynUsed || 0, 10, r => r + "번");
+    push("rich10", S.richCount || 0, 10, r => r + "개");
+    push("relic5", S.relics || 0, 5, r => r + "개");
+    push("lift4", D.LIFTS.filter(l => S.unlocked[l.depth]).length, D.LIFTS.length, r => r + "곳");
+    push("ore_all", Object.keys((S.codex && S.codex.ore) || {}).length, D.ORES.length, r => r + "종");
+    out.sort((a, b) => b.ratio - a.ratio || a.need - b.need);
+    return out.slice(0, Math.max(1, n || 1)).map(r => {
+      const a = D.ACHIEVEMENTS.find(x => x.id === r.id) || { name: r.id, desc: "" };
+      return { id: r.id, name: a.name, desc: a.desc, rem: r.rem, ratio: r.ratio, need: r.need };
+    });
+  };
+
   // 지상에서 아래로 내려가는 순간 한 번만 원정 장부를 엽니다.
   function beginTrip() {
     if (S.trip && S.trip.active) return;
@@ -1762,8 +1792,15 @@ window.DCM = window.DCM || {};
     if (worldW <= sz.w) tx = (worldW - sz.w) / 2;
     else tx = Math.max(0, Math.min(worldW - sz.w, tx));
     ty = Math.max(-ts * 2.2, Math.min(S.grid.h * ts - sz.h, ty));
-    S.cam.x += (tx - S.cam.x) * Math.min(1, dt * 7.5);
-    S.cam.y += (ty - S.cam.y) * Math.min(1, dt * 7.5);
+    // 승강구 이동처럼 포드가 화면 밖으로 크게 점프하면 카메라를 바로 붙입니다 —
+    // 따라가는 동안 HUD 깊이와 화면의 깊이 눈금이 서로 다른 구간을 보이던 문제를 없앱니다.
+    const jumpX = Math.abs(tx - S.cam.x) > sz.w * 1.2;
+    const jumpY = Math.abs(ty - S.cam.y) > sz.h * 0.6;
+    if (jumpX || jumpY) { S.cam.x = tx; S.cam.y = ty; }
+    else {
+      S.cam.x += (tx - S.cam.x) * Math.min(1, dt * 7.5);
+      S.cam.y += (ty - S.cam.y) * Math.min(1, dt * 7.5);
+    }
 
     if (!S.screenShake) S.screenShake = 0;
     S.screenShake = S.shake;

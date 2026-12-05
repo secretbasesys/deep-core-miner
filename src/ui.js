@@ -540,6 +540,12 @@ window.DCM = window.DCM || {};
         const r = ts.risk;
         const gold = (ts.gold || 0).toLocaleString("ko-KR");
         const compact = !!ts.compact;
+        // 다음 업적 — 계약 재도전이 걸려 있거나 다음 목표와 같은 깊이면 겹치므로 한 줄만 남깁니다.
+        const na = (D.nearAch && !compact) ? D.nearAch(1)[0] : null;
+        const retry = !!(r && r.inPlay && !r.ok);
+        const sameAsGoal = !!(na && ts.next && ts.next.type === "depth" && Math.abs((ts.next.target || 0) - (na.need || 0)) < 1);
+        const achLine = (na && !retry && !sameAsGoal)
+          ? '<div class="tc-line achnext"><span>다음 업적</span> ' + na.name + ' — ' + na.rem + ' 남음</div>' : '';
         el.tripChip.className = "trip-chip" + (compact ? " compact" : "") + (ts.seal ? " sealed" : "");
         el.tripChip.innerHTML =
           '<div class="tc-head"><span>원정 정산</span><b>' + ts.depth + 'm</b><em>광물 ' + ts.count + '개</em>' + (ts.record ? '<i class="tc-rec">최고 정산</i>' : '') + '<button class="tc-x" aria-label="닫기">✕</button></div>' +
@@ -554,7 +560,10 @@ window.DCM = window.DCM || {};
           (g && (!compact || g.ok) && (g.ok || g.type !== "core") ? '<div class="tc-line goal">이번 목표 — ' + g.label + ' <b class="' + (g.ok ? "ok" : "no") + '">' + (g.ok ? "달성" : "미달") + '</b></div>' : '') +
           (r && r.inPlay ? '<div class="tc-line risk"' + (compact ? ' style="padding-top:2px"' : '') + '><i style="background:' + r.color + '"></i>' + r.tag + ' · ' + r.target + 'm <b class="' + (r.ok ? "ok" : "no") + '">' + (r.ok ? "달성" : "미달") + '</b></div>' : '') +
           (ts.seal ? '<div class="tc-line seal" style="--rc:' + ts.seal.color + '"><em class="tc-seal"></em>' + ts.seal.name + ' 획득 — ' + ts.seal.line + '</div>' : '') +
-          '<div class="tc-line next">' + (r && r.inPlay && !r.ok ? '다음 원정 — ' : '다음 목표 — ') + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 해금' : '')) + '</div>' +
+          '<div class="tc-line next">' + ((g && !g.ok && g.label === ts.next.label)
+            ? '다음 목표 — 한 번 더 도전합니다'
+            : (r && r.inPlay && !r.ok ? '다음 원정 — ' : '다음 목표 — ') + ts.next.label + (ts.next.remain > 0 ? '까지 ' + ts.next.remain + 'm' : (ts.next.type === "lift" ? ' · 지나가며 열립니다' : ''))) + '</div>' +
+          achLine +
           '<div class="tc-foot"><span>지난 원정 ' + (ts.recent || 0) + '회</span><span>최고 정산 ' + (ts.best || 0).toLocaleString("ko-KR") + ' G</span>' +
             (UI.retryLabel() ? '<button class="tc-retry" data-tcretry="1">' + UI.retryLabel() + '</button>' : '') +
             '<button class="tc-log" data-tclog="1">연대기</button></div>' +
@@ -591,7 +600,7 @@ window.DCM = window.DCM || {};
         const pr = D.abyssProgress(d);
         txt = pr.next
           ? "심연 " + pr.next.tag + " " + pr.next.name + "까지 " + Math.max(0, pr.next.min - d) + "m · " + (pr.next.rewText || "")
-          : "심연 최심부 " + D.ABYSS_LAST_GRADE + "m+ — 등급 보상은 여기까지 · 승강구로 정산하세요";
+          : "심연 최심부 " + D.ABYSS_LAST_GRADE + "m+ — 승강구에서 지상 복귀";
       }
       // 한 줄 코치 — 급한 경고나 코앞의 승강구 안내가 없을 때만 목표 줄을 대신합니다.
       let coach = false;
@@ -989,6 +998,8 @@ window.DCM = window.DCM || {};
         }).join("") + '</div>';
     } else {
       const got = D.ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
+      // 달성률이 낮게 느껴지는 초반에도 다음 한 걸음이 보이게, 가장 가까운 업적 두 개를 머리에 적습니다.
+      const near = (D.nearAch ? D.nearAch(2) : []).map(a => a.name + ' <em style="font-style:normal;color:#8ff0cf">' + a.rem + ' 남음</em>').join(' · ');
       // 업적 정리 — 다섯 묶음으로 나눠 묶음별 달성 수를 함께 보여 줍니다.
       const cats = D.ACH_CATS || ["업적"];
       const rows = cats.map(cat => {
@@ -999,7 +1010,7 @@ window.DCM = window.DCM || {};
           list.map(a => '<div class="ach-row ' + (S.ach[a.id] ? "on" : "") + '"><i class="ach-badge"></i><div>' + a.name +
             '<div style="font-size:10px;color:#9dbab4">' + a.desc + '</div></div><span>' + (S.ach[a.id] ? "달성" : "") + '</span></div>').join("");
       }).join("");
-      box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">달성 ' + got + " / " + D.ACHIEVEMENTS.length + '</div>' + rows;
+      box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">달성 ' + got + " / " + D.ACHIEVEMENTS.length + '</div>' + (near ? '<div class="ach-next">다음 업적 — ' + near + '</div>' : '') + rows;
     }
   }
   UI.renderCodex = renderCodex;
