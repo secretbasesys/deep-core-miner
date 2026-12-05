@@ -87,6 +87,7 @@ window.DCM = window.DCM || {};
     el.tripChip = $("#tripChip");
     el.hint = $("#hintFirst");
     el.rail = $(".depth-rail");
+    el.railBands = $("#railBands");
     el.relicBanner = $("#relicBanner");
   }
 
@@ -99,6 +100,20 @@ window.DCM = window.DCM || {};
     el.railMarks.innerHTML = D.LIFTS.filter(l => l.depth <= D.CORE_DEPTH).map(l => '<u style="bottom:' + Math.min(100, l.depth / 500 * 100) + '%"></u>').join("");
   }
   UI.rebuildRail = buildRail;
+
+  // 깊이 레일 모드 — 심연에서는 500~1300m 구간을 보여 줍니다.
+  let railMode = null;
+  UI.setRailMode = function (mode) {
+    if (railMode === mode) return;
+    railMode = mode;
+    if (mode === "abyss") {
+      el.railBands.innerHTML = '<i style="height:100%;background:linear-gradient(#4b2a6b,#2a1a3d 45%,#8a3fa0)"></i>';
+      el.railMarks.innerHTML = D.ABYSS_GRADES.slice(1).map(g =>
+        '<u style="bottom:' + Math.min(100, (g.min - D.CORE_DEPTH) / 800 * 100) + '%"></u>').join("");
+    } else {
+      buildRail();
+    }
+  };
 
   function applyTitleArt() {
     const wide = window.innerWidth >= 900 && UI.keys && UI.keys.key_wide;
@@ -117,7 +132,7 @@ window.DCM = window.DCM || {};
   }
 
   // ── 화면 전환 ────────────────────────────────────────
-  const SCREENS = { title: "#scrTitle", shop: "#scrShop", codex: "#scrCodex", pause: "#scrPause", rescue: "#scrRescue", ending: "#scrEnding", daily: "#scrDaily", lift: "#scrLift" };
+  const SCREENS = { title: "#scrTitle", shop: "#scrShop", codex: "#scrCodex", pause: "#scrPause", rescue: "#scrRescue", ending: "#scrEnding", daily: "#scrDaily", lift: "#scrLift", abyss: "#scrAbyss" };
   UI.showScreen = function (name) {
     Object.keys(SCREENS).forEach(k => $(SCREENS[k]).classList.toggle("on", k === name));
     el.hud.classList.toggle("hidden", !(name === "game" || name === "shop" || name === "pause" || name === "codex" || name === "daily"));
@@ -130,6 +145,7 @@ window.DCM = window.DCM || {};
     if (name === "codex") renderCodex(UI.codexTab || "ore");
     if (name === "daily") renderDaily();
     if (name === "lift") renderLift(UI.liftAt);
+    if (name === "abyss") renderAbyssIntro();
     UI.screen = name;
   };
 
@@ -246,6 +262,7 @@ window.DCM = window.DCM || {};
         D.audio.click();
         const which = b.dataset.close;
         if (which === "codex" && UI.codexFrom === "title") { UI.showScreen("title"); return; }
+        if (which === "abyss" && UI.abyssFrom === "ending") { UI.showScreen("ending"); return; }
         S.paused = false;
         UI.showScreen("game");
       };
@@ -253,6 +270,8 @@ window.DCM = window.DCM || {};
 
     // 상점/업그레이드
     $("#shopBody").addEventListener("click", e => {
+      const a = e.target.closest("[data-aup]");
+      if (a) { D.buyAbyssUpgrade(a.dataset.aup); return; }
       const b = e.target.closest("[data-up]");
       if (!b) return;
       D.buyUpgrade(b.dataset.up);
@@ -289,7 +308,16 @@ window.DCM = window.DCM || {};
     });
 
     // 엔딩
-    $("#btnEndless").onclick = () => { D.audio.click(); S.screen = "game"; S.paused = false; D.ensureAbyss(); UI.showScreen("game"); D.audio.bgm("cave"); toast("심연이 열렸습니다 — 아래로 내려가세요", "good"); };
+    $("#btnEndless").onclick = () => {
+      D.audio.click();
+      let seen = false;
+      try { seen = localStorage.getItem("dcm_abyss_seen") === "1"; } catch (e) {}
+      if (seen) { UI.enterAbyss(); return; }
+      try { localStorage.setItem("dcm_abyss_seen", "1"); } catch (e) {}
+      UI.abyssFrom = "ending";
+      UI.showScreen("abyss");
+    };
+    $("#btnAbyssGo").onclick = () => { D.audio.click(); UI.enterAbyss(); };
     $("#btnEndingTitle").onclick = () => { D.audio.click(); S.screen = "title"; D.clearSavedRun(); refreshTitle(); UI.showScreen("title"); };
 
     // 오늘의 시련
@@ -313,8 +341,15 @@ window.DCM = window.DCM || {};
     UI.heldDir = dir; UI.touchDir = dir;
   }
 
-  function pauseMenu(on) {    S.paused = on;
-    if (on) { D.saveRun(); $("#pauseDepth").textContent = "현재 " + Math.round(D.depthOfRow(S.pod.y)) + "m · 최고 " + S.best + "m"; UI.showScreen("pause"); }
+  function pauseMenu(on) {
+    S.paused = on;
+    if (on) {
+      D.saveRun();
+      const d = Math.round(D.depthOfRow(S.pod.y));
+      const tag = d > D.CORE_DEPTH ? " · 심연 " + D.abyssGrade(d).tag : "";
+      $("#pauseDepth").textContent = "현재 " + d + "m" + tag + " · 최고 " + S.best + "m" + ((S.abyssBest || 0) > D.CORE_DEPTH ? " · 심연 " + S.abyssBest + "m" : "");
+      UI.showScreen("pause");
+    }
     else UI.showScreen("game");
   }
 
@@ -356,7 +391,10 @@ window.DCM = window.DCM || {};
     const abyss = d > D.CORE_DEPTH;
     el.biome.textContent = abyss ? "심연 " + D.abyssGrade(d).tag + " · " + (S.abyssLayer ? S.abyssLayer.name : "깊은 어둠") : D.biomeAt(d).name;
     if (el.rail) el.rail.classList.toggle("abyss", abyss);
-    el.railPod.style.top = Math.max(0, Math.min(100, d / 500 * 100)) + "%";
+    if (UI.setRailMode) UI.setRailMode(abyss ? "abyss" : "mines");
+    el.railPod.style.top = (abyss
+      ? Math.max(0, Math.min(100, (d - D.CORE_DEPTH) / 800 * 100))
+      : Math.max(0, Math.min(100, d / 500 * 100))) + "%";
     el.cargoNum.textContent = S.cargo.length + "/" + st.maxCargo;
     let val = 0;
     S.cargo.forEach(c => val += Math.round(c.value * (S.mods.value || 1)));
@@ -480,6 +518,34 @@ window.DCM = window.DCM || {};
         '<div class="rs-row"><i style="background:' + r.color + '"></i><b>' + r.name + '</b><span>' + (D.relicNow(r.id) || "") + '</span></div>'
       ).join("") : '<div class="rs-empty">유물 금고를 열면 그 힘이 영구히 각성합니다 — 고대 코어층 415m 아래</div>') +
       '</div>';
+    // 심연 강화 — 500m 코어를 깬 뒤 열립니다.
+    const aun = D.abyssUnlocked();
+    let abHtml = '<div class="abyss-strip">' +
+      '<div class="as-head"><span>심연 강화</span>' +
+      (aun ? '<em>심연 깊이 ' + (S.abyssBest || 0) + 'm · ' + D.abyssGrade(S.abyssBest || 0).tag + '</em>'
+           : '<em>500m 코어를 깨면 열립니다</em>') + '</div>';
+    if (aun) {
+      abHtml += D.ABYSS_UPGRADES.map(u => {
+        const lv = D.aupLvl(u.id);
+        const maxed = lv >= u.cost.length;
+        const cost = maxed ? 0 : u.cost[lv];
+        const can = !maxed && S.gold >= cost;
+        const pips = u.cost.map((_, i) => '<i class="' + (i < lv ? "on" : "") + '"></i>').join("");
+        return '<div class="aup-row">' +
+          '<span class="aup-ico">' + ICONS[u.icon] + '</span>' +
+          '<div class="aup-main"><div class="aup-name">' + u.name + '</div>' +
+            '<div class="aup-eff">' + (lv ? D.aupNoteText(u.id, lv) : "미장착") +
+            (maxed ? ' <span class="maxed-tag">최대</span>' : ' <span class="to">→</span> ' + D.aupNoteText(u.id, lv + 1)) + '</div></div>' +
+          '<div class="aup-pips">' + pips + '</div>' +
+          '<button data-aup="' + u.id + '" ' + (can ? "" : "disabled") + '>' +
+            (maxed ? '최대' : '<span class="coin" style="width:10px;height:10px"></span>' + cost.toLocaleString("ko-KR")) + '</button>' +
+          '</div>';
+      }).join("");
+    } else {
+      abHtml += '<div class="as-lock">태양의 심장을 파내면 심연 드릴·탱크·장갑이 열립니다</div>';
+    }
+    abHtml += '</div>';
+    box.innerHTML += abHtml;
     const lines = ["“연료는 공짜일세. 장비는 안 그렇지.”", "“드릴이 울면 광맥이 가까운 거야.”", "“깊이 들어갈수록 한 번 더 생각하게 되지.”", "“승강구를 찾으면 목숨이 하나 늘어나는 셈이야.”"];
     $("#shopLine").textContent = pickShopLine(lines);
     const rn = $("#shopRelicNote");
@@ -617,6 +683,43 @@ window.DCM = window.DCM || {};
     }
   }
 
+  // ── 심연 안내/진입 ─────────────────────────────────
+  function renderAbyssIntro() {
+    const box = $("#abyssLayers");
+    if (box) {
+      const colors = ["#c9a56e", "#9a6bff", "#ff7a2a", "#d47bff"];
+      box.innerHTML = D.ABYSS_LAYERS.map((l, i) =>
+        '<div class="ab-layer"><i style="background:' + colors[i % 4] + '"></i>' +
+        '<div><b>' + (i + 1) + '구간 · ' + l.name + '</b><span>' + l.desc + '</span></div></div>'
+      ).join("");
+    }
+    const gbox = $("#abyssGrades");
+    if (gbox) {
+      const best = S.abyssBest || 0;
+      gbox.innerHTML = D.ABYSS_GRADES.map(g =>
+        '<div class="ab-grade' + (best >= g.min ? " on" : "") + '">' +
+        '<b>' + g.tag + '</b><span>' + g.min + 'm</span><em>' + (g.rewText || g.name) + '</em></div>'
+      ).join("");
+    }
+  }
+  UI.renderAbyssIntro = renderAbyssIntro;
+
+  UI.enterAbyss = function () {
+    S.screen = "game";
+    S.paused = false;
+    // 심연 진입 정비 — 연료·선체·폭약을 만충하고 내려갑니다.
+    S.fuel = S.maxFuel;
+    if (S.pod) S.pod.hp = S.pod.maxHp;
+    S.dyn = D.statsFor().dynMax;
+    S.beacons = S.beaconMax || 1;
+    D.ensureAbyss();
+    if (D.snapCam) D.snapCam();
+    D.audio.bgm("abyss");
+    UI.showScreen("game");
+    UI.syncAll();
+    toast("심연이 열렸습니다 — 정비 완료, 아래로 내려가세요", "good");
+  };
+
   // ── 구조/엔딩 ────────────────────────────────────────
   UI.showRescue = function (reason, lost) {
     const im = D.render.images.pod;
@@ -652,8 +755,14 @@ window.DCM = window.DCM || {};
     b.classList.remove("show");
     void b.offsetWidth;
     b.classList.add("show");
+    // 배너가 뜨는 동안 잔토스트는 잠시 숨겨 겹침을 막습니다.
+    if (el.toasts) el.toasts.classList.add("muted");
     clearTimeout(UI._rbT);
-    UI._rbT = setTimeout(() => { b.classList.remove("show"); b.classList.add("hidden"); }, 2700);
+    UI._rbT = setTimeout(() => {
+      b.classList.remove("show");
+      b.classList.add("hidden");
+      if (el.toasts) el.toasts.classList.remove("muted");
+    }, 2700);
   };
 
   // ── 루프 ─────────────────────────────────────────────

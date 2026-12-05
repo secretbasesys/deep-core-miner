@@ -32,6 +32,7 @@ window.DCM = window.DCM || {};
     combo: { n: 0, t: 0, mult: 1, best: 1, bestN: 0 },
     coreCracks: 0, coreFx: 0, coreFxT: 0,
     abyssBest: 0, abyssLayer: null, relicFx: null, vents: [],
+    abyssBonus: { fuel: 0, hp: 0, drill: 0, value: 0 }, gradeRewards: {},
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
     moveCd: 0, fallCd: 0,
@@ -49,19 +50,27 @@ window.DCM = window.DCM || {};
   D.statsFor = function () {
     const lv = S.upgrades;
     const B = D.upBase;
+    const ab = S.abyssBonus || {};
+    const aup = { adrill: lv.adrill || 0, atank: lv.atank || 0, ahull: lv.ahull || 0 };
     return {
-      maxFuel: B.fuel(lv.fuel),
+      maxFuel: B.fuel(lv.fuel) + aup.atank * 40 + (ab.fuel || 0),
       maxCargo: B.cargo(lv.cargo),
-      maxHp: B.hull(lv.hull) + (D.hasRelic("hull") ? 30 : 0),
-      drill: B.drill(lv.drill) * (D.hasRelic("drill") ? 1.12 : 1),
+      maxHp: B.hull(lv.hull) + (D.hasRelic("hull") ? 30 : 0) + aup.ahull * 25 + (ab.hp || 0),
+      drill: B.drill(lv.drill) * (1 + aup.adrill * 0.15 + (ab.drill || 0)) * (D.hasRelic("drill") ? 1.12 : 1),
       drillLvl: lv.drill,
       speed: B.jet(lv.jet),
       fuelSave: (0.92 ** (lv.jet - 1)) * (D.hasRelic("fuel") ? 0.88 : 1),
       sonar: B.sonar(lv.util) + (S.mods.sonar || 0) + (D.hasRelic("sonar") ? 3 : 0),
       dynMax: B.dyn(lv.util),
-      valueBonus: D.hasRelic("value") ? 1.15 : 1,
-      magnet: D.hasRelic("magnet") ? 1.6 : 0
+      valueBonus: (D.hasRelic("value") ? 1.15 : 1) * (1 + (ab.value || 0)),
+      magnet: D.hasRelic("magnet") ? 1.6 : 0,
+      aup: aup
     };
+  };
+
+  D.aupLvl = id => (S.upgrades && S.upgrades[id]) || 0;
+  D.abyssUnlocked = function () {
+    return !!(S.endless || S.endingShown || (S.abyssBest || 0) > D.CORE_DEPTH || S.ach.core);
   };
 
   D.saveMeta = function () {
@@ -72,6 +81,7 @@ window.DCM = window.DCM || {};
         bugsKilled: S.bugsKilled, dynUsed: S.dynUsed, relics: S.relics,
         codex: S.codex, ach: S.ach, endless: S.endless, endingShown: S.endingShown,
         relicsOwned: S.relicsOwned, abyssBest: S.abyssBest || 0,
+        abyssBonus: S.abyssBonus || {}, gradeRewards: S.gradeRewards || {}, voidCount: S.voidCount || 0,
         muted: D.audio.isMuted(), music: D.audio.isMusicOn()
       }));
     } catch (e) {}
@@ -94,6 +104,9 @@ window.DCM = window.DCM || {};
       S.ach = m.ach || {};
       S.relicsOwned = m.relicsOwned || {};
       S.abyssBest = m.abyssBest || 0;
+      S.abyssBonus = m.abyssBonus || { fuel: 0, hp: 0, drill: 0, value: 0 };
+      S.gradeRewards = m.gradeRewards || {};
+      S.voidCount = m.voidCount || 0;
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;
       if (m.muted) D.audio.setMute(true);
@@ -445,8 +458,10 @@ window.DCM = window.DCM || {};
     }
     if (k === K.SAND) {
       // 함몰 모래 — 파는 순간 위쪽 모래가 무너져 내립니다.
+      const firstSand = !S.codex.hazard.sand;
       setTile(tc, tr, K.EMPTY);
       S.codex.hazard.sand = true;
+      if (firstSand) { toast("함몰 모래 — 파면 위쪽 모래가 무너집니다", "warn"); D.audio.warn(); }
       let n = 0;
       for (let up = 1; up <= 4; up++) {
         if (tileAt(tc, tr - up) !== K.SAND) break;
@@ -561,7 +576,6 @@ window.DCM = window.DCM || {};
     D.audio.relicAwaken(type.id);
     S.shake = Math.max(S.shake, 10);
     S.hitstop = Math.max(S.hitstop || 0, 0.09);
-    toast("유물 각성 — " + type.name + " · " + type.desc, "good");
     if (D.ui && D.ui.relicBanner) D.ui.relicBanner(type, D.relicAwakenLine[type.id] || "");
     D.saveMeta();
     if (D.ui && D.ui.syncAll) D.ui.syncAll();
@@ -580,6 +594,10 @@ window.DCM = window.DCM || {};
     if (ore.id === "relic") {
       S.relics++;
       if (S.relics >= 5 && !S.ach.relic5) { S.ach.relic5 = true; D.ui.achieve("relic5"); }
+    }
+    if (ore.id === "void") {
+      S.voidCount = (S.voidCount || 0) + ore.w;
+      if (S.voidCount >= 20 && !S.ach.void20) { S.ach.void20 = true; D.ui.achieve("void20"); }
     }
     if (S.daily) {
       try {
@@ -684,8 +702,30 @@ window.DCM = window.DCM || {};
       const gr = D.abyssGrade(d);
       if (S._gradeTag !== gr.tag) {
         S._gradeTag = gr.tag;
-        if (d > D.CORE_DEPTH + 2) { toast("심연 " + gr.tag + " · " + gr.name + " — " + d + "m", "good"); D.audio.warn(); }
+        // 업적
+        const achMap = { II: "abyss2", III: "abyss3", V: "abyss5" };
+        if (achMap[gr.tag] && !S.ach[achMap[gr.tag]]) { S.ach[achMap[gr.tag]] = true; D.ui.achieve(achMap[gr.tag]); }
+        const granted = S.gradeRewards || (S.gradeRewards = {});
+        if (gr.rew && !granted[gr.tag]) {
+          granted[gr.tag] = true;
+          const ab = S.abyssBonus || (S.abyssBonus = { fuel: 0, hp: 0, drill: 0, value: 0 });
+          Object.keys(gr.rew).forEach(k => { ab[k] = (ab[k] || 0) + gr.rew[k]; });
+          const st2 = D.statsFor();
+          if (gr.rew.fuel) { S.maxFuel = Math.round(st2.maxFuel * (S.mods.fuel || 1)); S.fuel = S.maxFuel; }
+          if (gr.rew.hp && S.pod) { S.pod.maxHp = st2.maxHp; S.pod.hp = Math.min(st2.maxHp, S.pod.hp + gr.rew.hp); }
+          toast("심연 " + gr.tag + " 달성 — " + gr.rewText, "good");
+          D.audio.upgrade();
+          D.saveMeta();
+          D.ui.syncHud();
+        } else if (d > D.CORE_DEPTH + 2) {
+          toast("심연 " + gr.tag + " · " + gr.name + " — " + d + "m", "good");
+          D.audio.warn();
+        }
       }
+      // 심연에서는 더 낮고 느린 BGM
+      if (D.audio._mood !== "abyss") D.audio.bgm("abyss");
+    } else if (d > 0 && D.audio._mood === "abyss") {
+      D.audio.bgm(d > D.CORE_DEPTH ? "abyss" : "cave");
     }
     if (d < S.deepest) { /* descending back */ }
     D.ui.syncHud();
@@ -702,6 +742,7 @@ window.DCM = window.DCM || {};
     // 심연 확장
     if (S.endless && S.pod.y > S.grid.h - 10) extendGrid();
   }
+  D.updateDepth = updateDepth;
 
   function checkDepthAch(d) {
     const unlock = (id) => { if (!S.ach[id]) { S.ach[id] = true; D.ui.achieve(id); } };
@@ -819,6 +860,21 @@ window.DCM = window.DCM || {};
   }
   D.rescue = rescue;
 
+  // 카메라를 포드에 즉시 맞춥니다 — 승강구·귀환처럼 순간이동할 때 화면이 흘러가지 않도록.
+  function snapCam() {
+    if (!S.grid || !S.pod) return;
+    const ts = D.render.ts(), sz = D.render.size();
+    const p = S.pod;
+    let tx = (p.x + 0.5) * ts - sz.w / 2;
+    let ty = (p.y + 0.5) * ts - sz.h * 0.52;
+    const worldW = S.grid.w * ts;
+    if (worldW <= sz.w) tx = (worldW - sz.w) / 2;
+    else tx = Math.max(0, Math.min(worldW - sz.w, tx));
+    ty = Math.max(-ts * 2.2, Math.min(S.grid.h * ts - sz.h, ty));
+    S.cam.x = tx; S.cam.y = ty;
+  }
+  D.snapCam = snapCam;
+
   D.reviveAtSurface = function () {
     const p = S.pod;
     p.x = Math.floor(D.W / 2); p.y = D.SKY - 1;
@@ -827,6 +883,7 @@ window.DCM = window.DCM || {};
     S.rescueT = 0;
     S.paused = false;
     S.screen = "game";
+    snapCam();
     updateDepth();
     D.ui.showScreen("game");
     D.ui.syncAll();
@@ -938,7 +995,9 @@ window.DCM = window.DCM || {};
 
   // 용암 분출구 — 경고 뒤 불기둥, 위 3칸 안에 피해.
   function ventErupt(c, r, forced) {
+    const firstVent = !S.codex.hazard.vent;
     S.codex.hazard.vent = true;
+    if (firstVent) { toast("용암 분출구 — 붉게 달아오르면 곧 터집니다", "warn"); D.audio.ventWarn(); }
     const ts = D.render.ts();
     for (let i = 1; i <= 3; i++) {
       if (tileAt(c, r - i) !== K.EMPTY) break;
@@ -1028,6 +1087,7 @@ window.DCM = window.DCM || {};
     p.ox = 0; p.oy = 0;
     S.parts.push({ t: "ring", x: p.x + 0.5, y: p.y + 0.5, size: 300, color: "#fff3c0", life: 0.7, max: 0.7, vx: 0, vy: 0 });
     if (!depth) { S.fuel = S.maxFuel; D.audio.bgm("surface"); }
+    snapCam();
     updateDepth();
     D.ui.syncAll();
     toast(depth ? "승강구 " + depth + "m로 이동" : "지상 기지로 복귀", "good");
@@ -1041,6 +1101,7 @@ window.DCM = window.DCM || {};
     S.parts.push({ t: "ring", x: p.x + 0.5, y: p.y + 1, size: 400, color: "#fff3c0", life: 0.7, max: 0.7, vx: 0, vy: 0 });
     toast(label, "good");
     D.audio.bgm("surface");
+    snapCam();
     updateDepth();
     D.ui.syncAll();
   }
@@ -1435,6 +1496,28 @@ window.DCM = window.DCM || {};
     S.dyn = st.dynMax;
     S.maxDyn = st.dynMax;
     D.ui.syncHud();
+  };
+
+  // 심연 강화 구매 — 500m 코어를 캔 뒤에만 열립니다.
+  D.buyAbyssUpgrade = function (id) {
+    const def = D.ABYSS_UPGRADES.find(u => u.id === id);
+    if (!def) return false;
+    if (!D.abyssUnlocked()) { toast("심연 강화는 500m 코어를 깬 뒤 열립니다", "warn"); D.audio.deny(); return false; }
+    const lv = D.aupLvl(id);
+    if (lv >= def.cost.length) return false;
+    const cost = def.cost[lv];
+    if (S.gold < cost) { D.audio.deny(); toast("골드가 부족합니다 · " + (cost - S.gold) + "G 남음", "warn"); return false; }
+    S.gold -= cost;
+    S.upgrades[id] = lv + 1;
+    const st = D.statsFor();
+    if (id === "ahull") { const d = st.maxHp - S.pod.maxHp; S.pod.maxHp = st.maxHp; S.pod.hp = Math.min(st.maxHp, S.pod.hp + Math.max(0, d)); }
+    if (id === "atank") { S.maxFuel = Math.round(st.maxFuel * (S.mods.fuel || 1)); S.fuel = Math.min(S.maxFuel, S.fuel + 40); }
+    D.audio.upgrade();
+    D.saveMeta();
+    D.ui.syncHud();
+    D.ui.renderShop();
+    toast(def.name + " 강화 — " + D.aupNoteText(id, lv + 1), "good");
+    return true;
   };
 
   D.todayKey = function () {

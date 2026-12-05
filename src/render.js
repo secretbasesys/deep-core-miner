@@ -1233,6 +1233,104 @@ window.DCM = window.DCM || {};
       g.fillStyle = fx.color || "#ffd06b";
       g.fillRect(x + Math.cos(a) * rr - 2, y + Math.sin(a) * rr - 2, 4, 4);
     }
+    // 유물별 고유 연출
+    const k = Math.max(0, 1 - Math.abs(t - 0.5) * 1.8);
+    const col = fx.color || "#ffd06b";
+    if (fx.id === "magnet") {
+      g.strokeStyle = rgba(col, 0.55 * k);
+      g.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        g.beginPath();
+        for (let s = 0; s <= 18; s++) {
+          const a = s * 0.18 + i * 2.1 + t * 5;
+          const rr = TS * (3.4 - s * 0.15);
+          const px2 = x + Math.cos(a) * rr, py2 = y + Math.sin(a) * rr * 0.7;
+          if (s === 0) g.moveTo(px2, py2); else g.lineTo(px2, py2);
+        }
+        g.stroke();
+      }
+    } else if (fx.id === "lava") {
+      g.strokeStyle = rgba("#ff8a4a", 0.6 * k);
+      g.lineWidth = 3;
+      for (let i = 0; i < 3; i++) {
+        g.beginPath();
+        for (let s = 0; s <= 20; s++) {
+          const a = s / 20 * Math.PI * 2;
+          const rr = TS * (1.6 + i * 0.3) + Math.sin(s * 1.7 + time * 8 + i) * 5;
+          const px2 = x + Math.cos(a) * rr, py2 = y + Math.sin(a) * rr * 0.8;
+          if (s === 0) g.moveTo(px2, py2); else g.lineTo(px2, py2);
+        }
+        g.stroke();
+      }
+      for (let i = 0; i < 10; i++) {
+        const a = hash(i, 9) * Math.PI * 2, rr = TS * (1 + hash(i, 4) * 2);
+        g.fillStyle = rgba(i % 2 ? "#ffd08a" : "#ff7a2a", (1 - t) * 0.9);
+        g.fillRect(x + Math.cos(a) * rr, y + Math.sin(a) * rr - t * TS * 2, 3, 3);
+      }
+    } else if (fx.id === "sonar") {
+      for (let i = 0; i < 4; i++) {
+        const rt = (t - i * 0.1) / 0.9;
+        if (rt <= 0 || rt >= 1) continue;
+        g.strokeStyle = rgba("#b48ce8", (1 - rt) * 0.75);
+        g.lineWidth = 2;
+        g.beginPath(); g.arc(x, y, rt * TS * 9, 0, Math.PI * 2); g.stroke();
+      }
+      g.save();
+      g.translate(x, y);
+      g.rotate(t * 6.5);
+      g.fillStyle = rgba("#dcc4ff", 0.9 * k);
+      g.beginPath(); g.moveTo(0, -TS * 1.5); g.lineTo(TS * 0.22, 0); g.lineTo(-TS * 0.22, 0); g.closePath(); g.fill();
+      g.restore();
+    } else if (fx.id === "value") {
+      for (let i = 0; i < 14; i++) {
+        const rx = x + (hash(i, 2) - 0.5) * TS * 6;
+        const ry = y - TS * 3 + ((t * 6 + hash(i, 5)) % 1) * TS * 6;
+        g.globalAlpha = 0.9 * (1 - t) + 0.1;
+        g.fillStyle = i % 3 ? "#ffd76a" : "#fff3c4";
+        g.fillRect(rx, ry, 4, 4);
+      }
+      g.globalAlpha = 1;
+    } else if (fx.id === "hull") {
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * Math.PI * 2 + 0.4;
+        const rr = TS * (5 - t * 4);
+        g.save();
+        g.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+        g.rotate(a);
+        g.fillStyle = rgba("#c3d6e2", 0.85 * k);
+        g.fillRect(-6, -4, 12, 8);
+        g.fillStyle = rgba("#5b6c7c", 0.9 * k);
+        g.fillRect(-6, 2, 12, 2);
+        g.restore();
+      }
+    } else if (fx.id === "drill") {
+      g.strokeStyle = rgba("#f0c060", 0.7 * k);
+      g.lineWidth = 2;
+      for (let i = 0; i < 10; i++) {
+        const a = i / 10 * Math.PI * 2 + time * 2;
+        g.beginPath();
+        g.moveTo(x + Math.cos(a) * TS * 0.4, y + Math.sin(a) * TS * 0.4);
+        g.lineTo(x + Math.cos(a) * TS * (0.9 + t), y + Math.sin(a) * TS * (0.9 + t));
+        g.stroke();
+      }
+    } else if (fx.id === "fuel") {
+      for (let i = 0; i < 9; i++) {
+        const rx = x + (hash(i, 3) - 0.5) * TS * 2.4;
+        const ry = y - ((t * 3 + hash(i, 6)) % 1) * TS * 3;
+        g.strokeStyle = rgba("#8ff0cf", 0.6 * k);
+        g.lineWidth = 1.5;
+        g.beginPath(); g.arc(rx, ry, 3 + hash(i, 1) * 3, 0, Math.PI * 2); g.stroke();
+      }
+    } else if (fx.id === "beacon") {
+      [-1, 1].forEach(sgn => {
+        const bx = x + sgn * TS * 1.1;
+        const gr3 = g.createLinearGradient(bx, y - TS * 9, bx, y + TS);
+        gr3.addColorStop(0, "rgba(159,216,255,0)");
+        gr3.addColorStop(1, rgba("#9fd8ff", 0.55 * k));
+        g.fillStyle = gr3;
+        g.fillRect(bx - TS * 0.12, y - TS * 9, TS * 0.24, TS * 10);
+      });
+    }
     g.globalAlpha = 1;
     g.restore();
   }

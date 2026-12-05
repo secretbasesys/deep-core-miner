@@ -141,17 +141,20 @@ window.DCM = window.DCM || {};
       const arpSurf = [392, 523.25, 659.25, 523.25, 440, 587.33, 698.46, 587.33];
       const bassDeep = [65.41, 65.41, 77.78, 77.78, 58.27, 58.27, 87.31, 87.31];
       const arpDeep = [261.63, 311.13, 392, 311.13, 233.08, 293.66, 349.23, 293.66];
+      const bassAbyss = [55, 55, 61.74, 61.74, 49, 49, 73.42, 73.42];
+      const arpAbyss = [220, 261.63, 329.63, 261.63, 196, 233.08, 293.66, 246.94];
       A._timer = setInterval(() => {
         if (!musicOn) return;
         const s = A._step++;
         const surf = mood === "surface";
-        const bass = (surf ? bassSurf : bassDeep)[s % 8];
-        const arp = (surf ? arpSurf : arpDeep)[s % 8];
+        const bass = (surf ? bassSurf : mood === "abyss" ? bassAbyss : bassDeep)[s % 8];
+        const arp = (surf ? arpSurf : mood === "abyss" ? arpAbyss : arpDeep)[s % 8];
         if (s % 2 === 0) tone(bass, 0.34, "triangle", 0.09, 1, mus);
-        if (s % 2 === 1) tone(arp, 0.2, "square", 0.035, 1, mus);
+        if (s % 2 === 1) tone(arp, 0.2, "square", 0.03, 1, mus);
         if (s % 8 === 4) tone(arp * 2, 0.3, "sine", 0.03, 1, mus);
         if (!surf && s % 4 === 0) noise(0.3, 0.02, 200, 0.4, "lowpass");
-      }, 250);
+        if (mood === "abyss" && s % 8 === 0) { tone(41.2, 1.4, "sine", 0.05, 1, mus); noise(0.9, 0.02, 120, 0.4, "lowpass"); }
+      }, mood === "abyss" ? 300 : 250);
     },
     stopBgm() { if (A._timer) { clearInterval(A._timer); A._timer = null; } }
   };

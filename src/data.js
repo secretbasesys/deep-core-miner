@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "1.3.0";
+  D.VER = "1.4.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -68,19 +68,45 @@ window.DCM = window.DCM || {};
     { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다" }
   ];
 
-  // 심연 등급 — 깊이 기록에 이름을 붙입니다.
+  // 심연 등급 — 깊이 기록에 이름을 붙입니다. 등급에 닿으면 영구 보상이 붙습니다.
   D.ABYSS_GRADES = [
-    { min: 500, tag: "I", name: "심연 진입" },
-    { min: 650, tag: "II", name: "하강자" },
-    { min: 800, tag: "III", name: "나락의 눈" },
-    { min: 950, tag: "IV", name: "무저갱" },
-    { min: 1100, tag: "V", name: "심장 도둑" },
-    { min: 1300, tag: "VI", name: "지하의 주인" }
+    { min: 500, tag: "I", name: "심연 진입", rewText: "" },
+    { min: 650, tag: "II", name: "하강자", rew: { fuel: 10 }, rewText: "최대 연료 +10" },
+    { min: 800, tag: "III", name: "나락의 눈", rew: { hp: 15 }, rewText: "선체 내구 +15" },
+    { min: 950, tag: "IV", name: "무저갱", rew: { drill: 0.03 }, rewText: "굴착 속도 +3%" },
+    { min: 1100, tag: "V", name: "심장 도둑", rew: { value: 0.03 }, rewText: "광물 정산 +3%" },
+    { min: 1300, tag: "VI", name: "지하의 주인", rew: { fuel: 10 }, rewText: "최대 연료 +10" }
   ];
   D.abyssGrade = function (depth) {
     let g = D.ABYSS_GRADES[0];
     D.ABYSS_GRADES.forEach(x => { if (depth >= x.min) g = x; });
     return g;
+  };
+  // 다음 등급까지의 진행률 (HUD 레일용)
+  D.abyssProgress = function (depth) {
+    const list = D.ABYSS_GRADES;
+    let cur = 0;
+    for (let i = 0; i < list.length; i++) if (depth >= list[i].min) cur = i;
+    const next = list[cur + 1];
+    return {
+      cur: list[cur], next: next || null,
+      p: next ? Math.max(0, Math.min(1, (depth - list[cur].min) / (next.min - list[cur].min))) : 1
+    };
+  };
+
+  // 심연 강화 — 코어를 캔 뒤에만 열리는 500m 이후 전용 장비.
+  D.ABYSS_UPGRADES = [
+    { id: "adrill", name: "심연 드릴", desc: "심연 암반을 뚫는 합금 날", icon: "drill", cost: [18000, 42000, 96000] },
+    { id: "atank",  name: "심연 탱크", desc: "깊은 원정을 버티는 연료 탱크", icon: "fuel", cost: [15000, 36000, 84000] },
+    { id: "ahull",  name: "심연 장갑", desc: "불기둥과 모래를 막는 판금", icon: "hull", cost: [16000, 38000, 88000] }
+  ];
+  D.aupEffect = { adrill: 0.15, atank: 40, ahull: 25 };
+  D.aupNoteText = function (id, lv) {
+    if (lv <= 0) return "미장착";
+    if (id === "adrill") return "굴착 시간 -" + Math.round((1 - 1 / (1 + 0.15 * lv)) * 100) + "%";
+    if (id === "atank") return "최대 연료 +" + (40 * lv) + " L";
+    if (id === "ahull") return "선체 내구 +" + (25 * lv);
+    return "";
   };
 
   D.UPGRADES = [
@@ -182,7 +208,11 @@ window.DCM = window.DCM || {};
     { id: "nohit", name: "무결점 원정", desc: "피해 없이 150m 아래에서 귀환했습니다" },
     { id: "combo20", name: "연쇄의 달인", desc: "연쇄 채굴 배율 ×2.0을 달성했습니다" },
     { id: "rich10", name: "황금 광맥", desc: "황금 광맥을 10개 캤습니다" },
-    { id: "relic_all", name: "유물의 주인", desc: "8가지 유물의 힘을 모두 각성했습니다" }
+    { id: "relic_all", name: "유물의 주인", desc: "8가지 유물의 힘을 모두 각성했습니다" },
+    { id: "abyss2", name: "심연 하강자", desc: "심연 650m에 닿았습니다" },
+    { id: "abyss3", name: "나락의 눈", desc: "심연 800m에 닿았습니다" },
+    { id: "abyss5", name: "심장 도둑", desc: "심연 1100m에 닿았습니다" },
+    { id: "void20", name: "심연 수집가", desc: "심연 수정을 20개 캐냈습니다" }
   ];
 
   // 고대 유물 8종 — 발굴하는 순간 영구 패시브가 각성됩니다.
@@ -241,7 +271,9 @@ window.DCM = window.DCM || {};
     "유물 금고를 열면 그 유물의 힘이 영구히 각성합니다.",
     "500m 코어를 깨면 심연이 열립니다 — 지층마다 다른 위험이 기다립니다.",
     "심연의 함몰 모래는 파는 순간 위쪽이 무너집니다. 한 칸 물러나세요.",
-    "용암 분출구가 붉게 달아오르면 그 위를 비켜 지나가세요."
+    "용암 분출구가 붉게 달아오르면 그 위를 비켜 지나가세요.",
+    "심연에 들어가면 보급소에 심연 드릴·탱크·장갑이 열립니다.",
+    "심연 등급에 닿으면 연료·선체 같은 영구 보상이 붙습니다."
   ];
 
   // ── 업그레이드 표기 단일 소스 ─────────────────────────
