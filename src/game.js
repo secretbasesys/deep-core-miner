@@ -856,7 +856,13 @@ window.DCM = window.DCM || {};
     if (d > D.CORE_DEPTH) {
       const lnow = D.abyssLayerAt(d);
       // 바닥은 배너와 목표 줄이 이미 말합니다 — 지층 안내를 겹쳐 띄우지 않습니다.
-      if (S._layerId && S._layerId !== lnow.id && D.ui.layerNote && !lnow.bottom) D.ui.layerNote("심연 — " + lnow.name);
+      // 변주 지층은 이름만 바뀌던 때와 달리 위험 구성까지 다르므로, 그 변주에 섞인 위험을 한 줄로 알립니다.
+      if (S._layerId && S._layerId !== lnow.id && D.ui.layerNote && !lnow.bottom) {
+        const extra = (lnow.variantIdx !== undefined && lnow.haz)
+          ? lnow.haz.filter(k => (D.LAYER_HAZ[lnow.id] || []).indexOf(k) < 0).map(k => D.HAZ_NAME[k])
+          : [];
+        D.ui.layerNote("심연 — " + lnow.name + (extra.length ? " · " + extra.join(" · ") + " 섞임" : ""));
+      }
       S._layerId = lnow.id;
     } else S._layerId = null;
     S.depth = d;

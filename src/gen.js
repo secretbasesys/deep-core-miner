@@ -284,6 +284,9 @@ window.DCM = window.DCM || {};
     };
     const get = (c, r) => inb(c, r) ? g.k[r * W + c] : K.BEDROCK;
     const layer = D.ABYSS_LAYERS[layerIdx % D.ABYSS_LAYERS.length];
+    // 변주 지층의 위험 구성 — 원래 지형은 한 칸도 건드리지 않고, 맨 뒤에서
+    // 위험 타일·개체 중 일부를 '같은 수만큼' 그 변주의 위험으로 바꿉니다.
+    const hzMix = D.layerHaz(layerIdx);
     const voidIdx = D.ORES.findIndex(o => o.id === "void");
     const emberIdx = D.ORES.findIndex(o => o.id === "ember");
     const frostIdx = D.ORES.findIndex(o => o.id === "frost");
@@ -485,6 +488,52 @@ window.DCM = window.DCM || {};
       const o = D.ORES.find(x => x.id === id);
       if (o && dBase >= o.from) ensureOre(D.ORES.findIndex(x => x.id === id));
     });
+
+    // ── 변주 위험 변환 ────────────────────────────────
+    // 이 구간의 위험 타일·개체 중 1/every를 그 변주의 위험으로 '같은 수만큼' 바꿉니다.
+    // 위험 단위(타일 1칸 = 개체 1마리) 수가 그대로라 위험 수·광물·계약 배율이 변하지 않습니다.
+    if (hzMix.rules && hzMix.rules.length) {
+      const KOF = { sand: K.SAND, gas: K.GAS, saw: K.SAW, rock: K.UNSTABLE, vent: K.VENT };
+      const sig = hzMix.rules[0].kind;
+      const every = Math.max(2, hzMix.rules[0].every | 0);
+      const prim = hzMix.kinds[0];
+      const primK = KOF[prim];
+      const units = [];
+      if (primK !== undefined) {
+        for (let r = r0; r < H; r++) {
+          for (let c = 3; c < W - 3; c++) {
+            if (g.k[r * W + c] === primK) units.push({ c: c, r: r, bug: false });
+          }
+        }
+      } else if (prim === "bug") {
+        spawns.forEach(s => { if (s.type === "bug") units.push({ c: s.c, r: s.r, bug: true }); });
+      }
+      const n = units.length ? Math.max(1, Math.floor(units.length / every)) : 0;
+      const conv = (u) => {
+        if (sig === "bug") {
+          if (u.bug) return;
+          set(u.c, u.r, K.EMPTY);
+          spawns.push({ type: "bug", c: u.c, r: u.r });
+          return;
+        }
+        const kk = KOF[sig];
+        if (kk === undefined) return;
+        if (!u.bug) { set(u.c, u.r, kk); return; }
+        // 벌레 하나를 위험 타일 한 칸으로 — 옮겨 놓는 데 성공했을 때만 벌레를 뺍니다(위험 수 보존).
+        let placed = false;
+        for (let tries = 0; tries < 24 && !placed; tries++) {
+          const c = u.c + ((rnd() * 3) | 0) - 1, r = u.r + ((rnd() * 3) | 0) - 1;
+          if (c < 3 || c >= W - 3 || r < r0 + 1 || r >= H - 2) continue;
+          const cur = get(c, r);
+          if (cur === K.EMPTY || cur === K.DIRT) { set(c, r, kk); placed = true; }
+        }
+        if (!placed) return;
+        for (let i = spawns.length - 1; i >= 0; i--) {
+          if (spawns[i].type === "bug" && spawns[i].c === u.c && spawns[i].r === u.r) { spawns.splice(i, 1); break; }
+        }
+      };
+      for (let i = 0; i < n; i++) conv(units[Math.floor(i * units.length / n)]);
+    }
 
     // 심연 유물 금고 — 구간마다 2개, 심연 유물 4종이 순환합니다.
     const vRelicIdx = D.ORES.findIndex(o => o.id === "relic");

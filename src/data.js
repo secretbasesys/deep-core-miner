@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "3.2.2";
+  D.VER = "3.3.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -71,17 +71,44 @@ window.DCM = window.DCM || {};
   // 심연 구간 — 60행(300m)마다 성격이 바뀝니다.
   // mix: 이 지층이 실제로 품는 광물(개수·군집) — 생성기와 도감·안내가 이 표 하나를 같이 봅니다.
   D.ABYSS_LAYERS = [
-    { id: "sink", name: "함몰 지대", desc: "모래가 무너지는 지층", danger: "함몰 모래",
+    { id: "sink", name: "함몰 지대", desc: "모래가 무너지는 지층",
       mix: [{ id: "void", n: 6 }, { id: "ember", n: 2 }], color: "#c9a56e", note: "모래 사이에 심연 수정이 박혀 있습니다" },
-    { id: "nest", name: "수정 벌레 둥지", desc: "벌레 떼가 광맥을 지킨다", danger: "수정 벌레 떼",
+    { id: "nest", name: "수정 벌레 둥지", desc: "벌레 떼가 광맥을 지킨다",
       mix: [{ id: "void", n: 8 }, { id: "ember", n: 2 }, { id: "void", n: 3, rich: true }], color: "#9a6bff", note: "벌레가 지키는 둥지에 광맥이 몰려 있습니다" },
-    { id: "vent", name: "용암 분출 지대", desc: "바닥에서 불기둥이 솟는다", danger: "용암 분출구",
+    { id: "vent", name: "용암 분출 지대", desc: "바닥에서 불기둥이 솟는다",
       mix: [{ id: "ember", n: 5 }, { id: "void", n: 3 }], color: "#ff7a2a", note: "식은 용암 틈에 핵이 굳어 있습니다" },
-    { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다", danger: "가스 · 불안정 낙석",
+    { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다",
       mix: [{ id: "void", n: 9 }, { id: "ember", n: 5 }, { id: "ember", n: 4, rich: true }], color: "#d47bff", note: "한 구간에 광맥이 가장 몰리는 곳" },
-    { id: "machine", name: "고대 기계 폐허", desc: "회전 톱니가 광맥을 지킨다", danger: "회전 톱니",
+    { id: "machine", name: "고대 기계 폐허", desc: "회전 톱니가 광맥을 지킨다",
       mix: [{ id: "void", n: 9 }, { id: "ember", n: 6 }, { id: "ember", n: 4, rich: true }], color: "#8fa8b8", note: "톱니 사이에 기계가 삼킨 광물이 남아 있습니다" }
   ];
+  // ── 지층별 위험 구성 ──────────────────────────────
+  // 위험 이름은 도감(CODEX_HAZARD)과 같은 표를 씁니다 — 화면·도감·생성기가 어긋나지 않도록.
+  D.HAZ_NAME = { sand: "함몰 모래", vent: "용암 분출구", saw: "회전 톱니", gas: "가스 분출구", rock: "불안정 낙석", bug: "결정 딱정벌레" };
+  // 그 지층이 원래 품는 위험 — 첫 번째가 주 위험입니다.
+  D.LAYER_HAZ = {
+    sink: ["sand", "rock"], nest: ["bug"], vent: ["vent", "rock"], vein: ["gas", "rock"], machine: ["saw"]
+  };
+  // 도감·안내의 '위험' 줄은 이 표에서 만들어 씁니다(손으로 적은 문구와 실제 생성이 갈라지지 않게).
+  D.ABYSS_LAYERS.forEach(l => {
+    l.haz = (D.LAYER_HAZ[l.id] || []).slice();
+    l.danger = l.haz.map(k => D.HAZ_NAME[k]).join(" · ");
+  });
+  // 변주 지층이 섞어 들이는 위험 — 후보 중 원래 그 지층에 없는 첫 번째를 하나만 골라,
+  // every 묶음마다 하나씩 그 위험으로 바꾸놓습니다(위험 묶음 개수는 그대로).
+  // (뒤틀린=톱니, 결정화된=벌레, 불타는=분출구, 메아리치는=가스, 정지된=낙석, 잊힌=모래, …)
+  D.VARIANT_HAZ = [
+    { every: 3, cand: ["saw", "gas"] },    // 뒤틀린 — 어긋난 톱니가 광맥을 가로막습니다
+    { every: 5, cand: ["bug", "rock"] },   // 결정화된 — 결정에 갇힌 벌레가 깨어 있습니다
+    { every: 2, cand: ["vent", "gas"] },   // 불타는 — 분출구가 묶음 절반을 차지합니다
+    { every: 5, cand: ["gas", "saw"] },    // 메아리치는 — 울리는 가스가 길을 막습니다
+    { every: 6, cand: ["rock", "saw"] },   // 정지된 — 멈춰 있던 낙석이 떨어집니다
+    { every: 4, cand: ["sand", "gas"] },   // 잊힌 — 마른 모래가 깊이를 감춥니다
+    { every: 7, cand: ["gas", "bug"] },    // 노래하는 — 낮게 우는 가스
+    { every: 3, cand: ["vent", "rock"] }   // 뒤집힌 — 위로 솟는 분출구
+  ];
+  // 위험 종류별 한 줄 설명 — 도감(CODEX_HAZARD)과 같은 문구를 씁니다.
+  D.HAZ_KEYS = ["sand", "rock", "gas", "saw", "vent", "bug"];
   // 도감·안내에 보이는 대표 광물은 mix에서 계산합니다 — 표와 생성이 어긋날 수 없습니다.
   D.ABYSS_LAYERS.forEach(l => {
     const tot = {};
@@ -240,6 +267,7 @@ window.DCM = window.DCM || {};
   };
   // 그 깊이가 속한 심연 지층 — 승강구·HUD·안내가 같은 이름을 씁니다.
   // 2000m 아래에서는 같은 지층이 '뒤틀린 함몰 지대'처럼 변주된 이름으로 돌아옵니다.
+  // 변주에는 그 변주만의 위험이 섞입니다(D.layerHaz) — 안내 문구와 생성기가 같은 표를 봅니다.
   D.abyssLayerAt = function (depth) {
     if (depth <= D.CORE_DEPTH) return D.ABYSS_LAYERS[0];
     if (depth >= D.BOTTOM_DEPTH) return D.BOTTOM_LAYER;
@@ -250,13 +278,41 @@ window.DCM = window.DCM || {};
     if (cyc < 1) return base;
     const vi = (cyc - 1) % D.ABYSS_LAYER_VARIANTS.length;
     const v = D.ABYSS_LAYER_VARIANTS[vi];
+    const hz = D.layerHaz(i);
     return {
-      id: base.id, name: D.variantName(v, base), desc: v.line, danger: base.danger,
-      ore: base.ore, color: base.color, note: base.note, variant: v, variantIdx: vi
+      id: base.id, name: D.variantName(v, base), desc: v.line, danger: D.layerDanger(i),
+      ore: base.ore, color: base.color, note: base.note, variant: v, variantIdx: vi,
+      haz: hz.kinds, hazRules: hz.rules, layerIdx: i
     };
   };
   // 심연의 바닥 — HUD·승강구·도감이 같은 이름을 씁니다.
   D.BOTTOM_LAYER = { id: "bottom", name: "심연의 바닥", desc: "더 내려갈 곳이 없습니다", danger: "", ore: [], color: "#ffe9b0", bottom: true };
+  // 그 지층(구간 번호)의 위험 구성 — 원래 위험 + 변주가 섞는 위험.
+  // kinds: 화면·도감에 적히는 순서, rules: 생성기가 쓰는 "묶음 i가 i%every==0이면 kind" 표.
+  D.layerHaz = function (layerIdx) {
+    const base = D.ABYSS_LAYERS[layerIdx % D.ABYSS_LAYERS.length];
+    const baseHaz = (base && base.haz) ? base.haz.slice() : [];
+    const cyc = Math.floor(layerIdx / D.ABYSS_LAYERS.length);
+    if (cyc < 1) return { kinds: baseHaz, rules: [], variantIdx: -1 };
+    const vi = (cyc - 1) % D.ABYSS_LAYER_VARIANTS.length;
+    const spec = D.VARIANT_HAZ[vi] || { every: 0, cand: [] };
+    const pick = (spec.cand || []).filter(k => baseHaz.indexOf(k) < 0)[0];
+    const rules = pick ? [{ kind: pick, every: spec.every }] : [];
+    return { kinds: rules.length ? baseHaz.concat([pick]) : baseHaz, rules: rules, variantIdx: vi };
+  };
+  // 그 지층에 적히는 '위험' 줄 — 도감·승강구 안내·구간 알림이 같은 문구를 씁니다.
+  D.layerDanger = function (layerIdx) {
+    return D.layerHaz(layerIdx).kinds.map(k => D.HAZ_NAME[k]).filter(Boolean).join(" · ");
+  };
+  // 그 묶음 번호에 배정된 변주 위험(없으면 null). 생성기가 이 함수 하나만 봅니다.
+  D.hazForGroup = function (hz, i) {
+    if (!hz || !hz.rules || !hz.rules.length) return null;
+    for (let k = 0; k < hz.rules.length; k++) {
+      const r = hz.rules[k];
+      if (i % r.every === 0) return r.kind;
+    }
+    return null;
+  };
   // 순환 변주가 붙는 첫 깊이 — 안내·도감이 같은 숫자를 씁니다.
   D.ABYSS_VARIANT_FROM = 2040;
   // 그 지층이 처음 놓이는 깊이 구간 — 도감·안내 카드가 같은 숫자를 씁니다.

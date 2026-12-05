@@ -1061,7 +1061,13 @@ window.DCM = window.DCM || {};
           const got = S.codex.abyss && S.codex.abyss[l.id];
           const ores = D.layerOreNames(l, i).join(" · ");
           // 만난 변주만 이름 그대로— HUD·승강구·목표 줄과 같은 표(D.variantName)를 씁니다.
-          const vars = D.ABYSS_LAYER_VARIANTS.map((v, vi) => (S.codex.abyssVar && S.codex.abyssVar[l.id + "." + vi]) ? D.variantName(v, l) : null).filter(Boolean);
+          // 변주마다 섞이는 위험도 같은 표(D.layerHaz)에서 읽어 적습니다.
+          const vars = D.ABYSS_LAYER_VARIANTS.map((v, vi) => {
+            if (!(S.codex.abyssVar && S.codex.abyssVar[l.id + "." + vi])) return null;
+            const hz = D.layerHaz(i + D.ABYSS_LAYERS.length * (vi + 1));
+            const extra = hz.kinds.filter(k => (l.haz || []).indexOf(k) < 0).map(k => D.HAZ_NAME[k]).join(" · ");
+            return D.variantName(v, l) + (extra ? " (" + extra + ")" : "");
+          }).filter(Boolean);
           return '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
             '<span class="cx-art" style="background:' + (l.color || abyssCol[i % abyssCol.length]) + '"></span>' +
             '<div><div class="cx-name">' + D.abyssLayerBand(i) + ' · ' + (got ? l.name : "미탐사 지층") + '</div>' +
@@ -1326,7 +1332,7 @@ window.DCM = window.DCM || {};
         '<span class="al-danger">위험 ' + l.danger + '</span>' +
         '<span class="al-ore">광물 ' + names.slice(0, 2).join(" · ") + (names.length > 2 ? ' 외 ' + (names.length - 2) : '') + '</span></div></div>';
     }).join("") + '</div>' +
-      '<div class="al-note">2000m 아래 — 같은 지층이 이름을 바꿔 돌아옵니다(도감 > 지층) · ' + D.BOTTOM_DEPTH + 'm에서 심연이 끝납니다</div>';
+      '<div class="al-note">2000m 아래 변주 지층은 같은 이름이라도 변주마다 다른 위험이 하나씩 섞입니다(도감 > 지층) · ' + D.BOTTOM_DEPTH + 'm에서 심연이 끝납니다</div>';
   }
   function renderAbyssIntro() {
     UI.renderRisk();

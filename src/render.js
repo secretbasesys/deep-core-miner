@@ -1302,10 +1302,24 @@ window.DCM = window.DCM || {};
     g.font = "700 11px Galmuri11, monospace";
     g.textAlign = "left";
     g.textBaseline = "alphabetic";
+    const lh = 13, lx0 = 8;
+    // 라벨 자리 — 자기 선 위 → 조금 위 → 조금 아래 순서로, 왼쪽 여백과 오른쪽 여백을 번갈아 찾습니다.
+    // 화면 양쪽 끝이 모두 HUD에 가려도 한 칸만 비키면 숫자가 살아남고, 선과 라벨은 1px 지시선으로 이어 집니다.
+    const DY = [0, -14, 14, -28, 28, -42, 42];
+    const findSlot = (y, tw) => {
+      for (let i = 0; i < DY.length; i++) {
+        const ly = y - 15 + DY[i];
+        if (ly < 18 || ly + lh > H - 3) continue;
+        if (!railHit(lx0, ly, tw, lh)) return { x: lx0, ly: ly, dy: DY[i] };
+        if (!railHit(W - 8 - tw, ly, tw, lh)) return { x: W - 8 - tw, ly: ly, dy: DY[i] };
+      }
+      return null;
+    };
     for (let d = d0; d <= d0 + 560; d += step) {
       if (d < 0) continue;
       const y = (D.rowOfDepth(d) * TS) - R.camY;
-      if (y < 120 || y > H + 20) continue;
+      // HUD 상단 띠(8~68) 뒤로 들어간 선은 라벨을 붙일 곳이 없습니다 — 그 아래 72부터는 다시 보입니다.
+      if (y < 72 || y > H + 20) continue;
       const abyss = d > D.CORE_DEPTH;
       const cur = d === curD;
       g.globalAlpha = cur ? (abyss ? 0.34 : 0.3) : (abyss ? 0.2 : 0.16);
@@ -1316,28 +1330,61 @@ window.DCM = window.DCM || {};
       g.setLineDash([]);
       const txt = d + "m";
       const tw = Math.ceil(g.measureText(txt).width);
-      const lh = 13, lx0 = 8, ly = y - 15;
-      let px = null;
-      if (!railHit(lx0, ly, tw, lh)) px = lx0;
-      else if (!railHit(W - 8 - tw, ly, tw, lh)) px = W - 8 - tw;
-      R.depthLabels.push({ d, y: Math.round(y), cur, w: tw, x: px === null ? -1 : px });
-      if (px === null) {
+      const slot = findSlot(y, tw);
+      R.depthLabels.push({ d: d, y: Math.round(y), LY: slot ? slot.ly : -1, cur: cur, w: tw, x: slot ? slot.x : -1 });
+      if (!slot) {
         // 라벨을 놓을 자리가 없을 때만: 현재 깊이 기준선을 왼쪽 가장자리 눈금으로 남깁니다.
         if (cur) {
           g.globalAlpha = abyss ? 0.7 : 0.6;
-          g.fillStyle = abyss ? "#e6d2ff" : "#e6f7f3";
+          g.fillStyle = abyss ? "#e6d2ff" : "#dceee9";
+
           g.fillRect(0, y - 1.5, 9, 3);
         }
         g.globalAlpha = 1; continue;
       }
+      // 자기 선에서 비켜 놓은 라벨은 1px 지시선으로 선과 이어 둘 — 어느 눈금의 숫자인지 헷갈리지 않게.
+      if (slot.dy !== 0) {
+        const anchor = slot.x < W / 2 ? slot.x + 3 : slot.x + tw - 3;
+        const from = slot.dy > 0 ? slot.ly : slot.ly + lh;
+        g.globalAlpha = cur ? 0.5 : 0.3;
+        g.strokeStyle = abyss ? "#c79bff" : "#cfe8e4";
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(anchor + 0.5, y); g.lineTo(anchor + 0.5, from); g.stroke();
+      }
       // 어두운 바탕을 한 번 깔아 지층 텍스처 위에서도 또렷하게 (픽셀 그대로 1px 그림자)
       g.globalAlpha = cur ? 0.55 : 0.34;
       g.fillStyle = "#050e10";
-      g.fillText(txt, px + 1, y - 3);
+      g.fillText(txt, slot.x + 1, slot.ly + lh - 1);
       g.globalAlpha = cur ? 0.92 : 0.62;
       g.fillStyle = abyss ? "#e6d2ff" : "#e6f7f3";
-      g.fillText(txt, px, y - 4);
+      g.fillText(txt, slot.x, slot.ly + lh - 2);
       g.globalAlpha = 1;
+    }
+    // 현재 깊이의 50m 선이 HUD 뒤로 들어갔을 때 — 포드가 있는 줄에 지금 깊이를 적어 둡니다.
+    // (선은 화면 위로 지나가 버렸지만, '지금 몇 m'은 화면 안에서 읽혀야 합니다.)
+    R.currentTag = null;
+    const podY = st.pod ? (st.pod.y + 0.5) * TS - R.camY : 0;
+    const nearLabel = R.depthLabels.some(L => L.x >= 0 && Math.abs(L.y - podY) < 90);
+    if (st.pod && !R.depthLabels.some(L => L.cur && L.x >= 0) && !nearLabel) {
+      const py = (st.pod.y + 0.5) * TS - R.camY;
+      const dtxt = Math.round(st.depth || 0) + "m";
+      const dtw = Math.ceil(g.measureText(dtxt).width);
+      const dslot = findSlot(py, dtw);
+      if (dslot && py > 70 && py < H - 4) {
+        R.currentTag = { x: dslot.x, ly: dslot.ly, w: dtw, y: Math.round(py) };
+        const ab = (st.depth || 0) > D.CORE_DEPTH;
+        // 지금 위치 표시 — 라벨 오른쪽에 작은 점 하나.
+        g.globalAlpha = 0.75;
+        g.fillStyle = ab ? "#e6d2ff" : "#e6f7f3";
+        g.fillRect(dslot.x < W / 2 ? dslot.x + dtw - 1 : dslot.x - 5, dslot.ly + 5, 3, 3);
+        g.globalAlpha = 0.55;
+        g.fillStyle = "#050e10";
+        g.fillText(dtxt, dslot.x + 1, dslot.ly + lh - 1);
+        g.globalAlpha = 0.9;
+        g.fillStyle = ab ? "#e6d2ff" : "#e6f7f3";
+        g.fillText(dtxt, dslot.x, dslot.ly + lh - 2);
+        g.globalAlpha = 1;
+      }
     }
   }
 
