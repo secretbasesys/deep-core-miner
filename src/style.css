@@ -239,6 +239,9 @@ b,strong{font-weight:700}
 .rs-row b{color:#e8dcc0;font-weight:400;flex:0 0 86px}
 .rs-row span{color:#8ff0cf;font-size:11px;min-width:0}
 .rs-empty{font-size:11px;color:#8faeaa;padding:2px 0}
+.rs-ab{color:#c79bff}
+.rs-sub{margin-top:6px;padding-top:5px;border-top:1px solid #33264e;font-size:10px;color:#a58bd0;letter-spacing:.3px}
+.cx-sub{margin:12px 0 8px;font-size:11px;color:#b48ce8;border-top:1px dashed #3a2a52;padding-top:8px}
 .up-buy{flex:0 0 auto;text-align:right}
 .up-buy button{display:flex;align-items:center;gap:4px;padding:7px 9px;border-radius:3px;font-size:12px;
   background:linear-gradient(#ffcf7a,#df9c3c);color:#2a1a06;border:2px solid #0a1517;box-shadow:0 2px 0 #071012}

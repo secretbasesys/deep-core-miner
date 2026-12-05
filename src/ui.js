@@ -512,11 +512,16 @@ window.DCM = window.DCM || {};
     }).join("");
     // 각성한 유물 — 지금 내 수치
     const ownedRelics = D.RELICS.filter(r => S.relicsOwned && S.relicsOwned[r.id]);
+    const ownedAbyss = D.ABYSS_RELICS.filter(r => S.relicsOwned && S.relicsOwned[r.id]);
+    const rrow = r => '<div class="rs-row"><i style="background:' + r.color + '"></i><b>' + r.name + '</b><span>' + (D.relicNow(r.id) || "") + '</span></div>';
     box.innerHTML += '<div class="relic-strip">' +
-      '<div class="rs-head">각성한 유물 <b>' + ownedRelics.length + ' / ' + D.RELICS.length + '</b><span>지금 내 수치</span></div>' +
-      (ownedRelics.length ? ownedRelics.map(r =>
-        '<div class="rs-row"><i style="background:' + r.color + '"></i><b>' + r.name + '</b><span>' + (D.relicNow(r.id) || "") + '</span></div>'
-      ).join("") : '<div class="rs-empty">유물 금고를 열면 그 힘이 영구히 각성합니다 — 고대 코어층 415m 아래</div>') +
+      '<div class="rs-head">각성한 유물 <b>' + ownedRelics.length + ' / ' + D.RELICS.length + '</b>' +
+      (ownedAbyss.length ? '<b class="rs-ab">심연 ' + ownedAbyss.length + ' / ' + D.ABYSS_RELICS.length + '</b>' : '') +
+      '<span>지금 내 수치</span></div>' +
+      ((ownedRelics.length || ownedAbyss.length) ?
+        ownedRelics.map(rrow).join("") +
+        (ownedAbyss.length ? '<div class="rs-sub">심연 유물</div>' + ownedAbyss.map(rrow).join("") : '')
+        : '<div class="rs-empty">유물 금고를 열면 그 힘이 영구히 각성합니다 — 고대 코어층 415m 아래</div>') +
       '</div>';
     // 심연 강화 — 500m 코어를 깬 뒤 열립니다.
     const aun = D.abyssUnlocked();
@@ -598,16 +603,18 @@ window.DCM = window.DCM || {};
       void found;
     } else if (tab === "relic") {
       const owned = D.relicCount();
+      const aowned = D.abyssRelicCount();
+      const row = (r, got, lockedDesc) =>
+        '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
+        '<span class="cx-art relic" style="border-color:' + (got ? r.color : "#26464e") + '">' +
+        '<i style="background:' + (got ? r.color : "#26464e") + '"></i></span>' +
+        '<div><div class="cx-name">' + (got ? r.name : "???") + '</div>' +
+        '<div class="cx-desc">' + (got ? r.desc : lockedDesc) + '</div>' +
+        (got ? '<div class="cx-now">' + (D.relicNow(r.id) || "") + '</div>' : '') + '</div></div>';
       box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">각성 ' + owned + " / " + D.RELICS.length + ' · 유물 금고를 열면 그 힘이 영구히 남습니다</div>' +
-        '<div class="cx-grid">' + D.RELICS.map(r => {
-        const got = S.relicsOwned && S.relicsOwned[r.id];
-        return '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
-          '<span class="cx-art relic" style="border-color:' + (got ? r.color : "#26464e") + '">' +
-          '<i style="background:' + (got ? r.color : "#26464e") + '"></i></span>' +
-          '<div><div class="cx-name">' + (got ? r.name : "???") + '</div>' +
-          '<div class="cx-desc">' + (got ? r.desc : "고대 코어층의 유물 금고에서 발견할 수 있습니다") + '</div>' +
-          (got ? '<div class="cx-now">' + (D.relicNow(r.id) || "") + '</div>' : '') + '</div></div>';
-      }).join("") + '</div>';
+        '<div class="cx-grid">' + D.RELICS.map(r => row(r, S.relicsOwned && S.relicsOwned[r.id], "미발견 — 고대 코어층 금고")).join("") + '</div>' +
+        '<div class="cx-sub">심연 유물 · 각성 ' + aowned + " / " + D.ABYSS_RELICS.length + ' · 500m 아래 심연 금고</div>' +
+        '<div class="cx-grid">' + D.ABYSS_RELICS.map(r => row(r, S.relicsOwned && S.relicsOwned[r.id], "미발견 — 심연 금고")).join("") + '</div>';
     } else if (tab === "hazard") {
       box.innerHTML = '<div class="cx-grid">' + D.CODEX_HAZARD.map(h => {
         const got = S.codex.hazard && S.codex.hazard[h.id];

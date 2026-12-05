@@ -46,6 +46,7 @@ window.DCM = window.DCM || {};
   D.upMax = id => UP(id).levels.length;
   D.hasRelic = id => !!(S.relicsOwned && S.relicsOwned[id]);
   D.relicCount = () => D.RELICS.filter(r => S.relicsOwned && S.relicsOwned[r.id]).length;
+  D.abyssRelicCount = () => D.ABYSS_RELICS.filter(r => S.relicsOwned && S.relicsOwned[r.id]).length;
 
   D.statsFor = function () {
     const lv = S.upgrades;
@@ -216,6 +217,7 @@ window.DCM = window.DCM || {};
     S.startHint = true;
     S.bugsKilled = 0; S.relics = 0; S.noHitTrip = true;
     S.combo = { n: 0, t: 0, mult: 1, best: 1, bestN: 0 };
+    S.lightBoost = D.hasRelic("lantern") ? 1.25 : 1;
     S.coreCracks = 0; S.coreFx = 0; S.coreFxT = 0; S._coreEndingShown = false;
     S.relicFx = null; S.vents = []; S.abyssLayer = null; S._lastGrade = null;
     S.endingShown = false;
@@ -261,6 +263,7 @@ window.DCM = window.DCM || {};
       S.parts = []; S.falls = []; S.damage = {}; S.armed = {};
       S.sonar = { t: 0, radius: 0 };
       S.bugs = []; S.golems = [];
+      S.lightBoost = D.hasRelic("lantern") ? 1.25 : 1;
       S.relicFx = null;
       scanVents();
       S.abyssChunkIdx = Math.floor((S.pod.y - D.BASE_H) / D.ABYSS_CHUNK);
@@ -558,6 +561,7 @@ window.DCM = window.DCM || {};
     if (type.id === "beacon") { S.beaconMax = 2; S.beacons = Math.min(2, (S.beacons || 0) + 1); }
     if (type.id === "fuel") { S.maxFuel = Math.round(D.statsFor().maxFuel * (S.mods.fuel || 1)); S.fuel = S.maxFuel; }
     if (D.relicCount() >= D.RELICS.length && !S.ach.relic_all) { S.ach.relic_all = true; D.ui.achieve("relic_all"); }
+    if (D.abyssRelicCount() >= D.ABYSS_RELICS.length && !S.ach.abyss_relic4) { S.ach.abyss_relic4 = true; D.ui.achieve("abyss_relic4"); }
     // 각성 연출 — 빛 기둥·룬 흡수·전용 SFX·배너
     S.relicFx = {
       id: type.id, color: type.color, name: type.name, t: 1.9, dur: 1.9,
@@ -635,7 +639,8 @@ window.DCM = window.DCM || {};
     }
     S.pod.magnet = Math.max(S.pod.magnet || 0, 1);
     if (vault) {
-      const type = D.RELICS[(S.grid.v[tr * S.grid.w + tc] || 0) % D.RELICS.length];
+      const vi = S.grid.v[tr * S.grid.w + tc];
+      const type = D.relicAt(vi);
       awakenRelic(type, tc, tr);
     }
     D.ui.syncHud();
@@ -833,6 +838,8 @@ window.DCM = window.DCM || {};
     if (S.screen !== "game" || S.rescueT > 0) return;
     if (S.invT > 0) return;
     if (src === "용암" && D.hasRelic("lava")) n = n * 0.4;
+    if ((src === "모래 함몰" || src === "낙석") && D.hasRelic("anchor")) n = n * 0.5;
+    if (src === "용암 분출" && D.hasRelic("cooler")) n = n * 0.5;
     S.invT = 0.55;
     p.hp = Math.max(0, p.hp - n);
     p.hurtFlash = 0.35;
@@ -1021,13 +1028,13 @@ window.DCM = window.DCM || {};
   D.sonar = function () {
     if (S.screen !== "game" || S.paused) return;
     const st = D.statsFor();
-    const cost = D.hasRelic("sonar") ? 5 : 10;
+    const cost = D.hasRelic("echo") ? 3 : (D.hasRelic("sonar") ? 5 : 10);
     if (S.fuel < cost) { toast("연료가 부족합니다", "warn"); D.audio.deny(); return; }
     if (S.sonar.t > 0.4) return;
     S.fuel -= cost;
-    S.sonar = { t: 1, radius: st.sonar };
+    S.sonar = { t: D.hasRelic("echo") ? 1.6 : 1, radius: st.sonar };
     D.audio.sonar();
-    S.lightBoost = 1;
+    S.lightBoost = D.hasRelic("lantern") ? 1.25 : 1;
     D.ui.syncHud();
   };
 

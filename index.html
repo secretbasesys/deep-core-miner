@@ -249,6 +249,9 @@ b,strong{font-weight:700}
 .rs-row b{color:#e8dcc0;font-weight:400;flex:0 0 86px}
 .rs-row span{color:#8ff0cf;font-size:11px;min-width:0}
 .rs-empty{font-size:11px;color:#8faeaa;padding:2px 0}
+.rs-ab{color:#c79bff}
+.rs-sub{margin-top:6px;padding-top:5px;border-top:1px solid #33264e;font-size:10px;color:#a58bd0;letter-spacing:.3px}
+.cx-sub{margin:12px 0 8px;font-size:11px;color:#b48ce8;border-top:1px dashed #3a2a52;padding-top:8px}
 .up-buy{flex:0 0 auto;text-align:right}
 .up-buy button{display:flex;align-items:center;gap:4px;padding:7px 9px;border-radius:3px;font-size:12px;
   background:linear-gradient(#ffcf7a,#df9c3c);color:#2a1a06;border:2px solid #0a1517;box-shadow:0 2px 0 #071012}
@@ -772,7 +775,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "1.4.0";
+  D.VER = "1.5.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -981,7 +984,8 @@ window.DCM = window.DCM || {};
     { id: "abyss2", name: "심연 하강자", desc: "심연 650m에 닿았습니다" },
     { id: "abyss3", name: "나락의 눈", desc: "심연 800m에 닿았습니다" },
     { id: "abyss5", name: "심장 도둑", desc: "심연 1100m에 닿았습니다" },
-    { id: "void20", name: "심연 수집가", desc: "심연 수정을 20개 캐냈습니다" }
+    { id: "void20", name: "심연 수집가", desc: "심연 수정을 20개 캐냈습니다" },
+    { id: "abyss_relic4", name: "심연의 유물", desc: "심연 유물 4종을 모두 각성했습니다" }
   ];
 
   // 고대 유물 8종 — 발굴하는 순간 영구 패시브가 각성됩니다.
@@ -1006,6 +1010,25 @@ window.DCM = window.DCM || {};
 
   // 연쇄 채굴 콤보 — 짧은 시간 안에 이어 캘수록 배율이 붙습니다.
   D.COMBO = { window: 2.6, steps: [{ n: 3, mult: 1.2 }, { n: 6, mult: 1.5 }, { n: 10, mult: 2.0 }] };
+
+  // 심연 유물 4종 — 500m 아래 심연의 금고에서만 나옵니다.
+  D.ABYSS_RELICS = [
+    { id: "lantern", name: "심연 등불", color: "#ffe08a", abyss: true,
+      desc: "시야 반경 +25% — 깊은 어둠에서 길이 더 보입니다" },
+    { id: "anchor",  name: "중력 닻", color: "#a9bccd", abyss: true,
+      desc: "모래 함몰·낙석 피해 50% 감소" },
+    { id: "cooler",  name: "분출 냉각기", color: "#8ff0cf", abyss: true,
+      desc: "용암 분출 피해 50% 감소" },
+    { id: "echo",    name: "잔향 수정", color: "#d47bff", abyss: true,
+      desc: "소나 지속 +60% · 소나 연료 3" }
+  ];
+  D.ALL_RELICS = D.RELICS.concat(D.ABYSS_RELICS);
+  // 금고 타일의 변형값으로 어떤 유물인지 정합니다 (100 이상 = 심연 유물).
+  D.relicAt = function (v) {
+    if (v === undefined || v === null) return D.RELICS[0];
+    if (v >= 100) return D.ABYSS_RELICS[(v - 100) % D.ABYSS_RELICS.length];
+    return D.RELICS[v % D.RELICS.length];
+  };
 
   D.DAILY_MODS = [
     { id: "rich", name: "풍요의 날", desc: "광물 값 +35%", value: 1.35 },
@@ -1097,6 +1120,10 @@ window.DCM = window.DCM || {};
       case "hull":    return "지금 선체 최대 " + (D.statsFor ? D.statsFor().maxHp : 100) + " (+30)";
       case "beacon":  return "지금 비콘 " + (D.S ? (D.S.beaconMax || 2) : 2) + "개 · 화물 손실 15%";
       case "sonar":   return "지금 소나 " + (D.statsFor ? D.statsFor().sonar : 6) + "칸 · 연료 5";
+      case "lantern": return "지금 시야 반경 +25%";
+      case "anchor":  return "지금 모래·낙석 피해 -50%";
+      case "cooler":  return "지금 용암 분출 피해 -50%";
+      case "echo":    return "지금 소나 지속 +60% · 연료 3";
     }
     return null;
   };
@@ -1110,7 +1137,11 @@ window.DCM = window.DCM || {};
     value: "광물이 더 무겁게 손에 남습니다",
     hull: "선체에 강철 판이 덧대집니다",
     beacon: "승강구의 불빛이 둘로 늘어납니다",
-    sonar: "귀에 파동이 먼저 닿습니다"
+    sonar: "귀에 파동이 먼저 닿습니다",
+    lantern: "어둠이 한 걸음 물러납니다",
+    anchor: "모래가 무거워집니다",
+    cooler: "분출구의 열기가 식습니다",
+    echo: "파동이 돌아와 머뭄니다"
   };
 })(window.DCM);
 
@@ -1498,9 +1529,23 @@ window.DCM = window.DCM || {};
       blob(2, K.GAS);
     }
 
+    // 심연 유물 금고 — 구간마다 2개, 심연 유물 4종이 순환합니다.
+    const vRelicIdx = D.ORES.findIndex(o => o.id === "relic");
+    for (let i = 0; i < 2; i++) {
+      for (let tries = 0; tries < 60; tries++) {
+        const c = 4 + ((rnd() * (W - 8)) | 0);
+        const r = r0 + 4 + ((rnd() * (D.ABYSS_CHUNK - 8)) | 0);
+        const k = get(c, r);
+        if (k === K.DIRT || k === K.ROCK) {
+          set(c, r, K.VAULT, vRelicIdx);
+          g.v[r * W + c] = 100 + ((layerIdx * 2 + i) % D.ABYSS_RELICS.length);
+          break;
+        }
+      }
+    }
+
     // 심연 승강구 — 구간 안에 들어오면 배치
-    const d0 = D.depthOfRow(r0), d1 = D.depthOfRow(H - 1);
-    D.LIFTS.forEach((lift, i) => {
+    const d0 = D.depthOfRow(r0), d1 = D.depthOfRow(H - 1);    D.LIFTS.forEach((lift, i) => {
       if (!lift.abyss || lift.placed) return;
       if (lift.depth < d0 || lift.depth >= d1) return;
       const r = D.rowOfDepth(lift.depth) - r0;
@@ -3160,6 +3205,7 @@ window.DCM = window.DCM || {};
   D.upMax = id => UP(id).levels.length;
   D.hasRelic = id => !!(S.relicsOwned && S.relicsOwned[id]);
   D.relicCount = () => D.RELICS.filter(r => S.relicsOwned && S.relicsOwned[r.id]).length;
+  D.abyssRelicCount = () => D.ABYSS_RELICS.filter(r => S.relicsOwned && S.relicsOwned[r.id]).length;
 
   D.statsFor = function () {
     const lv = S.upgrades;
@@ -3330,6 +3376,7 @@ window.DCM = window.DCM || {};
     S.startHint = true;
     S.bugsKilled = 0; S.relics = 0; S.noHitTrip = true;
     S.combo = { n: 0, t: 0, mult: 1, best: 1, bestN: 0 };
+    S.lightBoost = D.hasRelic("lantern") ? 1.25 : 1;
     S.coreCracks = 0; S.coreFx = 0; S.coreFxT = 0; S._coreEndingShown = false;
     S.relicFx = null; S.vents = []; S.abyssLayer = null; S._lastGrade = null;
     S.endingShown = false;
@@ -3375,6 +3422,7 @@ window.DCM = window.DCM || {};
       S.parts = []; S.falls = []; S.damage = {}; S.armed = {};
       S.sonar = { t: 0, radius: 0 };
       S.bugs = []; S.golems = [];
+      S.lightBoost = D.hasRelic("lantern") ? 1.25 : 1;
       S.relicFx = null;
       scanVents();
       S.abyssChunkIdx = Math.floor((S.pod.y - D.BASE_H) / D.ABYSS_CHUNK);
@@ -3672,6 +3720,7 @@ window.DCM = window.DCM || {};
     if (type.id === "beacon") { S.beaconMax = 2; S.beacons = Math.min(2, (S.beacons || 0) + 1); }
     if (type.id === "fuel") { S.maxFuel = Math.round(D.statsFor().maxFuel * (S.mods.fuel || 1)); S.fuel = S.maxFuel; }
     if (D.relicCount() >= D.RELICS.length && !S.ach.relic_all) { S.ach.relic_all = true; D.ui.achieve("relic_all"); }
+    if (D.abyssRelicCount() >= D.ABYSS_RELICS.length && !S.ach.abyss_relic4) { S.ach.abyss_relic4 = true; D.ui.achieve("abyss_relic4"); }
     // 각성 연출 — 빛 기둥·룬 흡수·전용 SFX·배너
     S.relicFx = {
       id: type.id, color: type.color, name: type.name, t: 1.9, dur: 1.9,
@@ -3749,7 +3798,8 @@ window.DCM = window.DCM || {};
     }
     S.pod.magnet = Math.max(S.pod.magnet || 0, 1);
     if (vault) {
-      const type = D.RELICS[(S.grid.v[tr * S.grid.w + tc] || 0) % D.RELICS.length];
+      const vi = S.grid.v[tr * S.grid.w + tc];
+      const type = D.relicAt(vi);
       awakenRelic(type, tc, tr);
     }
     D.ui.syncHud();
@@ -3947,6 +3997,8 @@ window.DCM = window.DCM || {};
     if (S.screen !== "game" || S.rescueT > 0) return;
     if (S.invT > 0) return;
     if (src === "용암" && D.hasRelic("lava")) n = n * 0.4;
+    if ((src === "모래 함몰" || src === "낙석") && D.hasRelic("anchor")) n = n * 0.5;
+    if (src === "용암 분출" && D.hasRelic("cooler")) n = n * 0.5;
     S.invT = 0.55;
     p.hp = Math.max(0, p.hp - n);
     p.hurtFlash = 0.35;
@@ -4135,13 +4187,13 @@ window.DCM = window.DCM || {};
   D.sonar = function () {
     if (S.screen !== "game" || S.paused) return;
     const st = D.statsFor();
-    const cost = D.hasRelic("sonar") ? 5 : 10;
+    const cost = D.hasRelic("echo") ? 3 : (D.hasRelic("sonar") ? 5 : 10);
     if (S.fuel < cost) { toast("연료가 부족합니다", "warn"); D.audio.deny(); return; }
     if (S.sonar.t > 0.4) return;
     S.fuel -= cost;
-    S.sonar = { t: 1, radius: st.sonar };
+    S.sonar = { t: D.hasRelic("echo") ? 1.6 : 1, radius: st.sonar };
     D.audio.sonar();
-    S.lightBoost = 1;
+    S.lightBoost = D.hasRelic("lantern") ? 1.25 : 1;
     D.ui.syncHud();
   };
 
@@ -5183,11 +5235,16 @@ window.DCM = window.DCM || {};
     }).join("");
     // 각성한 유물 — 지금 내 수치
     const ownedRelics = D.RELICS.filter(r => S.relicsOwned && S.relicsOwned[r.id]);
+    const ownedAbyss = D.ABYSS_RELICS.filter(r => S.relicsOwned && S.relicsOwned[r.id]);
+    const rrow = r => '<div class="rs-row"><i style="background:' + r.color + '"></i><b>' + r.name + '</b><span>' + (D.relicNow(r.id) || "") + '</span></div>';
     box.innerHTML += '<div class="relic-strip">' +
-      '<div class="rs-head">각성한 유물 <b>' + ownedRelics.length + ' / ' + D.RELICS.length + '</b><span>지금 내 수치</span></div>' +
-      (ownedRelics.length ? ownedRelics.map(r =>
-        '<div class="rs-row"><i style="background:' + r.color + '"></i><b>' + r.name + '</b><span>' + (D.relicNow(r.id) || "") + '</span></div>'
-      ).join("") : '<div class="rs-empty">유물 금고를 열면 그 힘이 영구히 각성합니다 — 고대 코어층 415m 아래</div>') +
+      '<div class="rs-head">각성한 유물 <b>' + ownedRelics.length + ' / ' + D.RELICS.length + '</b>' +
+      (ownedAbyss.length ? '<b class="rs-ab">심연 ' + ownedAbyss.length + ' / ' + D.ABYSS_RELICS.length + '</b>' : '') +
+      '<span>지금 내 수치</span></div>' +
+      ((ownedRelics.length || ownedAbyss.length) ?
+        ownedRelics.map(rrow).join("") +
+        (ownedAbyss.length ? '<div class="rs-sub">심연 유물</div>' + ownedAbyss.map(rrow).join("") : '')
+        : '<div class="rs-empty">유물 금고를 열면 그 힘이 영구히 각성합니다 — 고대 코어층 415m 아래</div>') +
       '</div>';
     // 심연 강화 — 500m 코어를 깬 뒤 열립니다.
     const aun = D.abyssUnlocked();
@@ -5269,16 +5326,18 @@ window.DCM = window.DCM || {};
       void found;
     } else if (tab === "relic") {
       const owned = D.relicCount();
+      const aowned = D.abyssRelicCount();
+      const row = (r, got, lockedDesc) =>
+        '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
+        '<span class="cx-art relic" style="border-color:' + (got ? r.color : "#26464e") + '">' +
+        '<i style="background:' + (got ? r.color : "#26464e") + '"></i></span>' +
+        '<div><div class="cx-name">' + (got ? r.name : "???") + '</div>' +
+        '<div class="cx-desc">' + (got ? r.desc : lockedDesc) + '</div>' +
+        (got ? '<div class="cx-now">' + (D.relicNow(r.id) || "") + '</div>' : '') + '</div></div>';
       box.innerHTML = '<div style="font-size:11px;color:#9dbab4;margin-bottom:8px">각성 ' + owned + " / " + D.RELICS.length + ' · 유물 금고를 열면 그 힘이 영구히 남습니다</div>' +
-        '<div class="cx-grid">' + D.RELICS.map(r => {
-        const got = S.relicsOwned && S.relicsOwned[r.id];
-        return '<div class="cx-card cx-wide ' + (got ? "" : "locked") + '">' +
-          '<span class="cx-art relic" style="border-color:' + (got ? r.color : "#26464e") + '">' +
-          '<i style="background:' + (got ? r.color : "#26464e") + '"></i></span>' +
-          '<div><div class="cx-name">' + (got ? r.name : "???") + '</div>' +
-          '<div class="cx-desc">' + (got ? r.desc : "고대 코어층의 유물 금고에서 발견할 수 있습니다") + '</div>' +
-          (got ? '<div class="cx-now">' + (D.relicNow(r.id) || "") + '</div>' : '') + '</div></div>';
-      }).join("") + '</div>';
+        '<div class="cx-grid">' + D.RELICS.map(r => row(r, S.relicsOwned && S.relicsOwned[r.id], "미발견 — 고대 코어층 금고")).join("") + '</div>' +
+        '<div class="cx-sub">심연 유물 · 각성 ' + aowned + " / " + D.ABYSS_RELICS.length + ' · 500m 아래 심연 금고</div>' +
+        '<div class="cx-grid">' + D.ABYSS_RELICS.map(r => row(r, S.relicsOwned && S.relicsOwned[r.id], "미발견 — 심연 금고")).join("") + '</div>';
     } else if (tab === "hazard") {
       box.innerHTML = '<div class="cx-grid">' + D.CODEX_HAZARD.map(h => {
         const got = S.codex.hazard && S.codex.hazard[h.id];

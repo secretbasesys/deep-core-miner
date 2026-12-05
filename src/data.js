@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "1.4.0";
+  D.VER = "1.5.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -212,7 +212,8 @@ window.DCM = window.DCM || {};
     { id: "abyss2", name: "심연 하강자", desc: "심연 650m에 닿았습니다" },
     { id: "abyss3", name: "나락의 눈", desc: "심연 800m에 닿았습니다" },
     { id: "abyss5", name: "심장 도둑", desc: "심연 1100m에 닿았습니다" },
-    { id: "void20", name: "심연 수집가", desc: "심연 수정을 20개 캐냈습니다" }
+    { id: "void20", name: "심연 수집가", desc: "심연 수정을 20개 캐냈습니다" },
+    { id: "abyss_relic4", name: "심연의 유물", desc: "심연 유물 4종을 모두 각성했습니다" }
   ];
 
   // 고대 유물 8종 — 발굴하는 순간 영구 패시브가 각성됩니다.
@@ -237,6 +238,25 @@ window.DCM = window.DCM || {};
 
   // 연쇄 채굴 콤보 — 짧은 시간 안에 이어 캘수록 배율이 붙습니다.
   D.COMBO = { window: 2.6, steps: [{ n: 3, mult: 1.2 }, { n: 6, mult: 1.5 }, { n: 10, mult: 2.0 }] };
+
+  // 심연 유물 4종 — 500m 아래 심연의 금고에서만 나옵니다.
+  D.ABYSS_RELICS = [
+    { id: "lantern", name: "심연 등불", color: "#ffe08a", abyss: true,
+      desc: "시야 반경 +25% — 깊은 어둠에서 길이 더 보입니다" },
+    { id: "anchor",  name: "중력 닻", color: "#a9bccd", abyss: true,
+      desc: "모래 함몰·낙석 피해 50% 감소" },
+    { id: "cooler",  name: "분출 냉각기", color: "#8ff0cf", abyss: true,
+      desc: "용암 분출 피해 50% 감소" },
+    { id: "echo",    name: "잔향 수정", color: "#d47bff", abyss: true,
+      desc: "소나 지속 +60% · 소나 연료 3" }
+  ];
+  D.ALL_RELICS = D.RELICS.concat(D.ABYSS_RELICS);
+  // 금고 타일의 변형값으로 어떤 유물인지 정합니다 (100 이상 = 심연 유물).
+  D.relicAt = function (v) {
+    if (v === undefined || v === null) return D.RELICS[0];
+    if (v >= 100) return D.ABYSS_RELICS[(v - 100) % D.ABYSS_RELICS.length];
+    return D.RELICS[v % D.RELICS.length];
+  };
 
   D.DAILY_MODS = [
     { id: "rich", name: "풍요의 날", desc: "광물 값 +35%", value: 1.35 },
@@ -328,6 +348,10 @@ window.DCM = window.DCM || {};
       case "hull":    return "지금 선체 최대 " + (D.statsFor ? D.statsFor().maxHp : 100) + " (+30)";
       case "beacon":  return "지금 비콘 " + (D.S ? (D.S.beaconMax || 2) : 2) + "개 · 화물 손실 15%";
       case "sonar":   return "지금 소나 " + (D.statsFor ? D.statsFor().sonar : 6) + "칸 · 연료 5";
+      case "lantern": return "지금 시야 반경 +25%";
+      case "anchor":  return "지금 모래·낙석 피해 -50%";
+      case "cooler":  return "지금 용암 분출 피해 -50%";
+      case "echo":    return "지금 소나 지속 +60% · 연료 3";
     }
     return null;
   };
@@ -341,6 +365,10 @@ window.DCM = window.DCM || {};
     value: "광물이 더 무겁게 손에 남습니다",
     hull: "선체에 강철 판이 덧대집니다",
     beacon: "승강구의 불빛이 둘로 늘어납니다",
-    sonar: "귀에 파동이 먼저 닿습니다"
+    sonar: "귀에 파동이 먼저 닿습니다",
+    lantern: "어둠이 한 걸음 물러납니다",
+    anchor: "모래가 무거워집니다",
+    cooler: "분출구의 열기가 식습니다",
+    echo: "파동이 돌아와 머뭄니다"
   };
 })(window.DCM);

@@ -381,9 +381,23 @@ window.DCM = window.DCM || {};
       blob(2, K.GAS);
     }
 
+    // 심연 유물 금고 — 구간마다 2개, 심연 유물 4종이 순환합니다.
+    const vRelicIdx = D.ORES.findIndex(o => o.id === "relic");
+    for (let i = 0; i < 2; i++) {
+      for (let tries = 0; tries < 60; tries++) {
+        const c = 4 + ((rnd() * (W - 8)) | 0);
+        const r = r0 + 4 + ((rnd() * (D.ABYSS_CHUNK - 8)) | 0);
+        const k = get(c, r);
+        if (k === K.DIRT || k === K.ROCK) {
+          set(c, r, K.VAULT, vRelicIdx);
+          g.v[r * W + c] = 100 + ((layerIdx * 2 + i) % D.ABYSS_RELICS.length);
+          break;
+        }
+      }
+    }
+
     // 심연 승강구 — 구간 안에 들어오면 배치
-    const d0 = D.depthOfRow(r0), d1 = D.depthOfRow(H - 1);
-    D.LIFTS.forEach((lift, i) => {
+    const d0 = D.depthOfRow(r0), d1 = D.depthOfRow(H - 1);    D.LIFTS.forEach((lift, i) => {
       if (!lift.abyss || lift.placed) return;
       if (lift.depth < d0 || lift.depth >= d1) return;
       const r = D.rowOfDepth(lift.depth) - r0;
