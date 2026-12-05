@@ -537,7 +537,7 @@ window.DCM = window.DCM || {};
           '<div class="tc-foot"><span>지난 원정 ' + (ts.recent || 0) + '회</span><span>최고 정산 ' + (ts.best || 0).toLocaleString("ko-KR") + ' G</span>' +
             (UI.retryLabel() ? '<button class="tc-retry" data-tcretry="1">' + UI.retryLabel() + '</button>' : '') +
             '<button class="tc-log" data-tclog="1">연대기</button></div>' +
-          (UI.shopReady() ? '<div class="tc-tip">보급소에서 강화할 수 있습니다 — ' + UI.shopReady() + '종</div>' : '');
+          (UI.shopReady() ? '<div class="tc-tip">보급소 강화 가능 — ' + UI.shopReady() + '종</div>' : '');
         el.tripChip.classList.remove("hidden");
         if (el.hud) el.hud.classList.add("reporting");
       } else {

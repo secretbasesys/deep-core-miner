@@ -499,6 +499,9 @@ b,strong{font-weight:700}
 .chr-risk{display:flex;align-items:center;gap:4px;font-size:9px;color:#c9b8e2;white-space:nowrap}
 .chr-risk i{width:6px;height:6px;border-radius:50%;background:var(--rc,#8fd6c4);box-shadow:0 0 5px var(--rc,#8fd6c4)}
 @media (max-width:420px){
+  .trip-chip .tc-foot{gap:5px}
+  .trip-chip .tc-foot .tc-retry{font-size:9px;padding:2px 7px}
+  .trip-chip .tc-foot .tc-log{font-size:8.5px;padding:2px 6px}
   .chron-row{grid-template-columns:52px 52px 1fr;grid-template-areas:"when depth gold" "risk risk risk";gap:2px 8px}
   .chr-when{grid-area:when}.chr-depth{grid-area:depth}.chr-gold{grid-area:gold}.chr-risk{grid-area:risk;justify-content:flex-end}
 }
@@ -630,6 +633,7 @@ b,strong{font-weight:700}
   .aup-eff{white-space:normal;line-height:1.3}
 }
 @media (max-width:374px){
+  .trip-chip .tc-foot>span:first-child{display:none}
   .pad{width:140px;height:140px}
   .pad-btn{width:45px;height:45px;font-size:14px}
   .pad-btn.up{left:47.5px}.pad-btn.left{top:47.5px}.pad-btn.right{left:95px;top:47.5px}.pad-btn.down{left:47.5px;top:95px}
@@ -958,7 +962,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.4.0";
+  D.VER = "2.4.1";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -6038,7 +6042,7 @@ window.DCM = window.DCM || {};
           '<div class="tc-foot"><span>지난 원정 ' + (ts.recent || 0) + '회</span><span>최고 정산 ' + (ts.best || 0).toLocaleString("ko-KR") + ' G</span>' +
             (UI.retryLabel() ? '<button class="tc-retry" data-tcretry="1">' + UI.retryLabel() + '</button>' : '') +
             '<button class="tc-log" data-tclog="1">연대기</button></div>' +
-          (UI.shopReady() ? '<div class="tc-tip">보급소에서 강화할 수 있습니다 — ' + UI.shopReady() + '종</div>' : '');
+          (UI.shopReady() ? '<div class="tc-tip">보급소 강화 가능 — ' + UI.shopReady() + '종</div>' : '');
         el.tripChip.classList.remove("hidden");
         if (el.hud) el.hud.classList.add("reporting");
       } else {
