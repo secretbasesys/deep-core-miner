@@ -33,7 +33,7 @@ window.DCM = window.DCM || {};
     coreCracks: 0, coreFx: 0, coreFxT: 0,
     abyssBest: 0, abyssLayer: null, relicFx: null, vents: [], saws: [],
     abyssBonus: { fuel: 0, hp: 0, drill: 0, value: 0 }, gradeRewards: {},
-    riskId: "std", trip: null,
+    riskId: "std", trip: null, bestTripGold: 0,
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
     moveCd: 0, fallCd: 0,
@@ -94,7 +94,7 @@ window.DCM = window.DCM || {};
         codex: S.codex, ach: S.ach, endless: S.endless, endingShown: S.endingShown,
         relicsOwned: S.relicsOwned, abyssBest: S.abyssBest || 0,
         abyssBonus: S.abyssBonus || {}, gradeRewards: S.gradeRewards || {}, voidCount: S.voidCount || 0,
-        riskId: S.riskId || "std",
+        riskId: S.riskId || "std", bestTripGold: S.bestTripGold || 0,
         muted: D.audio.isMuted(), music: D.audio.isMusicOn()
       }));
     } catch (e) {}
@@ -122,6 +122,7 @@ window.DCM = window.DCM || {};
       S.gradeRewards = m.gradeRewards || {};
       S.voidCount = m.voidCount || 0;
       S.riskId = m.riskId || "std";
+      S.bestTripGold = m.bestTripGold || 0;
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;
       if (m.muted) D.audio.setMute(true);
@@ -139,7 +140,7 @@ window.DCM = window.DCM || {};
         unlocked: S.unlocked, daily: S.daily, mods: S.mods, endless: S.endless,
         beacons: S.beacons, time: S.time, bugsKilled: S.bugsKilled,
         relicCount: S.relics, noHitTrip: S.noHitTrip, seed: S.seed,
-        riskId: S.riskId || "std", trip: S.trip || null
+        riskId: S.riskId || "std", bestTripGold: S.bestTripGold || 0, trip: S.trip || null
       }));
     } catch (e) {}
   };
@@ -1127,6 +1128,11 @@ window.DCM = window.DCM || {};
         const c2 = col + dc, r2 = row + dr;
         if (c2 > 1 && c2 < D.W - 2 && r2 > D.SKY && r2 < g.h - 1) setTile(c2, r2, K.EMPTY);
       }
+      // 승강구로 이어지는 수직 통로(옛 저장 이전 처리에서도 동일).
+      for (let rr = row - 8; rr <= row + 2; rr++) {
+        if (rr <= D.SKY + 1 || rr >= g.h - 2) continue;
+        if (tileAt(col, rr) !== K.BEDROCK) setTile(col, rr, K.EMPTY);
+      }
       setTile(col, row, K.LIFT);
       l.row = row - 1; l.col = col; l.placed = true;
       g.liftCol = g.liftCol || []; g.liftCol[i] = col;
@@ -1309,10 +1315,26 @@ window.DCM = window.DCM || {};
             bonus: D.abyssValuePct(tripDepth), combo: S.combo.best || 1, comboN: S.combo.bestN || 0,
             fuel: Math.round((tr && tr.fuelUsed) || 0),
             goal: goal ? { label: goal.label, ok: goalOk, type: goal.type } : null,
-            risk: { name: risk.name, tag: risk.tag, target: risk.target, ok: tripDepth >= risk.target, color: risk.color },
+            risk: { id: risk.id, name: risk.name, tag: risk.tag, target: risk.target, ok: tripDepth >= risk.target, color: risk.color },
+            record: false,
             next: { label: next.label, remain: Math.max(0, (next.target || 0) - tripDepth), target: next.target || 0, type: next.type }
           };
           if (tr) tr.active = false;
+          // 계약 이행 업적 — 서명한 계약의 목표 깊이에 닿았을 때 한 번만.
+          const rs = S.tripSummary.risk;
+          if (rs && rs.ok) {
+            if (rs.id === "hard" && !S.ach.contract_hard) { S.ach.contract_hard = true; D.ui.achieve("contract_hard"); }
+            if (rs.id === "deep" && !S.ach.contract_deep) { S.ach.contract_deep = true; D.ui.achieve("contract_deep"); }
+          }
+          // 한 원정 최고 정산 기록 — 이전 기록이 있을 때만 '경신'으로 표시합니다.
+          const prevBest = S.bestTripGold || 0;
+          if ((S.tripSummary.gold || 0) > prevBest) {
+            S.bestTripGold = S.tripSummary.gold || 0;
+            if (prevBest > 0) {
+              S.tripSummary.record = true;
+              if (!S.ach.trip_best) { S.ach.trip_best = true; D.ui.achieve("trip_best"); }
+            }
+          }
           S.trips = (S.trips || 0) + 1;
           if (S.daily) saveDailyRecord(S.saleTotal || 0);
           D.saveMeta();

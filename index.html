@@ -131,11 +131,12 @@ b,strong{font-weight:700}
 .trip-chip{position:absolute;left:50%;bottom:calc(56px + var(--safe-b));transform:translateX(-50%);
   display:flex;flex-direction:column;gap:4px;width:min(340px,calc(100vw - 24px));padding:8px 11px 9px;border-radius:5px;font-size:12px;color:#ffe9b0;
   background:linear-gradient(rgba(24,42,32,.97),rgba(10,22,16,.97));border:1px solid #4f8f5e;
-  box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,220,140,.15);animation:tripIn .35s cubic-bezier(.2,1.4,.4,1)}
+  box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,220,140,.15);animation:tripIn .35s cubic-bezier(.2,1.4,.4,1);pointer-events:auto;cursor:pointer}
 .trip-chip .tc-head{display:flex;align-items:baseline;gap:7px;padding-bottom:4px;border-bottom:1px solid rgba(140,200,160,.22)}
 .trip-chip .tc-head span{font-size:10px;letter-spacing:.12em;color:#8fc8a2}
 .trip-chip .tc-head b{font-size:17px;color:#ffe9a8;line-height:1}
 .trip-chip .tc-head em{font-style:normal;font-size:10px;color:#a9d9b9;margin-left:auto}
+.trip-chip .tc-rec{font-style:normal;font-size:9px;font-weight:700;color:#2a1a06;background:#ffd76a;border-radius:3px;padding:1px 5px;margin-left:6px;box-shadow:0 0 8px rgba(255,215,106,.45)}
 .trip-chip .tc-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
 .trip-chip .tc-grid>div{display:flex;align-items:baseline;gap:5px;min-width:0}
 .trip-chip .tc-grid span{font-size:10px;color:#8fb9a2;flex:0 0 auto}
@@ -863,7 +864,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.0.0";
+  D.VER = "2.1.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -1127,7 +1128,10 @@ window.DCM = window.DCM || {};
     { id: "abyss_relic4", name: "심연의 유물", desc: "심연 유물 4종을 모두 각성했습니다" },
     { id: "set_path", name: "탐사대의 유산", desc: "유물 세트 '탐사대의 유산'을 완성했습니다" },
     { id: "set_bulwark", name: "불굴의 선체", desc: "유물 세트 '불굴의 선체'를 완성했습니다" },
-    { id: "set_covenant", name: "심연의 계약", desc: "유물 세트 '심연의 계약'을 완성했습니다" }
+    { id: "set_covenant", name: "심연의 계약", desc: "유물 세트 '심연의 계약'을 완성했습니다" },
+    { id: "contract_hard", name: "험난한 계약", desc: "험난 계약으로 800m 목표를 달성했습니다" },
+    { id: "contract_deep", name: "심연의 계약자", desc: "심연 계약으로 1100m 목표를 달성했습니다" },
+    { id: "trip_best", name: "새 정산 기록", desc: "한 원정 최고 정산을 경신했습니다" }
   ];
 
   // 고대 유물 8종 — 발굴하는 순간 영구 패시브가 각성됩니다.
@@ -1801,6 +1805,11 @@ window.DCM = window.DCM || {};
         for (let dr = -1; dr <= 1; dr++) {
           if (get(c + dc, r0 + r + dr) !== K.BEDROCK) set(c + dc, r0 + r + dr, K.EMPTY);
         }
+      }
+      // 승강구로 이어지는 수직 통로 — 용암·암반에 갇혀 승강구를 못 찾는 일이 없도록.
+      for (let rr = r0 + r - 7; rr <= r0 + r + 2; rr++) {
+        if (rr <= r0 + 1 || rr >= H - 2) continue;
+        if (get(c, rr) !== K.BEDROCK) set(c, rr, K.EMPTY);
       }
       set(c, r0 + r + 1, K.LIFT);
     });
@@ -3518,7 +3527,7 @@ window.DCM = window.DCM || {};
     coreCracks: 0, coreFx: 0, coreFxT: 0,
     abyssBest: 0, abyssLayer: null, relicFx: null, vents: [], saws: [],
     abyssBonus: { fuel: 0, hp: 0, drill: 0, value: 0 }, gradeRewards: {},
-    riskId: "std", trip: null,
+    riskId: "std", trip: null, bestTripGold: 0,
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
     moveCd: 0, fallCd: 0,
@@ -3579,7 +3588,7 @@ window.DCM = window.DCM || {};
         codex: S.codex, ach: S.ach, endless: S.endless, endingShown: S.endingShown,
         relicsOwned: S.relicsOwned, abyssBest: S.abyssBest || 0,
         abyssBonus: S.abyssBonus || {}, gradeRewards: S.gradeRewards || {}, voidCount: S.voidCount || 0,
-        riskId: S.riskId || "std",
+        riskId: S.riskId || "std", bestTripGold: S.bestTripGold || 0,
         muted: D.audio.isMuted(), music: D.audio.isMusicOn()
       }));
     } catch (e) {}
@@ -3607,6 +3616,7 @@ window.DCM = window.DCM || {};
       S.gradeRewards = m.gradeRewards || {};
       S.voidCount = m.voidCount || 0;
       S.riskId = m.riskId || "std";
+      S.bestTripGold = m.bestTripGold || 0;
       S.endless = !!m.endless;
       S.endingShown = !!S.endless;
       if (m.muted) D.audio.setMute(true);
@@ -3624,7 +3634,7 @@ window.DCM = window.DCM || {};
         unlocked: S.unlocked, daily: S.daily, mods: S.mods, endless: S.endless,
         beacons: S.beacons, time: S.time, bugsKilled: S.bugsKilled,
         relicCount: S.relics, noHitTrip: S.noHitTrip, seed: S.seed,
-        riskId: S.riskId || "std", trip: S.trip || null
+        riskId: S.riskId || "std", bestTripGold: S.bestTripGold || 0, trip: S.trip || null
       }));
     } catch (e) {}
   };
@@ -4612,6 +4622,11 @@ window.DCM = window.DCM || {};
         const c2 = col + dc, r2 = row + dr;
         if (c2 > 1 && c2 < D.W - 2 && r2 > D.SKY && r2 < g.h - 1) setTile(c2, r2, K.EMPTY);
       }
+      // 승강구로 이어지는 수직 통로(옛 저장 이전 처리에서도 동일).
+      for (let rr = row - 8; rr <= row + 2; rr++) {
+        if (rr <= D.SKY + 1 || rr >= g.h - 2) continue;
+        if (tileAt(col, rr) !== K.BEDROCK) setTile(col, rr, K.EMPTY);
+      }
       setTile(col, row, K.LIFT);
       l.row = row - 1; l.col = col; l.placed = true;
       g.liftCol = g.liftCol || []; g.liftCol[i] = col;
@@ -4794,10 +4809,26 @@ window.DCM = window.DCM || {};
             bonus: D.abyssValuePct(tripDepth), combo: S.combo.best || 1, comboN: S.combo.bestN || 0,
             fuel: Math.round((tr && tr.fuelUsed) || 0),
             goal: goal ? { label: goal.label, ok: goalOk, type: goal.type } : null,
-            risk: { name: risk.name, tag: risk.tag, target: risk.target, ok: tripDepth >= risk.target, color: risk.color },
+            risk: { id: risk.id, name: risk.name, tag: risk.tag, target: risk.target, ok: tripDepth >= risk.target, color: risk.color },
+            record: false,
             next: { label: next.label, remain: Math.max(0, (next.target || 0) - tripDepth), target: next.target || 0, type: next.type }
           };
           if (tr) tr.active = false;
+          // 계약 이행 업적 — 서명한 계약의 목표 깊이에 닿았을 때 한 번만.
+          const rs = S.tripSummary.risk;
+          if (rs && rs.ok) {
+            if (rs.id === "hard" && !S.ach.contract_hard) { S.ach.contract_hard = true; D.ui.achieve("contract_hard"); }
+            if (rs.id === "deep" && !S.ach.contract_deep) { S.ach.contract_deep = true; D.ui.achieve("contract_deep"); }
+          }
+          // 한 원정 최고 정산 기록 — 이전 기록이 있을 때만 '경신'으로 표시합니다.
+          const prevBest = S.bestTripGold || 0;
+          if ((S.tripSummary.gold || 0) > prevBest) {
+            S.bestTripGold = S.tripSummary.gold || 0;
+            if (prevBest > 0) {
+              S.tripSummary.record = true;
+              if (!S.ach.trip_best) { S.ach.trip_best = true; D.ui.achieve("trip_best"); }
+            }
+          }
           S.trips = (S.trips || 0) + 1;
           if (S.daily) saveDailyRecord(S.saleTotal || 0);
           D.saveMeta();
@@ -5334,6 +5365,7 @@ window.DCM = window.DCM || {};
     el.comboChip = $("#comboChip");
     el.shopBtn = $("#btnShop");
     el.tripChip = $("#tripChip");
+    if (el.tripChip) el.tripChip.onclick = () => { if (S.tripSummary) { S.tripSummary.t = 0; UI.syncHud(); } };
     el.hint = $("#hintFirst");
     el.rail = $(".depth-rail");
     el.railBands = $("#railBands");
@@ -5731,7 +5763,7 @@ window.DCM = window.DCM || {};
         const g = ts.goal;
         const r = ts.risk;
         el.tripChip.innerHTML =
-          '<div class="tc-head"><span>원정 정산</span><b>' + ts.depth + 'm</b><em>광물 ' + ts.count + '개</em></div>' +
+          '<div class="tc-head"><span>원정 정산</span><b>' + ts.depth + 'm</b><em>광물 ' + ts.count + '개</em>' + (ts.record ? '<i class="tc-rec">최고 정산</i>' : '') + '</div>' +
           '<div class="tc-grid">' +
             '<div><span>판매</span><b>+' + ts.gold.toLocaleString("ko-KR") + ' G</b><i>' + (ts.bonus > 0 ? "심도 +" + ts.bonus + "%" : "심도 보정 없음") + '</i></div>' +
             '<div><span>최고 연쇄</span><b>×' + ts.combo.toFixed(1) + '</b><i>' + (ts.comboN || 0) + '연쇄</i></div>' +

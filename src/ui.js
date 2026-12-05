@@ -86,6 +86,7 @@ window.DCM = window.DCM || {};
     el.comboChip = $("#comboChip");
     el.shopBtn = $("#btnShop");
     el.tripChip = $("#tripChip");
+    if (el.tripChip) el.tripChip.onclick = () => { if (S.tripSummary) { S.tripSummary.t = 0; UI.syncHud(); } };
     el.hint = $("#hintFirst");
     el.rail = $(".depth-rail");
     el.railBands = $("#railBands");
@@ -483,7 +484,7 @@ window.DCM = window.DCM || {};
         const g = ts.goal;
         const r = ts.risk;
         el.tripChip.innerHTML =
-          '<div class="tc-head"><span>원정 정산</span><b>' + ts.depth + 'm</b><em>광물 ' + ts.count + '개</em></div>' +
+          '<div class="tc-head"><span>원정 정산</span><b>' + ts.depth + 'm</b><em>광물 ' + ts.count + '개</em>' + (ts.record ? '<i class="tc-rec">최고 정산</i>' : '') + '</div>' +
           '<div class="tc-grid">' +
             '<div><span>판매</span><b>+' + ts.gold.toLocaleString("ko-KR") + ' G</b><i>' + (ts.bonus > 0 ? "심도 +" + ts.bonus + "%" : "심도 보정 없음") + '</i></div>' +
             '<div><span>최고 연쇄</span><b>×' + ts.combo.toFixed(1) + '</b><i>' + (ts.comboN || 0) + '연쇄</i></div>' +

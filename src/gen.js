@@ -466,6 +466,11 @@ window.DCM = window.DCM || {};
           if (get(c + dc, r0 + r + dr) !== K.BEDROCK) set(c + dc, r0 + r + dr, K.EMPTY);
         }
       }
+      // 승강구로 이어지는 수직 통로 — 용암·암반에 갇혀 승강구를 못 찾는 일이 없도록.
+      for (let rr = r0 + r - 7; rr <= r0 + r + 2; rr++) {
+        if (rr <= r0 + 1 || rr >= H - 2) continue;
+        if (get(c, rr) !== K.BEDROCK) set(c, rr, K.EMPTY);
+      }
       set(c, r0 + r + 1, K.LIFT);
     });
 

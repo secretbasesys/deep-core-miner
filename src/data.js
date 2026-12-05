@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.0.0";
+  D.VER = "2.1.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -267,7 +267,10 @@ window.DCM = window.DCM || {};
     { id: "abyss_relic4", name: "심연의 유물", desc: "심연 유물 4종을 모두 각성했습니다" },
     { id: "set_path", name: "탐사대의 유산", desc: "유물 세트 '탐사대의 유산'을 완성했습니다" },
     { id: "set_bulwark", name: "불굴의 선체", desc: "유물 세트 '불굴의 선체'를 완성했습니다" },
-    { id: "set_covenant", name: "심연의 계약", desc: "유물 세트 '심연의 계약'을 완성했습니다" }
+    { id: "set_covenant", name: "심연의 계약", desc: "유물 세트 '심연의 계약'을 완성했습니다" },
+    { id: "contract_hard", name: "험난한 계약", desc: "험난 계약으로 800m 목표를 달성했습니다" },
+    { id: "contract_deep", name: "심연의 계약자", desc: "심연 계약으로 1100m 목표를 달성했습니다" },
+    { id: "trip_best", name: "새 정산 기록", desc: "한 원정 최고 정산을 경신했습니다" }
   ];
 
   // 고대 유물 8종 — 발굴하는 순간 영구 패시브가 각성됩니다.
