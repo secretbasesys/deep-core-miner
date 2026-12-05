@@ -4316,7 +4316,7 @@ window.DCM = window.DCM || {};
     const push = (id, cur, need, fmt) => {
       if (S.ach && S.ach[id]) return;
       if (!(need > 0) || cur >= need) return;
-      out.push({ id: id, cur: cur, need: need, ratio: cur / need, rem: fmt(need - cur) });
+      out.push({ id: id, cur: cur, need: need, ratio: cur / need, rem: fmt(need - cur), i: out.length });
     };
     const best = S.best || 0;
     [["d100", 100], ["d200", 200], ["d300", 300], ["d400", 400], ["core", 500],
@@ -4331,7 +4331,7 @@ window.DCM = window.DCM || {};
     push("relic5", S.relics || 0, 5, r => r + "개");
     push("lift4", D.LIFTS.filter(l => S.unlocked[l.depth]).length, D.LIFTS.length, r => r + "곳");
     push("ore_all", Object.keys((S.codex && S.codex.ore) || {}).length, D.ORES.length, r => r + "종");
-    out.sort((a, b) => b.ratio - a.ratio || a.need - b.need);
+    out.sort((a, b) => b.ratio - a.ratio || a.i - b.i);
     return out.slice(0, Math.max(1, n || 1)).map(r => {
       const a = D.ACHIEVEMENTS.find(x => x.id === r.id) || { name: r.id, desc: "" };
       return { id: r.id, name: a.name, desc: a.desc, rem: r.rem, ratio: r.ratio, need: r.need };
