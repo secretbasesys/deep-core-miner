@@ -277,7 +277,7 @@ b,strong{font-weight:700}
 
 /* 상점 */
 .shop-body{padding:12px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.shop-body>*{min-width:0}
+.shop-body>*{min-width:0;flex:0 0 auto}
 .up-card{display:flex;align-items:center;gap:10px;padding:10px;background:linear-gradient(#14303a,#0e2229);
   border:1px solid #24464d;border-radius:4px;position:relative;min-width:0;overflow:hidden}
 .up-card.max{opacity:.72}
@@ -670,7 +670,7 @@ b,strong{font-weight:700}
   .trip-chip{top:calc(116px + var(--safe-t));bottom:auto;max-width:calc(100vw - 26px);font-size:10px;padding:6px 10px;gap:4px;white-space:normal;max-height:calc(100vh - 270px)}
   .trip-chip b{font-size:13px}
   .trip-chip span{font-size:10px;overflow:hidden;text-overflow:ellipsis}
-  .shop-body{grid-template-columns:1fr}
+  .shop-body{display:flex;flex-direction:column;gap:7px}
   .sheet-head h2{font-size:16px}
   .up-card{padding:8px}
   .up-eff{white-space:normal;line-height:1.35}
