@@ -153,9 +153,9 @@ b,strong{font-weight:700}
 .trip-chip .tc-head em{font-style:normal;font-size:10px;color:#a9d9b9;margin-left:auto}
 .trip-chip .tc-rec{font-style:normal;font-size:9px;font-weight:700;color:#2a1a06;background:#ffd76a;border-radius:3px;padding:1px 5px;margin-left:6px;box-shadow:0 0 8px rgba(255,215,106,.45)}
 .trip-chip .tc-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
-.trip-chip .tc-grid>div{display:flex;align-items:baseline;gap:5px;min-width:0}
+.trip-chip .tc-grid>div{display:flex;align-items:baseline;gap:5px;min-width:0;overflow:hidden}
 .trip-chip .tc-grid span{font-size:10px;color:#8fb9a2;flex:0 0 auto}
-.trip-chip .tc-grid b{font-size:12px;color:#ffd76a;font-weight:700}
+.trip-chip .tc-grid b{font-size:12px;color:#ffd76a;font-weight:700;white-space:nowrap;flex:0 0 auto}
 .trip-chip .tc-grid i{font-style:normal;font-size:9px;color:#7fa892;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trip-chip .tc-line{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#cfe6d4}
 .trip-chip .tc-line.goal{padding-top:3px;border-top:1px solid rgba(140,200,160,.16)}
