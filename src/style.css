@@ -262,6 +262,11 @@ b,strong{font-weight:700}
 .cx-set.on .cs-head em{color:#ffd76a}
 .cx-set.on .cs-eff{color:#cfe0bd}
 .abyss-note{margin:0 0 8px;font-size:10px;line-height:1.5;color:#a08fbc;background:rgba(30,18,48,.55);border:1px solid #34244e;border-radius:4px;padding:6px 9px}
+.abyss-lifts{margin:2px 0}
+.al-head{font-size:10px;color:#a58bd0;margin-bottom:5px;letter-spacing:.2px}
+.al-rows{display:flex;flex-wrap:wrap;gap:5px}
+.al-chip{font-size:10px;padding:3px 7px;border-radius:3px;background:#0f0b1a;border:1px dashed #3a2a52;color:#8f7fae}
+.al-chip.on{border-style:solid;border-color:#8a5fd0;color:#e6d4ff;background:#1a1030}
 .cx-sub{margin:12px 0 8px;font-size:11px;color:#b48ce8;border-top:1px dashed #3a2a52;padding-top:8px}
 .up-buy{flex:0 0 auto;text-align:right}
 .up-buy button{display:flex;align-items:center;gap:4px;padding:7px 9px;border-radius:3px;font-size:12px;

@@ -112,6 +112,7 @@ window.DCM = window.DCM || {};
       S.dynUsed = m.dynUsed || 0;
       S.relics = m.relics || 0;
       S.codex = m.codex || { ore: {}, hazard: {}, biome: {} };
+      if (!S.codex.abyss) S.codex.abyss = {};
       S.ach = m.ach || {};
       S.relicsOwned = m.relicsOwned || {};
       S.abyssBest = m.abyssBest || 0;
@@ -746,6 +747,10 @@ window.DCM = window.DCM || {};
       const b = D.biomeAt(d);
       S.codex.biome[b.id] = true;
     }
+    if (d > D.CORE_DEPTH && S.pod.y > D.SKY + 1) {
+      S.codex.abyss = S.codex.abyss || {};
+      S.codex.abyss[D.abyssLayerAt(d).id] = true;
+    }
     // 심연 기록·등급
     if (d >= D.CORE_DEPTH) {
       if (d > (S.abyssBest || 0)) { S.abyssBest = d; D.saveMeta(); }
@@ -1212,7 +1217,8 @@ window.DCM = window.DCM || {};
           D.ui.syncHud();
         } else {
           S.sellQueue = null;
-          S.tripSummary = { t: 4.6, gold: S.saleTotal || 0, count: S.saleCount || 0, depth: S.deepest, combo: S.combo.best || 1, comboN: S.combo.bestN || 0 };
+          S.tripSummary = { t: 4.6, gold: S.saleTotal || 0, count: S.saleCount || 0, depth: S.deepest,
+            bonus: D.abyssValuePct(S.deepest), combo: S.combo.best || 1, comboN: S.combo.bestN || 0 };
           S.trips = (S.trips || 0) + 1;
           if (S.daily) saveDailyRecord(S.saleTotal || 0);
           D.saveMeta();

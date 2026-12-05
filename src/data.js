@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "1.7.0";
+  D.VER = "1.8.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -62,11 +62,11 @@ window.DCM = window.DCM || {};
 
   // 심연 구간 — 60행(300m)마다 성격이 바뀝니다.
   D.ABYSS_LAYERS = [
-    { id: "sink", name: "함몰 지대", desc: "모래가 무너지는 지층" },
-    { id: "nest", name: "수정 벌레 둥지", desc: "벌레 떼가 광맥을 지킨다" },
-    { id: "vent", name: "용암 분출 지대", desc: "바닥에서 불기둥이 솟는다" },
-    { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다" },
-    { id: "machine", name: "고대 기계 폐허", desc: "회전 톱니가 광맥을 지킨다" }
+    { id: "sink", name: "함몰 지대", desc: "모래가 무너지는 지층", danger: "함몰 모래" },
+    { id: "nest", name: "수정 벌레 둥지", desc: "벌레 떼가 광맥을 지킨다", danger: "수정 벌레 떼" },
+    { id: "vent", name: "용암 분출 지대", desc: "바닥에서 불기둥이 솟는다", danger: "용암 분출구" },
+    { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다", danger: "가스 · 불안정 낙석" },
+    { id: "machine", name: "고대 기계 폐허", desc: "회전 톱니가 광맥을 지킨다", danger: "회전 톱니" }
   ];
 
   // 심연 등급 — 깊이 기록에 이름을 붙입니다. 등급에 닿으면 영구 보상이 붙습니다.
@@ -99,6 +99,12 @@ window.DCM = window.DCM || {};
     const row = D.rowOfDepth(depth);
     const i = Math.max(0, Math.floor((row - D.BASE_H) / D.ABYSS_CHUNK));
     return D.ABYSS_LAYERS[i % D.ABYSS_LAYERS.length];
+  };
+  // 그 지층이 처음 놓이는 깊이 구간 — 도감·안내 카드가 같은 숫자를 씁니다.
+  D.abyssLayerBand = function (i) {
+    const a = D.depthOfRow(D.BASE_H + i * D.ABYSS_CHUNK);
+    const b = D.depthOfRow(D.BASE_H + (i + 1) * D.ABYSS_CHUNK - 1);
+    return a + "~" + b + "m";
   };
 
   D.abyssGrade = function (depth) {
