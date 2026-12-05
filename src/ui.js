@@ -451,8 +451,12 @@ window.DCM = window.DCM || {};
     if (on) {
       D.saveRun();
       const d = Math.round(D.depthOfRow(S.pod.y));
-      const tag = d > D.CORE_DEPTH ? " · 심연 " + D.abyssGrade(d).tag : "";
-      $("#pauseDepth").textContent = "현재 " + d + "m" + tag + " · 최고 " + S.best + "m" + ((S.abyssBest || 0) > D.CORE_DEPTH ? " · 심연 " + S.abyssBest + "m" : "") + (d > D.CORE_DEPTH ? " · " + D.riskNow().tag : "");
+      const abyss = d > D.CORE_DEPTH;
+      const parts = ["현재 " + d + "m"];
+      if (abyss) { const gr = D.abyssGrade(d); parts.push(gr.tag + " " + gr.name); }
+      if (!abyss || (S.best || 0) > d) parts.push("최고 " + (S.best || 0) + "m");
+      if (abyss) parts.push(D.riskNow().tag);
+      $("#pauseDepth").textContent = parts.join(" · ");
       UI.showScreen("pause");
     }
     else UI.showScreen("game");
@@ -498,7 +502,7 @@ window.DCM = window.DCM || {};
     if (el.depthTag) {
       if (abyss) {
         const rk = D.riskNow();
-        el.depthTag.innerHTML = '<u style="background:' + rk.color + '"></u>' + rk.name + ' · 광물 +' + D.abyssValuePct(d) + '%';
+        el.depthTag.innerHTML = '<u style="background:' + rk.color + '"></u>' + rk.name + ' · 심도 +' + D.abyssValuePct(d) + '%';
         el.depthTag.classList.remove("hidden");
         el.depthTag.style.setProperty("--rc", rk.color);
       } else {
@@ -886,10 +890,10 @@ window.DCM = window.DCM || {};
       const all = D.CONTRACT_SEALS || {};
       const total = Object.keys(all).length;
       const got = Object.keys(all).filter(id => seals[id]).length;
-      const ab = S.abyssBonus || {};
-      const bonusV = Math.round((ab.value || 0) * 100);
-      const bonusF = ab.fuel || 0;
-      const best = S.abyssBest || 0;
+      // 인장으로만 얻은 영구 보상 — 등급·유물 보상과 섞이지 않게 이 표에서만 합산합니다.
+      let bonusV = 0, bonusF = 0;
+      Object.keys(all).forEach(id => { if (seals[id]) { bonusV += Math.round((all[id].value || 0) * 100); bonusF += all[id].fuel || 0; } });
+      const rb = S.riskBest || {};
       const now = D.riskNow();
       box.innerHTML =
         '<div class="ct-head"><div><b>계약 인장</b><em>' + got + ' / ' + total + '</em></div>' +
@@ -897,6 +901,7 @@ window.DCM = window.DCM || {};
         '<div class="ct-list">' + D.ABYSS_RISKS.map(r => {
           const s = all[r.id];
           const have = !!seals[r.id];
+          const best = rb[r.id] || 0;
           const reached = best >= r.target;
           const sealLine = !s
             ? '<div class="ct-seal none">인장 없음 · 깊이 기록용 계약</div>'
@@ -908,7 +913,7 @@ window.DCM = window.DCM || {};
             (r.id === now.id ? '<i class="ct-now">선택 중</i>' : '') + '</div>' +
             '<div class="ct-meta">광물 ' + Math.round(r.value * 100) + '% · 위험 ' + Math.round(r.hazard * 100) + '%</div>' +
             sealLine +
-            '<div class="ct-prog"><span><i style="width:' + Math.min(100, Math.round(best / r.target * 100)) + '%"></i></span><em>최고 ' + best + 'm · ' + (reached ? '목표 도달' : Math.max(0, r.target - best) + 'm 남음') + '</em></div>' +
+            '<div class="ct-prog"><span><i style="width:' + Math.min(100, Math.round(best / r.target * 100)) + '%"></i></span><em>' + (best ? '이 계약 최고 ' + best + 'm · ' : '') + (reached ? '목표 도달' : Math.max(0, r.target - best) + 'm 남음') + '</em></div>' +
             '</div>';
         }).join('') + '</div>' +
         '<div class="ct-note">계약은 심연 승강구·정산 카드에서 바꿀 수 있습니다 · 인장은 계약마다 한 번만</div>';

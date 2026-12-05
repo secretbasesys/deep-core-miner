@@ -96,7 +96,7 @@ window.DCM = window.DCM || {};
         codex: S.codex, ach: S.ach, endless: S.endless, endingShown: S.endingShown,
         relicsOwned: S.relicsOwned, abyssBest: S.abyssBest || 0,
         abyssBonus: S.abyssBonus || {}, gradeRewards: S.gradeRewards || {}, voidCount: S.voidCount || 0,
-        riskId: S.riskId || "std", bestTripGold: S.bestTripGold || 0,
+        riskId: S.riskId || "std", bestTripGold: S.bestTripGold || 0, riskBest: S.riskBest || {},
         tripLog: (S.tripLog || []).slice(0, 10), contractSeals: S.contractSeals || {},
         muted: D.audio.isMuted(), music: D.audio.isMusicOn()
       }));
@@ -126,6 +126,7 @@ window.DCM = window.DCM || {};
       S.voidCount = m.voidCount || 0;
       S.riskId = m.riskId || "std";
       S.bestTripGold = m.bestTripGold || 0;
+      S.riskBest = m.riskBest || {};
       S.tripLog = Array.isArray(m.tripLog) ? m.tripLog.slice(0, 10) : [];
       // 옛 저장에서 최고 정산이 0으로 남아 연대기 헤더만 0이 되던 문제 — 기록에서 되살립니다.
       S.tripLog.forEach(e => { if ((e.g || 0) > S.bestTripGold) S.bestTripGold = e.g || 0; });
@@ -147,7 +148,7 @@ window.DCM = window.DCM || {};
         unlocked: S.unlocked, daily: S.daily, mods: S.mods, endless: S.endless,
         beacons: S.beacons, time: S.time, bugsKilled: S.bugsKilled,
         relicCount: S.relics, noHitTrip: S.noHitTrip, seed: S.seed,
-        riskId: S.riskId || "std", bestTripGold: S.bestTripGold || 0, trip: S.trip || null
+        riskId: S.riskId || "std", bestTripGold: S.bestTripGold || 0, riskBest: S.riskBest || {}, trip: S.trip || null
       }));
     } catch (e) {}
   };
@@ -1363,6 +1364,9 @@ window.DCM = window.DCM || {};
             record: false,
             next: { label: next.label, remain: Math.max(0, (next.target || 0) - tripDepth), target: next.target || 0, type: next.type }
           };
+          // 계약별 최고 도달 깊이 — 도감 계약 탭의 진행 바가 이 숫자를 씁니다.
+          S.riskBest = S.riskBest || {};
+          S.riskBest[risk.id] = Math.max(S.riskBest[risk.id] || 0, tripDepth);
           if (tr) tr.active = false;
           // 계약 이행 업적 — 서명한 계약의 목표 깊이에 닿았을 때 한 번만.
           if (riskOk) {
