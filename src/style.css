@@ -473,12 +473,21 @@ b,strong{font-weight:700}
 /* 승강구 */
 .lift-panel{max-width:400px}
 .lift-body{padding:14px;display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain;scroll-padding-bottom:12px}
-.lift-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:4px;
+.lift-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 13px;border-radius:4px;
   background:linear-gradient(#17333c,#0f2329);border:1px solid #2a5058;font-size:13px;color:#e8dcc0}
 .lift-row:hover{border-color:#5f9a92}
 .lift-row.cur{outline:2px solid #ffcf7a;outline-offset:-2px}
-.lift-row .lr-depth{color:#ffe08a;font-size:15px}
-.lift-row .lr-tag{font-size:10px;color:#8fd6c4}
+.lift-row .lr-depth{color:#ffe08a;font-size:15px;flex:0 0 auto}
+.lift-row .lr-main{display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap;overflow:hidden}
+.lift-row .lr-tag{font-size:10px;color:#8fd6c4;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lift-row .lr-sep{font-size:10px;color:#5f7b78;flex:0 0 auto}
+.lift-row .lr-haz{font-size:10px;color:#e8b07a;flex:0 0 auto}
+/* 아주 좁은 화면(320·344 이하) — 위험 한 줄을 붙여도 지층 이름이 잘리지 않게 여백만 줄입니다. */
+@media (max-width:344px){
+  .lift-row{padding:12px 11px;gap:5px}
+  .lift-row .lr-main{gap:3px}
+  .lift-row .lr-sep{margin:0 -1px}
+}
 .lift-row.surface{border-color:#7a5a2c;background:linear-gradient(#3a2c12,#221806)}
 .lift-band{margin:6px 2px -2px;font-size:10px;letter-spacing:.6px;color:#8fb6c4;border-top:1px dashed #2a4a52;padding-top:8px}
 .lift-band:first-of-type{border-top:0;padding-top:0}
@@ -827,4 +836,7 @@ b,strong{font-weight:700}
   .act-btn b{font-size:10px}
   .act-btn em{font-size:8.5px}
   .act-ico{width:17px;height:17px}
+  /* 320px — 구간 소개·지층 알림이 한 줄을 지키도록 토스트 글자를 1px 줄입니다. */
+  .toasts{max-width:94vw}
+  .toast{font-size:11px;max-width:94vw;padding:6px 10px}
 }

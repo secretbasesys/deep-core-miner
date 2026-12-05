@@ -1074,6 +1074,14 @@ window.DCM = window.DCM || {};
             '<div class="cx-desc">' + (got ? l.desc + " · 위험: " + l.danger + " · 광물: " + ores : "아직 도달하지 못했습니다") + '</div>' +
             (vars.length ? '<div class="cx-var">변주 — ' + vars.join(" · ") + '</div>' : '') + '</div></div>';
         }).join("") + '</div>' +
+        // 변주 8종은 실제로 만날 수 있는 것만 사실대로 — 지형이 5000m에서 끝나므로 뒤틀린·결정화된 2종뿐입니다.
+        (function () {
+          const rv = D.reachableVariants();
+          if (!rv.unused.length) return '';
+          return '<div class="cx-sub">변주 ' + D.ABYSS_LAYER_VARIANTS.length + '종 중 ' + D.BOTTOM_DEPTH +
+            'm까지 닿는 것은 ' + rv.used.map(i => D.ABYSS_LAYER_VARIANTS[i].prefix).join("·") + ' ' + rv.used.length +
+            '종 · 나머지 ' + rv.unused.length + '종은 이번 심연 범위 밖(미개방)</div>';
+        })() +
         '<div class="cx-sub">최심부 · ' + D.BOTTOM_DEPTH + 'm 심연의 바닥 — ' + D.deepOreNames().join(" · ") + '</div>';
     } else {
       const got = D.ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
@@ -1105,7 +1113,7 @@ window.DCM = window.DCM || {};
     UI.renderRisk();
     const box = $("#liftBody");
     const rows = [];
-    rows.push('<button class="lift-row surface" data-go="0"><span><span class="lr-depth">지상 기지</span> <span class="lr-tag">0m · 정산·보급</span></span><span>▲</span></button>');
+    rows.push('<button class="lift-row surface" data-go="0"><span class="lr-main"><span class="lr-depth">지상 기지</span><span class="lr-tag">0m · 정산·보급</span></span><span>▲</span></button>');
     // 깊이대 묶음 머리 — 5000m까지 늘어난 승강구 목록을 한눈에 훑도록.
     let bandNow = "";
     D.LIFTS.forEach(l => {
@@ -1117,7 +1125,9 @@ window.DCM = window.DCM || {};
         rows.push('<div class="lift-band">' + band.name + '</div>');
       }
       const area = l.abyss ? D.abyssLayerAt(l.depth).name : D.biomeAt(l.depth).name;
-      rows.push('<button class="lift-row ' + (l.depth === cur ? "cur" : "") + '" data-go="' + l.depth + '"><span><span class="lr-depth">' + l.depth + 'm</span> <span class="lr-tag">' + area + '</span></span><span>' + (l.depth === cur ? "현재" : "이동") + '</span></button>');
+      // 그 구간의 대표 위험을 한 줄로 병기 — 변주 구간은 변주가 섞는 위험, 원래 지층은 주 위험.
+      const hz = l.abyss ? D.liftHazText(l.depth) : "";
+      rows.push('<button class="lift-row ' + (l.depth === cur ? "cur" : "") + '" data-go="' + l.depth + '"><span class="lr-main"><span class="lr-depth">' + l.depth + 'm</span><span class="lr-tag">' + area + '</span>' + (hz ? '<span class="lr-sep">·</span><span class="lr-haz">' + hz + '</span>' : '') + '</span><span>' + (l.depth === cur ? "현재" : "이동") + '</span></button>');
     });
     box.innerHTML = rows.join("");
     box.querySelectorAll("[data-go]").forEach(b => {
@@ -1332,7 +1342,11 @@ window.DCM = window.DCM || {};
         '<span class="al-danger">위험 ' + l.danger + '</span>' +
         '<span class="al-ore">광물 ' + names.slice(0, 2).join(" · ") + (names.length > 2 ? ' 외 ' + (names.length - 2) : '') + '</span></div></div>';
     }).join("") + '</div>' +
-      '<div class="al-note">2000m 아래 변주 지층은 같은 이름이라도 변주마다 다른 위험이 하나씩 섞입니다(도감 > 지층) · ' + D.BOTTOM_DEPTH + 'm에서 심연이 끝납니다</div>';
+      '<div class="al-note">2000m 아래 변주는 위험이 하나씩 섞입니다 — ' + (function () {
+        const rv = D.reachableVariants();
+        if (!rv.unused.length) return '변주 ' + rv.used.length + '종 모두 만날 수 있습니다';
+        return D.BOTTOM_DEPTH + 'm까지는 ' + rv.used.map(i => D.ABYSS_LAYER_VARIANTS[i].prefix).join("·") + ' ' + rv.used.length + '종, 나머지 ' + rv.unused.length + '종은 미개방';
+      })() + ' · ' + D.BOTTOM_DEPTH + 'm에서 심연이 끝납니다</div>';
   }
   function renderAbyssIntro() {
     UI.renderRisk();

@@ -858,10 +858,8 @@ window.DCM = window.DCM || {};
       // 바닥은 배너와 목표 줄이 이미 말합니다 — 지층 안내를 겹쳐 띄우지 않습니다.
       // 변주 지층은 이름만 바뀌던 때와 달리 위험 구성까지 다르므로, 그 변주에 섞인 위험을 한 줄로 알립니다.
       if (S._layerId && S._layerId !== lnow.id && D.ui.layerNote && !lnow.bottom) {
-        const extra = (lnow.variantIdx !== undefined && lnow.haz)
-          ? lnow.haz.filter(k => (D.LAYER_HAZ[lnow.id] || []).indexOf(k) < 0).map(k => D.HAZ_NAME[k])
-          : [];
-        D.ui.layerNote("심연 — " + lnow.name + (extra.length ? " · " + extra.join(" · ") + " 섞임" : ""));
+        const hzNote = (lnow.variantIdx !== undefined) ? D.layerHazNote(lnow.layerIdx) : "";
+        D.ui.layerNote("심연 — " + lnow.name + (hzNote ? " · " + hzNote : ""));
       }
       S._layerId = lnow.id;
     } else S._layerId = null;
@@ -1211,8 +1209,11 @@ window.DCM = window.DCM || {};
     }
     const depth = D.depthOfRow(H);
     const cyc = D.abyssCycle(depth);
-    let line = "심연 " + (chunkIdx + 1) + "구간 — " + res.layer.name + " · " + depth + "m부터";
-    if (cyc > 0) line += " · 위험 ↑ 광물 +" + D.abyssValuePct(depth) + "%";
+    // 구간 소개 한 줄 — 변주 구간은 그 변주가 섞는 위험을 목표 줄과 같은 문구로 답니다(토스트는 한 줄 유지).
+    // 지층 이름은 HUD·목표 줄과 같은 D.abyssLayerAt을 씁니다(변주 구간이면 뒤틀린 모래 골처럼 변주 이름).
+    const hzNote = D.layerHazNote(chunkIdx);
+    const layerName = D.abyssLayerAt(depth + 1).name;
+    let line = "심연 " + (chunkIdx + 1) + "구간 — " + layerName + (hzNote ? " · " + hzNote : " · " + depth + "m부터");
     // 이번 구간에 바닥이 들어 있으면 구간 소개 대신 바닥을 알립니다.
     const _bot = D.rowOfDepth(D.BOTTOM_DEPTH);
     if (_bot >= H && _bot < H + add) line = "심연의 바닥 — " + D.BOTTOM_DEPTH + "m · 더 내려갈 곳이 없습니다";

@@ -1,0 +1,50 @@
+{
+ "360": {
+  "nolabel": [],
+  "blocked": [],
+  "clash": [],
+  "tagBlocked": [],
+  "curMissing": [
+   225,
+   3675
+  ],
+  "chipBad": [],
+  "srcs": {
+   "cur": 199,
+   "tag": 2,
+   "chipOnly": 0
+  },
+  "steps": 201,
+  "errs": []
+ },
+ "390": {
+  "nolabel": [],
+  "blocked": [],
+  "clash": [],
+  "tagBlocked": [],
+  "curMissing": [],
+  "chipBad": [],
+  "srcs": {
+   "cur": 201,
+   "tag": 0,
+   "chipOnly": 0
+  },
+  "steps": 201,
+  "errs": []
+ },
+ "1280": {
+  "nolabel": [],
+  "blocked": [],
+  "clash": [],
+  "tagBlocked": [],
+  "curMissing": [],
+  "chipBad": [],
+  "srcs": {
+   "cur": 201,
+   "tag": 0,
+   "chipOnly": 0
+  },
+  "steps": 201,
+  "errs": []
+ }
+}

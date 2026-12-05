@@ -483,12 +483,21 @@ b,strong{font-weight:700}
 /* 승강구 */
 .lift-panel{max-width:400px}
 .lift-body{padding:14px;display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain;scroll-padding-bottom:12px}
-.lift-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:4px;
+.lift-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 13px;border-radius:4px;
   background:linear-gradient(#17333c,#0f2329);border:1px solid #2a5058;font-size:13px;color:#e8dcc0}
 .lift-row:hover{border-color:#5f9a92}
 .lift-row.cur{outline:2px solid #ffcf7a;outline-offset:-2px}
-.lift-row .lr-depth{color:#ffe08a;font-size:15px}
-.lift-row .lr-tag{font-size:10px;color:#8fd6c4}
+.lift-row .lr-depth{color:#ffe08a;font-size:15px;flex:0 0 auto}
+.lift-row .lr-main{display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap;overflow:hidden}
+.lift-row .lr-tag{font-size:10px;color:#8fd6c4;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lift-row .lr-sep{font-size:10px;color:#5f7b78;flex:0 0 auto}
+.lift-row .lr-haz{font-size:10px;color:#e8b07a;flex:0 0 auto}
+/* 아주 좁은 화면(320·344 이하) — 위험 한 줄을 붙여도 지층 이름이 잘리지 않게 여백만 줄입니다. */
+@media (max-width:344px){
+  .lift-row{padding:12px 11px;gap:5px}
+  .lift-row .lr-main{gap:3px}
+  .lift-row .lr-sep{margin:0 -1px}
+}
 .lift-row.surface{border-color:#7a5a2c;background:linear-gradient(#3a2c12,#221806)}
 .lift-band{margin:6px 2px -2px;font-size:10px;letter-spacing:.6px;color:#8fb6c4;border-top:1px dashed #2a4a52;padding-top:8px}
 .lift-band:first-of-type{border-top:0;padding-top:0}
@@ -837,6 +846,9 @@ b,strong{font-weight:700}
   .act-btn b{font-size:10px}
   .act-btn em{font-size:8.5px}
   .act-ico{width:17px;height:17px}
+  /* 320px — 구간 소개·지층 알림이 한 줄을 지키도록 토스트 글자를 1px 줄입니다. */
+  .toasts{max-width:94vw}
+  .toast{font-size:11px;max-width:94vw;padding:6px 10px}
 }
 
 </style>
@@ -1183,7 +1195,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "3.3.1";
+  D.VER = "3.4.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -1196,31 +1208,37 @@ window.DCM = window.DCM || {};
   D.BIOMES = [
     {
       id: "soil", name: "햇살 토양층", from: 0, to: 90, bg: "bg_soil",
+      desc: "삽이 잘 들어가는 무른 흙입니다",
       dirt: ["#6b4426", "#704729", "#664022"], rim: "#8f6134", deep: "#3b2313", rock: "#463d35",
       fog: "rgba(46,26,10,0.42)", accent: "#c98a4b", sky: "#f2a84a"
     },
     {
       id: "lime", name: "석회 동굴층", from: 90, to: 190, bg: "bg_lime",
+      desc: "회색 석회가 길을 막습니다",
       dirt: ["#3f4c54", "#43515a", "#3b474f"], rim: "#6d818c", deep: "#222b31", rock: "#3f4d55",
       fog: "rgba(16,28,34,0.46)", accent: "#8fb6c4", sky: "#7c9aa6"
     },
     {
       id: "amethyst", name: "자수정 맥층", from: 190, to: 300, bg: "bg_amethyst",
+      desc: "벽마다 자수정이 박혀 있습니다",
       dirt: ["#3d3252", "#413659", "#392e4d"], rim: "#7a64a8", deep: "#1f1930", rock: "#3a3550",
       fog: "rgba(30,18,48,0.46)", accent: "#b48ce8", sky: "#8a6cc0"
     },
     {
       id: "lava", name: "용암 현무암층", from: 300, to: 410, bg: "bg_lava",
+      desc: "바닥이 뜨겁습니다 — 용암을 피하세요",
       dirt: ["#352a2c", "#392d2f", "#322729"], rim: "#7a4a3a", deep: "#160f10", rock: "#2e2a2b",
       fog: "rgba(40,12,8,0.44)", accent: "#e2662c", sky: "#c04a24"
     },
     {
       id: "core", name: "고대 코어층", from: 410, to: 500, bg: "bg_core",
+      desc: "고대 기계의 빛이 남아 있습니다",
       dirt: ["#213c3a", "#25413e", "#1e3634"], rim: "#4f8a7c", deep: "#0d1c1b", rock: "#24413e",
       fog: "rgba(6,26,24,0.46)", accent: "#f0c060", sky: "#2f6f64"
     },
     {
       id: "abyss", name: "심연", from: 500, to: 9999, bg: "bg_core",
+      desc: "태양의 심장이 열어 둔 지하",
       dirt: ["#241d33", "#2d2440", "#171222"], rim: "#6a4f8e", deep: "#0c0814", rock: "#2b2440",
       fog: "rgba(18,8,28,0.5)", accent: "#d47bff", sky: "#3a2450"
     }
@@ -1483,6 +1501,43 @@ window.DCM = window.DCM || {};
   // 그 지층에 적히는 '위험' 줄 — 도감·승강구 안내·구간 알림이 같은 문구를 씁니다.
   D.layerDanger = function (layerIdx) {
     return D.layerHaz(layerIdx).kinds.map(k => D.HAZ_NAME[k]).filter(Boolean).join(" · ");
+  };
+  // 그 깊이가 속한 심연 구간 번호 — abyssLayerAt과 같은 식을 이름만 돌려줍니다.
+  // (원래 지층은 변주 필드가 없어 layerIdx를 들고 있지 않으므로, 깊이로부터 바로 셉니다.)
+  D.abyssLayerIdxAt = function (depth) {
+    if (depth <= D.CORE_DEPTH) return 0;
+    if (depth >= D.BOTTOM_DEPTH) return -1;
+    return Math.max(0, Math.floor((D.rowOfDepth(depth) - D.BASE_H) / D.ABYSS_CHUNK));
+  };
+  // 승강구 목록 각 행에 함께 적는 '그 구간의 대표 위험' — 변주 구간은 그 변주가 섞는 위험을,
+  // 원래 지층은 그 지층의 주 위험을 적습니다(이름은 도감·지층 표와 같은 D.HAZ_NAME).
+  D.liftHazKind = function (depth) {
+    const i = D.abyssLayerIdxAt(depth);
+    if (i < 0) return "";
+    const hz = D.layerHaz(i);
+    return (hz.rules && hz.rules[0] ? hz.rules[0].kind : "") || (hz.kinds && hz.kinds[0]) || "";
+  };
+  D.liftHazText = function (depth) {
+    const k = D.liftHazKind(depth);
+    return k ? D.HAZ_NAME[k] : "";
+  };
+  // 변주 구간에 '섞여 있는' 위험 한 마디 — 구간 소개 토스트와 목표 줄이 같은 문구를 씁니다.
+  D.layerHazNote = function (layerIdx) {
+    const hz = D.layerHaz(layerIdx);
+    if (!hz.rules || !hz.rules.length) return "";
+    return D.HAZ_NAME[hz.rules[0].kind] + " 섞임";
+  };
+  // 실제로 만날 수 있는 변주 — 지형은 심연의 바닥(BOTTOM_DEPTH)에서 끝나므로 그때까지
+  // 생성되는 구간만 셉니다. 도감이 도달 불가 변주를 '미개방'으로 사실대로 적는 근거입니다.
+  D.reachableVariants = function () {
+    const lastRow = D.rowOfDepth(D.BOTTOM_DEPTH);
+    const nChunks = Math.ceil((lastRow - D.BASE_H + 1) / D.ABYSS_CHUNK);
+    const used = [];
+    for (let i = 0; i < nChunks; i++) {
+      const hz = D.layerHaz(i);
+      if (hz.variantIdx >= 0 && used.indexOf(hz.variantIdx) < 0) used.push(hz.variantIdx);
+    }
+    return { used: used, unused: D.ABYSS_LAYER_VARIANTS.map((v, i) => i).filter(i => used.indexOf(i) < 0), chunks: nChunks };
   };
   // 그 묶음 번호에 배정된 변주 위험(없으면 null). 생성기가 이 함수 하나만 봅니다.
   D.hazForGroup = function (hz, i) {
@@ -5306,10 +5361,8 @@ window.DCM = window.DCM || {};
       // 바닥은 배너와 목표 줄이 이미 말합니다 — 지층 안내를 겹쳐 띄우지 않습니다.
       // 변주 지층은 이름만 바뀌던 때와 달리 위험 구성까지 다르므로, 그 변주에 섞인 위험을 한 줄로 알립니다.
       if (S._layerId && S._layerId !== lnow.id && D.ui.layerNote && !lnow.bottom) {
-        const extra = (lnow.variantIdx !== undefined && lnow.haz)
-          ? lnow.haz.filter(k => (D.LAYER_HAZ[lnow.id] || []).indexOf(k) < 0).map(k => D.HAZ_NAME[k])
-          : [];
-        D.ui.layerNote("심연 — " + lnow.name + (extra.length ? " · " + extra.join(" · ") + " 섞임" : ""));
+        const hzNote = (lnow.variantIdx !== undefined) ? D.layerHazNote(lnow.layerIdx) : "";
+        D.ui.layerNote("심연 — " + lnow.name + (hzNote ? " · " + hzNote : ""));
       }
       S._layerId = lnow.id;
     } else S._layerId = null;
@@ -5659,8 +5712,11 @@ window.DCM = window.DCM || {};
     }
     const depth = D.depthOfRow(H);
     const cyc = D.abyssCycle(depth);
-    let line = "심연 " + (chunkIdx + 1) + "구간 — " + res.layer.name + " · " + depth + "m부터";
-    if (cyc > 0) line += " · 위험 ↑ 광물 +" + D.abyssValuePct(depth) + "%";
+    // 구간 소개 한 줄 — 변주 구간은 그 변주가 섞는 위험을 목표 줄과 같은 문구로 답니다(토스트는 한 줄 유지).
+    // 지층 이름은 HUD·목표 줄과 같은 D.abyssLayerAt을 씁니다(변주 구간이면 뒤틀린 모래 골처럼 변주 이름).
+    const hzNote = D.layerHazNote(chunkIdx);
+    const layerName = D.abyssLayerAt(depth + 1).name;
+    let line = "심연 " + (chunkIdx + 1) + "구간 — " + layerName + (hzNote ? " · " + hzNote : " · " + depth + "m부터");
     // 이번 구간에 바닥이 들어 있으면 구간 소개 대신 바닥을 알립니다.
     const _bot = D.rowOfDepth(D.BOTTOM_DEPTH);
     if (_bot >= H && _bot < H + add) line = "심연의 바닥 — " + D.BOTTOM_DEPTH + "m · 더 내려갈 곳이 없습니다";
@@ -7491,6 +7547,14 @@ window.DCM = window.DCM || {};
             '<div class="cx-desc">' + (got ? l.desc + " · 위험: " + l.danger + " · 광물: " + ores : "아직 도달하지 못했습니다") + '</div>' +
             (vars.length ? '<div class="cx-var">변주 — ' + vars.join(" · ") + '</div>' : '') + '</div></div>';
         }).join("") + '</div>' +
+        // 변주 8종은 실제로 만날 수 있는 것만 사실대로 — 지형이 5000m에서 끝나므로 뒤틀린·결정화된 2종뿐입니다.
+        (function () {
+          const rv = D.reachableVariants();
+          if (!rv.unused.length) return '';
+          return '<div class="cx-sub">변주 ' + D.ABYSS_LAYER_VARIANTS.length + '종 중 ' + D.BOTTOM_DEPTH +
+            'm까지 닿는 것은 ' + rv.used.map(i => D.ABYSS_LAYER_VARIANTS[i].prefix).join("·") + ' ' + rv.used.length +
+            '종 · 나머지 ' + rv.unused.length + '종은 이번 심연 범위 밖(미개방)</div>';
+        })() +
         '<div class="cx-sub">최심부 · ' + D.BOTTOM_DEPTH + 'm 심연의 바닥 — ' + D.deepOreNames().join(" · ") + '</div>';
     } else {
       const got = D.ACHIEVEMENTS.filter(a => S.ach[a.id]).length;
@@ -7522,7 +7586,7 @@ window.DCM = window.DCM || {};
     UI.renderRisk();
     const box = $("#liftBody");
     const rows = [];
-    rows.push('<button class="lift-row surface" data-go="0"><span><span class="lr-depth">지상 기지</span> <span class="lr-tag">0m · 정산·보급</span></span><span>▲</span></button>');
+    rows.push('<button class="lift-row surface" data-go="0"><span class="lr-main"><span class="lr-depth">지상 기지</span><span class="lr-tag">0m · 정산·보급</span></span><span>▲</span></button>');
     // 깊이대 묶음 머리 — 5000m까지 늘어난 승강구 목록을 한눈에 훑도록.
     let bandNow = "";
     D.LIFTS.forEach(l => {
@@ -7534,7 +7598,9 @@ window.DCM = window.DCM || {};
         rows.push('<div class="lift-band">' + band.name + '</div>');
       }
       const area = l.abyss ? D.abyssLayerAt(l.depth).name : D.biomeAt(l.depth).name;
-      rows.push('<button class="lift-row ' + (l.depth === cur ? "cur" : "") + '" data-go="' + l.depth + '"><span><span class="lr-depth">' + l.depth + 'm</span> <span class="lr-tag">' + area + '</span></span><span>' + (l.depth === cur ? "현재" : "이동") + '</span></button>');
+      // 그 구간의 대표 위험을 한 줄로 병기 — 변주 구간은 변주가 섞는 위험, 원래 지층은 주 위험.
+      const hz = l.abyss ? D.liftHazText(l.depth) : "";
+      rows.push('<button class="lift-row ' + (l.depth === cur ? "cur" : "") + '" data-go="' + l.depth + '"><span class="lr-main"><span class="lr-depth">' + l.depth + 'm</span><span class="lr-tag">' + area + '</span>' + (hz ? '<span class="lr-sep">·</span><span class="lr-haz">' + hz + '</span>' : '') + '</span><span>' + (l.depth === cur ? "현재" : "이동") + '</span></button>');
     });
     box.innerHTML = rows.join("");
     box.querySelectorAll("[data-go]").forEach(b => {
@@ -7749,7 +7815,11 @@ window.DCM = window.DCM || {};
         '<span class="al-danger">위험 ' + l.danger + '</span>' +
         '<span class="al-ore">광물 ' + names.slice(0, 2).join(" · ") + (names.length > 2 ? ' 외 ' + (names.length - 2) : '') + '</span></div></div>';
     }).join("") + '</div>' +
-      '<div class="al-note">2000m 아래 변주 지층은 같은 이름이라도 변주마다 다른 위험이 하나씩 섞입니다(도감 > 지층) · ' + D.BOTTOM_DEPTH + 'm에서 심연이 끝납니다</div>';
+      '<div class="al-note">2000m 아래 변주는 위험이 하나씩 섞입니다 — ' + (function () {
+        const rv = D.reachableVariants();
+        if (!rv.unused.length) return '변주 ' + rv.used.length + '종 모두 만날 수 있습니다';
+        return D.BOTTOM_DEPTH + 'm까지는 ' + rv.used.map(i => D.ABYSS_LAYER_VARIANTS[i].prefix).join("·") + ' ' + rv.used.length + '종, 나머지 ' + rv.unused.length + '종은 미개방';
+      })() + ' · ' + D.BOTTOM_DEPTH + 'm에서 심연이 끝납니다</div>';
   }
   function renderAbyssIntro() {
     UI.renderRisk();
