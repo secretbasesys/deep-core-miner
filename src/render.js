@@ -50,7 +50,8 @@ window.DCM = window.DCM || {};
     cv2.width = cv2.height = 64;
     const x = cv2.getContext("2d");
     x.fillStyle = biome.dirt[0]; x.fillRect(0, 0, 64, 64);
-    const rnd = D.rng((biome.id.charCodeAt(0) * 7919 + biome.id.length * 13) >>> 0);
+    const tk = biome.texKey || biome.id;
+    const rnd = D.rng((tk.charCodeAt(0) * 7919 + tk.length * 13 + (biome.variantIdx || 0) * 977) >>> 0);
     for (let i = 0; i < 26; i++) {
       const hx = rnd() * 64, hy = rnd() * 64, rx = 8 + rnd() * 16, ry = 6 + rnd() * 12;
       x.fillStyle = i % 2 ? biome.dirt[1] : biome.dirt[2];
@@ -115,8 +116,9 @@ window.DCM = window.DCM || {};
     return cv2;
   }
   function texFor(biome) {
-    if (!dirtTex[biome.id]) dirtTex[biome.id] = makeDirtTex(biome);
-    return dirtTex[biome.id];
+    const key = biome.texKey || biome.id;
+    if (!dirtTex[key]) dirtTex[key] = makeDirtTex(biome);
+    return dirtTex[key];
   }
   function glowFor(ore) {
     if (!glowTex[ore.id]) {
@@ -262,7 +264,7 @@ window.DCM = window.DCM || {};
   R.drawBackground = function (st) {
     const pod = st.pod;
     const depth = st.depth;
-    const biome = D.biomeAt(depth);
+    const biome = D.sceneBiome(depth);
     const groundScreenY = (D.SKY * TS) - st.cam.y;
 
     // 지하 배경
@@ -274,7 +276,11 @@ window.DCM = window.DCM || {};
       g.fillStyle = biome.dirt[2]; g.fillRect(0, 0, W, H);
     }
     g.fillStyle = biome.fog; g.fillRect(0, 0, W, H);
-    g.fillStyle = "rgba(3,6,8,0.34)"; g.fillRect(0, 0, W, H);
+    // 깊을수록 조금씩 더 가라앉습니다 — 2000m 아래부터 5000m까지 완만하게 어두워집니다.
+    const sunk = Math.max(0, Math.min(1, (depth - 2000) / 3000));
+    g.fillStyle = "rgba(3,6,8," + (0.34 + sunk * 0.12).toFixed(3) + ")"; g.fillRect(0, 0, W, H);
+    // 심연 변주 색 — 배경 사진 위에 변주 틴트를 옅게 얹어 구간 색이 갈라져 보이게 합니다.
+    if (biome.bgTint) { g.fillStyle = rgba(biome.bgTint, 0.11); g.fillRect(0, 0, W, H); }
 
     // 지상 하늘
     if (groundScreenY > -20) {
@@ -303,7 +309,7 @@ window.DCM = window.DCM || {};
 
   // ── 바이옴 분위기 ────────────────────────────────
   function drawBiomeFx(st) {
-    const biome = D.biomeAt(st.depth);
+    const biome = D.sceneBiome(st.depth);
     if (biome.id === "lava") {
       // 열기 아지랑이 — 흔들리는 열선 (성능을 위해 6줄·굵은 간격)
       for (let i = 0; i < 6; i++) {
@@ -332,7 +338,7 @@ window.DCM = window.DCM || {};
         const y = ((i * 311 + par) % (H + 200)) - 60;
         const swing = Math.sin(time * 0.7 + i * 1.9) * 10;
         g.globalAlpha = 0.13 + 0.1 * Math.sin(time * 1.1 + i);
-        g.fillStyle = i % 2 ? "#9a6bff" : "#d47bff";
+        g.fillStyle = i % 2 ? (biome.accent || "#9a6bff") : (biome.bgTint || "#d47bff");
         g.beginPath();
         g.moveTo(x + swing, y);
         g.lineTo(x + swing + 9, y + 16);
@@ -434,7 +440,7 @@ window.DCM = window.DCM || {};
   }
 
   function drawOreTile(x, y, c, r, st, ore) {
-    const B = D.biomeAt(D.depthOfRow(r));
+    const B = D.sceneBiome(D.depthOfRow(r));
     drawDirt(x, y, c, r, B, 1);
     const pulse = 0.82 + 0.18 * Math.sin(time * 2.2 + (c + r) * 0.7);
     // 광맥 빛무리
@@ -456,7 +462,7 @@ window.DCM = window.DCM || {};
   }
 
   function drawRock(x, y, c, r, st, biome, tough) {
-    const base = biome.id === "lava" ? "#2e2a2b" : biome.id === "amethyst" ? "#3a3550" : biome.id === "core" ? "#24413e" : biome.id === "lime" ? "#3f4d55" : "#463d35";
+    const base = biome.rock || (biome.id === "lava" ? "#2e2a2b" : biome.id === "amethyst" ? "#3a3550" : biome.id === "core" ? "#24413e" : biome.id === "lime" ? "#3f4d55" : "#463d35");
     const v = hash(c * 9 + 3, r * 5 + 1);
     g.fillStyle = shade(base, -6 + v * 12);
     g.fillRect(x, y, TS, TS);
@@ -504,7 +510,7 @@ window.DCM = window.DCM || {};
     const gr = st.grid;
     const i = r * gr.w + c;
     const k = gr.k[i];
-    const B = D.biomeAt(D.depthOfRow(r));
+    const B = D.sceneBiome(D.depthOfRow(r));
     if (k === K.EMPTY) {
       if (r < D.SKY) return;
       const v2 = hash(c * 4 + 1, r * 9 + 3);

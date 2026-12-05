@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "3.0.0";
+  D.VER = "3.1.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -16,32 +16,32 @@ window.DCM = window.DCM || {};
   D.BIOMES = [
     {
       id: "soil", name: "햇살 토양층", from: 0, to: 90, bg: "bg_soil",
-      dirt: ["#6b4426", "#704729", "#664022"], rim: "#8f6134", deep: "#3b2313",
+      dirt: ["#6b4426", "#704729", "#664022"], rim: "#8f6134", deep: "#3b2313", rock: "#463d35",
       fog: "rgba(46,26,10,0.42)", accent: "#c98a4b", sky: "#f2a84a"
     },
     {
       id: "lime", name: "석회 동굴층", from: 90, to: 190, bg: "bg_lime",
-      dirt: ["#3f4c54", "#43515a", "#3b474f"], rim: "#6d818c", deep: "#222b31",
+      dirt: ["#3f4c54", "#43515a", "#3b474f"], rim: "#6d818c", deep: "#222b31", rock: "#3f4d55",
       fog: "rgba(16,28,34,0.46)", accent: "#8fb6c4", sky: "#7c9aa6"
     },
     {
       id: "amethyst", name: "자수정 맥층", from: 190, to: 300, bg: "bg_amethyst",
-      dirt: ["#3d3252", "#413659", "#392e4d"], rim: "#7a64a8", deep: "#1f1930",
+      dirt: ["#3d3252", "#413659", "#392e4d"], rim: "#7a64a8", deep: "#1f1930", rock: "#3a3550",
       fog: "rgba(30,18,48,0.46)", accent: "#b48ce8", sky: "#8a6cc0"
     },
     {
       id: "lava", name: "용암 현무암층", from: 300, to: 410, bg: "bg_lava",
-      dirt: ["#352a2c", "#392d2f", "#322729"], rim: "#7a4a3a", deep: "#160f10",
+      dirt: ["#352a2c", "#392d2f", "#322729"], rim: "#7a4a3a", deep: "#160f10", rock: "#2e2a2b",
       fog: "rgba(40,12,8,0.44)", accent: "#e2662c", sky: "#c04a24"
     },
     {
       id: "core", name: "고대 코어층", from: 410, to: 500, bg: "bg_core",
-      dirt: ["#213c3a", "#25413e", "#1e3634"], rim: "#4f8a7c", deep: "#0d1c1b",
+      dirt: ["#213c3a", "#25413e", "#1e3634"], rim: "#4f8a7c", deep: "#0d1c1b", rock: "#24413e",
       fog: "rgba(6,26,24,0.46)", accent: "#f0c060", sky: "#2f6f64"
     },
     {
       id: "abyss", name: "심연", from: 500, to: 9999, bg: "bg_core",
-      dirt: ["#241d33", "#2d2440", "#171222"], rim: "#6a4f8e", deep: "#0c0814",
+      dirt: ["#241d33", "#2d2440", "#171222"], rim: "#6a4f8e", deep: "#0c0814", rock: "#2b2440",
       fog: "rgba(18,8,28,0.5)", accent: "#d47bff", sky: "#3a2450"
     }
   ];
@@ -128,6 +128,46 @@ window.DCM = window.DCM || {};
   // 변주 지층의 이름 하나를 돌려줍니다. 이름이 비어 있으면 원래 이름을 그대로 씁니다.
   D.variantName = function (v, base) {
     return (v && v.names && v.names[base.id]) || base.name;
+  };
+
+  // 깊은 순환의 색 — 변주마다 심연 팔레트를 살짝 물들입니다. 이름만 바뀌고 화면은 그대로이던
+  // 2400~4800m 구간이 변주별 색(뒤틀린=보랏빛, 결정화된=청록빛)으로 갈라져 보입니다.
+  D.mixHex = function (a, b, k) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    const ch = sh => Math.round((((pa >> sh) & 255) * (1 - k)) + (((pb >> sh) & 255) * k));
+    return "#" + ((1 << 24) + (ch(16) << 16) + (ch(8) << 8) + ch(0)).toString(16).slice(1);
+  };
+  const _abyssBiomeCache = {};
+  D.abyssBiomeVariant = function (vi) {
+    const key = vi | 0;
+    if (_abyssBiomeCache[key]) return _abyssBiomeCache[key];
+    const base = D.BIOMES.filter(b => b.id === "abyss")[0];
+    const v = D.ABYSS_LAYER_VARIANTS[key] || D.ABYSS_LAYER_VARIANTS[0];
+    const t = v.tint;
+    const out = Object.assign({}, base, {
+      texKey: "abyss_v" + key,
+      variantIdx: key,
+      dirt: base.dirt.map(c => D.mixHex(c, t, 0.34)),
+      rim: D.mixHex(base.rim, t, 0.5),
+      deep: D.mixHex(base.deep, t, 0.4),
+      rock: D.mixHex(base.rock, t, 0.26),
+      accent: D.mixHex(base.accent, t, 0.55),
+      bgTint: t
+    });
+    _abyssBiomeCache[key] = out;
+    return out;
+  };
+  // 그 깊이의 '화면 팔레트' — 심연 변주 구간에서만 색이 갈라지고, 나머지는 기존 바이옴 그대로입니다.
+  let _sbDepth = -1, _sbBiome = null;
+  D.sceneBiome = function (depth) {
+    if (depth === _sbDepth) return _sbBiome;
+    let b = D.biomeAt(depth);
+    if (b.id === "abyss" && depth < D.BOTTOM_DEPTH) {
+      const ln = D.abyssLayerAt(depth);
+      if (ln && ln.variantIdx !== undefined) b = D.abyssBiomeVariant(ln.variantIdx);
+    }
+    _sbDepth = depth; _sbBiome = b;
+    return b;
   };
 
   // 심연 등급 — 깊이 기록에 이름을 붙입니다. 등급에 닿으면 영구 보상이 붙습니다.
