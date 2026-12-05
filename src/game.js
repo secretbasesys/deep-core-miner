@@ -138,6 +138,8 @@ window.DCM = window.DCM || {};
       S.endingShown = !!S.endless;
       if (m.muted) D.audio.setMute(true);
       if (m.music === false) D.audio.setMusic(false);
+      // 이미 변주 8종을 만난 옛 저장은 조용히 달성으로 채웁니다(다음 하강 때 다시 알리지 않게).
+      checkVariantAch(true);
     } catch (e) {}
   };
 
@@ -390,6 +392,7 @@ window.DCM = window.DCM || {};
     push("dyn10", S.dynUsed || 0, 10, r => r + "번");
     push("rich10", S.richCount || 0, 10, r => r + "개");
     push("relic5", S.relics || 0, 5, r => r + "개");
+    push("pilgrim", D.metVariants(S.codex && S.codex.abyssVar).length, D.ABYSS_LAYER_VARIANTS.length, r => r + "종");
     push("lift4", D.LIFTS.filter(l => S.unlocked[l.depth]).length, D.LIFTS.length, r => r + "곳");
     push("ore_all", Object.keys((S.codex && S.codex.ore) || {}).length, D.ORES.length, r => r + "종");
     out.sort((a, b) => b.ratio - a.ratio || a.i - b.i);
@@ -859,7 +862,11 @@ window.DCM = window.DCM || {};
       // 변주 지층은 이름만 바뀌던 때와 달리 위험 구성까지 다르므로, 그 변주에 섞인 위험을 한 줄로 알립니다.
       if (S._layerId && S._layerId !== lnow.id && D.ui.layerNote && !lnow.bottom) {
         const hzNote = (lnow.variantIdx !== undefined) ? D.layerHazNote(lnow.layerIdx) : "";
-        D.ui.layerNote("심연 — " + lnow.name + (hzNote ? " · " + hzNote : ""));
+        // 두 번째 바퀴의 마지막 구간은 바닥 배너가 구간 소개 토스트를 대신합니다 —
+        // 그때만 목표 줄이 한 바퀴가 돌았다는 것을 앞에 붙습니다(한 줄에 한 번만).
+        const loop = (lnow.variantIdx !== undefined && D.variantRound(lnow.layerIdx) > 1 && D.chunkHasBottom(lnow.layerIdx))
+          ? D.LOOP_LINE + " · " : "";
+        D.ui.layerNote("심연 — " + loop + lnow.name + (hzNote ? " · " + hzNote : ""));
       }
       S._layerId = lnow.id;
     } else S._layerId = null;
@@ -894,6 +901,7 @@ window.DCM = window.DCM || {};
       if (ln.variantIdx !== undefined) {
         S.codex.abyssVar = S.codex.abyssVar || {};
         S.codex.abyssVar[ln.id + "." + ln.variantIdx] = true;
+        checkVariantAch(false);
       }
     }
     // 심연 기록·등급
@@ -958,6 +966,17 @@ window.DCM = window.DCM || {};
     if (S.endless && S.pod.y > S.grid.h - 10) extendGrid();
   }
   D.updateDepth = updateDepth;
+
+  // 변주 8종 완주 — 도감에 기록된 변주 키에서 셉니다. 옛 저장도 키만 있으면 그대로 판정됩니다.
+  // silent는 저장을 읽은 직후(이미 8종을 만난 계정)용 — 토스트 없이 달성만 채웁니다.
+  function checkVariantAch(silent) {
+    if (S.ach.pilgrim) return;
+    if (D.metVariants(S.codex && S.codex.abyssVar).length < D.ABYSS_LAYER_VARIANTS.length) return;
+    S.ach.pilgrim = true;
+    if (silent) { D.saveMeta(); return; }
+    D.ui.achieve("pilgrim");
+  }
+  D.checkVariantAch = checkVariantAch;
 
   function checkDepthAch(d) {
     const unlock = (id) => { if (!S.ach[id]) { S.ach[id] = true; D.ui.achieve(id); } };
@@ -1213,7 +1232,10 @@ window.DCM = window.DCM || {};
     // 지층 이름은 HUD·목표 줄과 같은 D.abyssLayerAt을 씁니다(변주 구간이면 뒤틀린 모래 골처럼 변주 이름).
     const hzNote = D.layerHazNote(chunkIdx);
     const layerName = D.abyssLayerAt(depth + 1).name;
-    let line = "심연 " + (chunkIdx + 1) + "구간 — " + layerName + (hzNote ? " · " + hzNote : " · " + depth + "m부터");
+    // 두 번째 바퀴부터는 한 바퀴가 돌았다는 것을 먼저 알립니다 — 위험 안내는 목표 줄(S.note)이 이어받습니다.
+    const loop = (D.variantRound(chunkIdx) > 1) ? D.LOOP_LINE + " · " : "";
+    let line = "심연 " + (chunkIdx + 1) + "구간 — " + loop + layerName +
+      (loop ? "" : (hzNote ? " · " + hzNote : " · " + depth + "m부터"));
     // 이번 구간에 바닥이 들어 있으면 구간 소개 대신 바닥을 알립니다.
     const _bot = D.rowOfDepth(D.BOTTOM_DEPTH);
     if (_bot >= H && _bot < H + add) line = "심연의 바닥 — " + D.BOTTOM_DEPTH + "m · 더 내려갈 곳이 없습니다";

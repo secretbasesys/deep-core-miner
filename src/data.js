@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "3.5.0";
+  D.VER = "3.6.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -370,6 +370,30 @@ window.DCM = window.DCM || {};
     }
     return { used: used, unused: D.ABYSS_LAYER_VARIANTS.map((v, i) => i).filter(i => used.indexOf(i) < 0), chunks: nChunks };
   };
+  // 저장된 도감(abyssVar 키 '지층id.변주번호')에서 실제로 만난 변주 번호만 골라 돌려줍니다.
+  // 업적·'다음 업적'·도감이 같은 계산을 쓰도록 이 한 곳에서 셉니다 — 옛 저장도 키에서 그대로 소급됩니다.
+  D.metVariants = function (cx) {
+    const out = [];
+    Object.keys(cx || {}).forEach(k => {
+      if (!cx[k]) return;
+      const vi = parseInt(String(k).split(".").pop(), 10);
+      if (vi >= 0 && vi < D.ABYSS_LAYER_VARIANTS.length && out.indexOf(vi) < 0) out.push(vi);
+    });
+    return out.sort((a, b) => a - b);
+  };
+  // 변주 구간이 몇 번째 바퀴인지 — 8구간(2400m)이 한 바퀴입니다. 변주가 없는 구간은 0.
+  D.variantRound = function (chunkIdx) {
+    if (chunkIdx < D.ABYSS_BASE_CHUNKS) return 0;
+    return Math.floor((chunkIdx - D.ABYSS_BASE_CHUNKS) / D.ABYSS_LAYER_VARIANTS.length) + 1;
+  };
+  // 그 구간에 심연의 바닥이 들어 있는지 — 바닥 배너가 구간 소개를 대신하는 구간입니다.
+  D.chunkHasBottom = function (chunkIdx) {
+    const a = D.BASE_H + chunkIdx * D.ABYSS_CHUNK;
+    const bot = D.rowOfDepth(D.BOTTOM_DEPTH);
+    return bot >= a && bot < a + D.ABYSS_CHUNK;
+  };
+  // 두 번째 바퀴부터 구간 소개에 붙는 한 줄 — 토스트·목표 줄이 같은 문구를 씁니다.
+  D.LOOP_LINE = "한 바퀴 돌았습니다";
   // 그 묶음 번호에 배정된 변주 위험(없으면 null). 생성기가 이 함수 하나만 봅니다.
   D.hazForGroup = function (hz, i) {
     if (!hz || !hz.rules || !hz.rules.length) return null;
@@ -571,7 +595,8 @@ window.DCM = window.DCM || {};
     { id: "set_covenant", name: "심연의 계약", desc: "유물 세트 '심연의 계약'을 완성했습니다" },
     { id: "contract_hard", name: "험난한 계약", desc: "험난 계약으로 800m 목표를 달성했습니다" },
     { id: "contract_deep", name: "심연의 계약자", desc: "심연 계약으로 1100m 목표를 달성했습니다" },
-    { id: "trip_best", name: "새 정산 기록", desc: "한 원정 최고 정산을 경신했습니다" }
+    { id: "trip_best", name: "새 정산 기록", desc: "한 원정 최고 정산을 경신했습니다" },
+    { id: "pilgrim", name: "심연 순례자", desc: "변주 지층 8종을 모두 만났습니다" }
   ];
 
   // 업적 정리 — 도감 업적 탭을 다섯 묶음으로 나눠 봅니다(목록은 위 정의 순서를 유지).
@@ -583,7 +608,7 @@ window.DCM = window.DCM || {};
     bug10: "전투 · 도구", golem1: "전투 · 도구", dyn10: "전투 · 도구", combo20: "전투 · 도구",
     first_sale: "경제 · 기록", gold10k: "경제 · 기록", gold50k: "경제 · 기록", trip_best: "경제 · 기록",
     abyss2: "심연", abyss3: "심연", abyss5: "심연", abyss7: "심연", abyss8: "심연", abyss9: "심연", abyss10: "심연", abyss11: "심연", abyss12: "심연", bottom_return: "심연",
-    contract_hard: "심연", contract_deep: "심연"
+    contract_hard: "심연", contract_deep: "심연", pilgrim: "심연"
   };
   D.ACHIEVEMENTS.forEach(a => { a.cat = ACH_CAT[a.id] || "탐험"; });
 

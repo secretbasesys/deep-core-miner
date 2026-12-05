@@ -479,6 +479,9 @@ b,strong{font-weight:700}
 .lift-row.cur{outline:2px solid #ffcf7a;outline-offset:-2px}
 .lift-row .lr-depth{color:#ffe08a;font-size:15px;flex:0 0 auto}
 .lift-row .lr-main{display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap;overflow:hidden}
+/* 변주 구간 색 점 — 지도 빛과 같은 tint. 7px 점은 줄 높이(47px)를 바꾸지 않습니다. */
+.lift-row .lr-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;margin-right:1px;
+  align-self:center;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 0 5px rgba(255,255,255,.14)}
 .lift-row .lr-tag{font-size:10px;color:#8fd6c4;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .lift-row .lr-sep{font-size:10px;color:#5f7b78;flex:0 0 auto}
 .lift-row .lr-haz{font-size:10px;color:#e8b07a;flex:0 0 auto}

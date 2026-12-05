@@ -1135,7 +1135,11 @@ window.DCM = window.DCM || {};
       const area = l.abyss ? D.abyssLayerAt(l.depth).name : D.biomeAt(l.depth).name;
       // 그 구간의 대표 위험을 한 줄로 병기 — 변주 구간은 변주가 섞는 위험, 원래 지층은 주 위험.
       const hz = l.abyss ? D.liftHazText(l.depth) : "";
-      rows.push('<button class="lift-row ' + (l.depth === cur ? "cur" : "") + '" data-go="' + l.depth + '"><span class="lr-main"><span class="lr-depth">' + l.depth + 'm</span><span class="lr-tag">' + area + '</span>' + (hz ? '<span class="lr-sep">·</span><span class="lr-haz">' + hz + '</span>' : '') + '</span><span>' + (l.depth === cur ? "현재" : "이동") + '</span></button>');
+      // 변주 구간은 지도와 같은 변주 색 점으로 묶어, 목록만 보고도 어느 변주인지 구분되게 합니다.
+      const vi = l.abyss ? D.abyssLayerAt(l.depth).variantIdx : undefined;
+      const dot = (vi !== undefined && vi >= 0)
+        ? '<i class="lr-dot" style="background:' + (D.ABYSS_LAYER_VARIANTS[vi] || {}).tint + '"></i>' : "";
+      rows.push('<button class="lift-row ' + (l.depth === cur ? "cur" : "") + '" data-go="' + l.depth + '"><span class="lr-main">' + dot + '<span class="lr-depth">' + l.depth + 'm</span><span class="lr-tag">' + area + '</span>' + (hz ? '<span class="lr-sep">·</span><span class="lr-haz">' + hz + '</span>' : '') + '</span><span>' + (l.depth === cur ? "현재" : "이동") + '</span></button>');
     });
     box.innerHTML = rows.join("");
     box.querySelectorAll("[data-go]").forEach(b => {
