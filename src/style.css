@@ -677,6 +677,8 @@ b,strong{font-weight:700}
   .depth-chip{position:absolute;left:50%;transform:translateX(-50%);top:0;min-width:124px;padding:6px 16px 4px;max-width:none}
   .depth-chip b{font-size:30px}
   .depth-chip em{font-size:10px}
+  /* 데스크톱은 깊이 칩이 가운데에 크게 놓이므로 목표 줄을 칩 아래로 내립니다. */
+  .objective{top:calc(98px + var(--safe-t))}
   .actions{bottom:20px;right:20px;gap:10px}
   .act-btn{width:74px;height:70px}
   .act-btn b{font-size:12px}
@@ -684,7 +686,7 @@ b,strong{font-weight:700}
   .cargo-chip{bottom:22px;left:50%}
   .combo-chip{right:20px;bottom:108px}
   .shop-btn{bottom:22px;left:20px}
-  .toasts{top:calc(112px + var(--safe-t))}
+  .toasts{top:calc(132px + var(--safe-t))}
   .title-wrap{justify-content:flex-end;padding:40px 6vw 56px;max-width:1300px;margin:0 auto}
   .logo{position:absolute;left:6vw;top:12vh}
   .logo-en{font-size:64px}

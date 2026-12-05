@@ -479,7 +479,7 @@ window.DCM = window.DCM || {};
       el.hint.classList.add("hidden");
     }
     // 첫 원정 — 타이틀에서 바로 굴착까지 두 번의 누름(새 채굴 시작 → 바로 시작).
-    UI.coach("dig", "▼ 버튼으로 아래를 파면 광물이 나옵니다", "#pad .pad-btn.down");
+    UI.coach("dig", window.innerWidth >= 900 ? "아래 방향키(↓·S)로 파면 광물이 나옵니다" : "▼ 버튼으로 아래를 파면 광물이 나옵니다", "#pad .pad-btn.down");
   }
 
   // ── HUD ──────────────────────────────────────────────

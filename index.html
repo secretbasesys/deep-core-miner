@@ -687,6 +687,8 @@ b,strong{font-weight:700}
   .depth-chip{position:absolute;left:50%;transform:translateX(-50%);top:0;min-width:124px;padding:6px 16px 4px;max-width:none}
   .depth-chip b{font-size:30px}
   .depth-chip em{font-size:10px}
+  /* 데스크톱은 깊이 칩이 가운데에 크게 놓이므로 목표 줄을 칩 아래로 내립니다. */
+  .objective{top:calc(98px + var(--safe-t))}
   .actions{bottom:20px;right:20px;gap:10px}
   .act-btn{width:74px;height:70px}
   .act-btn b{font-size:12px}
@@ -694,7 +696,7 @@ b,strong{font-weight:700}
   .cargo-chip{bottom:22px;left:50%}
   .combo-chip{right:20px;bottom:108px}
   .shop-btn{bottom:22px;left:20px}
-  .toasts{top:calc(112px + var(--safe-t))}
+  .toasts{top:calc(132px + var(--safe-t))}
   .title-wrap{justify-content:flex-end;padding:40px 6vw 56px;max-width:1300px;margin:0 auto}
   .logo{position:absolute;left:6vw;top:12vh}
   .logo-en{font-size:64px}
@@ -1111,7 +1113,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.8.0";
+  D.VER = "2.8.1";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -1916,12 +1918,12 @@ window.DCM = window.DCM || {};
     // 초반 시임 — 중앙 세로줄에 광물이 이어집니다. 처음 내려가는 사람이
     // 방향 버튼 하나만 눌러도 첫 가방을 채우고, 이어진 광물로 연쇄 배율까지 맛보게 합니다.
     // (깊이별 광물 규칙을 지켜 초반 구간의 구리·석탄만 놓습니다.)
-    const seam = [0, 0, -1, 0, 0, 1, 0, -1, 0, 0];
+    const seam = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     for (let i = 0; i < 10; i++) {
       const r = D.SKY + 3 + i * 2;
       const c = sc + seam[i];
-      // 아래쪽 두 개는 55m부터 나오는 은 — "깊을수록 값지다"를 첫 가방에서 배웁니다.
-      const oi = i >= 8 ? 2 : (i % 4 === 1 ? 1 : 0);
+      // 중간 두 개는 55m부터 나오는 은 — 첫 가방(8칸) 안에 반드시 들어 "깊을수록 값지다"를 배웁니다.
+      const oi = (i === 6 || i === 7) ? 2 : (i % 4 === 1 ? 1 : 0);
       if (inb(c, r) && get(c, r) !== D.K.BEDROCK) set(c, r, D.K.ORE, oi);
       const rf = r - 1;
       if (inb(c, rf) && get(c, rf) === D.K.EMPTY) set(c, rf, D.K.DIRT);
@@ -6269,7 +6271,7 @@ window.DCM = window.DCM || {};
       el.hint.classList.add("hidden");
     }
     // 첫 원정 — 타이틀에서 바로 굴착까지 두 번의 누름(새 채굴 시작 → 바로 시작).
-    UI.coach("dig", "▼ 버튼으로 아래를 파면 광물이 나옵니다", "#pad .pad-btn.down");
+    UI.coach("dig", window.innerWidth >= 900 ? "아래 방향키(↓·S)로 파면 광물이 나옵니다" : "▼ 버튼으로 아래를 파면 광물이 나옵니다", "#pad .pad-btn.down");
   }
 
   // ── HUD ──────────────────────────────────────────────
