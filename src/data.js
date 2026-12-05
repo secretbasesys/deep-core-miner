@@ -3,7 +3,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.3.0";
+  D.VER = "2.4.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -278,7 +278,12 @@ window.DCM = window.DCM || {};
     { depth: 950, row: 0, col: 0, name: "950m 심연 승강구", abyss: true },
     // 1100·1300m — 깊은 순환에서도 돌아올 길이 있도록 승강구를 이어 둡니다.
     { depth: 1100, row: 0, col: 0, name: "1100m 심연 승강구", abyss: true },
-    { depth: 1300, row: 0, col: 0, name: "1300m 심연 승강구", abyss: true }
+    { depth: 1300, row: 0, col: 0, name: "1300m 심연 승강구", abyss: true },
+    // 1500m 아래 — 희귀 광맥·변주 지층 구간에도 돌아올 길을 둡니다(200m 간격).
+    { depth: 1500, row: 0, col: 0, name: "1500m 심층 승강구", abyss: true },
+    { depth: 1700, row: 0, col: 0, name: "1700m 심층 승강구", abyss: true },
+    { depth: 1900, row: 0, col: 0, name: "1900m 심층 승강구", abyss: true },
+    { depth: 2100, row: 0, col: 0, name: "2100m 심층 승강구", abyss: true }
   ];
 
   D.ACHIEVEMENTS = [

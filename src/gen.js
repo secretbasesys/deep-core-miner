@@ -485,8 +485,15 @@ window.DCM = window.DCM || {};
         }
       }
       // 승강구로 이어지는 수직 통로 — 용암·암반에 갇혀 승강구를 못 찾는 일이 없도록.
+      // 승강구가 구간 맨 위에 놓이면 통로가 앞 구간까지 이어져야 걸어서 닿을 수 있습니다.
       for (let rr = r0 + r - 7; rr <= r0 + r + 2; rr++) {
-        if (rr <= r0 + 1 || rr >= H - 2) continue;
+        if (rr <= 1 || rr >= H - 2) continue;
+        if (rr < r0) {
+          const gi = rr * W + c;
+          if (g.k[gi] !== K.BEDROCK) { g.k[gi] = K.EMPTY; g.o[gi] = 255; }
+          continue;
+        }
+        if (rr <= r0 + 1) continue;
         if (get(c, rr) !== K.BEDROCK) set(c, rr, K.EMPTY);
       }
       set(c, r0 + r + 1, K.LIFT);

@@ -952,7 +952,8 @@ window.DCM = window.DCM || {};
   UI.retryDescent = function () {
     if (!S.tripSummary) return;
     const ts = S.tripSummary;
-    const lifts = D.LIFTS.filter(l => l.abyss && S.unlocked && S.unlocked[l.depth]).sort((a, b) => b.depth - a.depth);
+    if (D.ensureAbyssLifts) D.ensureAbyssLifts();
+    const lifts = D.LIFTS.filter(l => l.abyss && l.placed && S.unlocked && S.unlocked[l.depth]).sort((a, b) => b.depth - a.depth);
     if (!lifts.length) return;
     // 실패한 계약은 그 계약 목표에 가장 가까운 승강구로.
     let lift = lifts[0];

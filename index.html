@@ -958,7 +958,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.3.0";
+  D.VER = "2.4.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -1233,7 +1233,12 @@ window.DCM = window.DCM || {};
     { depth: 950, row: 0, col: 0, name: "950m 심연 승강구", abyss: true },
     // 1100·1300m — 깊은 순환에서도 돌아올 길이 있도록 승강구를 이어 둡니다.
     { depth: 1100, row: 0, col: 0, name: "1100m 심연 승강구", abyss: true },
-    { depth: 1300, row: 0, col: 0, name: "1300m 심연 승강구", abyss: true }
+    { depth: 1300, row: 0, col: 0, name: "1300m 심연 승강구", abyss: true },
+    // 1500m 아래 — 희귀 광맥·변주 지층 구간에도 돌아올 길을 둡니다(200m 간격).
+    { depth: 1500, row: 0, col: 0, name: "1500m 심층 승강구", abyss: true },
+    { depth: 1700, row: 0, col: 0, name: "1700m 심층 승강구", abyss: true },
+    { depth: 1900, row: 0, col: 0, name: "1900m 심층 승강구", abyss: true },
+    { depth: 2100, row: 0, col: 0, name: "2100m 심층 승강구", abyss: true }
   ];
 
   D.ACHIEVEMENTS = [
@@ -1965,8 +1970,15 @@ window.DCM = window.DCM || {};
         }
       }
       // 승강구로 이어지는 수직 통로 — 용암·암반에 갇혀 승강구를 못 찾는 일이 없도록.
+      // 승강구가 구간 맨 위에 놓이면 통로가 앞 구간까지 이어져야 걸어서 닿을 수 있습니다.
       for (let rr = r0 + r - 7; rr <= r0 + r + 2; rr++) {
-        if (rr <= r0 + 1 || rr >= H - 2) continue;
+        if (rr <= 1 || rr >= H - 2) continue;
+        if (rr < r0) {
+          const gi = rr * W + c;
+          if (g.k[gi] !== K.BEDROCK) { g.k[gi] = K.EMPTY; g.o[gi] = 255; }
+          continue;
+        }
+        if (rr <= r0 + 1) continue;
         if (get(c, rr) !== K.BEDROCK) set(c, rr, K.EMPTY);
       }
       set(c, r0 + r + 1, K.LIFT);
@@ -6441,7 +6453,8 @@ window.DCM = window.DCM || {};
   UI.retryDescent = function () {
     if (!S.tripSummary) return;
     const ts = S.tripSummary;
-    const lifts = D.LIFTS.filter(l => l.abyss && S.unlocked && S.unlocked[l.depth]).sort((a, b) => b.depth - a.depth);
+    if (D.ensureAbyssLifts) D.ensureAbyssLifts();
+    const lifts = D.LIFTS.filter(l => l.abyss && l.placed && S.unlocked && S.unlocked[l.depth]).sort((a, b) => b.depth - a.depth);
     if (!lifts.length) return;
     // 실패한 계약은 그 계약 목표에 가장 가까운 승강구로.
     let lift = lifts[0];
