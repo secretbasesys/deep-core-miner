@@ -373,6 +373,7 @@ b,strong{font-weight:700}
   text-shadow:0 0 6px rgba(255,215,106,.8);text-decoration:none}
 .rk-chip b{padding-right:12px}
 .rk-chip.on em{color:#e8dcff}
+.lift-panel .lift-risk{padding:7px 12px 0}
 .lift-risk .rk-head{font-size:10px}
 .lift-risk .rk-chip{padding:5px}
 .lift-risk .rk-chip b{font-size:11px}
@@ -753,7 +754,8 @@ b,strong{font-weight:700}
   .npc-wrap{width:42px;height:42px;flex:0 0 42px}
   .head-gold{font-size:12px;padding:4px 7px;gap:4px;flex:0 0 auto}
   .head-gold b{font-size:12px}
-  #shopLine{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 상점 인사말은 두 줄까지 — 한 줄 자르면 말이 끊겨 보입니다. */
+  #shopLine{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
   .up-card{padding:8px}
   .up-eff{white-space:normal;line-height:1.35}
   .up-buy button{padding:6px 7px}

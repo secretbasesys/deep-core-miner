@@ -179,21 +179,54 @@ window.DCM = window.DCM || {};
     if (ab) {
       if (S.abyssBest > D.CORE_DEPTH) {
         const gr = D.abyssGrade(S.abyssBest);
-        ab.innerHTML = "심연 <b>" + S.abyssBest + "m</b> · " + gr.tag + " " + gr.name;
+        ab.innerHTML = "심연 최고 <b>" + S.abyssBest.toLocaleString("ko-KR") + "m</b> · " + gr.tag + " " + gr.name;
       } else {
         ab.textContent = "심연 미개척 · 500m 코어를 깨면 열립니다";
       }
     }
-    $("#btnResume").hidden = !D.hasSavedRun();
+    // 버튼 위계 — 저장된 원정이 있으면 '이어서 채굴'이 주 버튼, '새 채굴 시작'은 보조 버튼입니다.
+    const saved = D.hasSavedRun();
+    $("#btnResume").hidden = !saved;
+    const bn = $("#btnNew");
+    bn.classList.toggle("brass", !saved);
+    bn.classList.toggle("line", saved);
+    bn.classList.remove("danger-line");
+    resetNewArm();
     $("#verLabel").textContent = "v" + D.VER;
   }
 
   // ── 이벤트 ───────────────────────────────────────────
+  // 저장된 원정을 지우는 '새 채굴 시작'은 한 번 더 눌러야 실행됩니다 — 잘못 눌러 원정을 잃지 않게.
+  let newArmAt = 0, newArmTimer = 0;
+  function resetNewArm() {
+    clearTimeout(newArmTimer); newArmAt = 0;
+    const bn = $("#btnNew");
+    if (!bn || bn.hidden) return;
+    if (bn.dataset.armText) { bn.textContent = bn.dataset.armText; delete bn.dataset.armText; bn.style.whiteSpace = ""; }
+    bn.classList.toggle("brass", !D.hasSavedRun());
+    bn.classList.toggle("line", D.hasSavedRun());
+    bn.classList.remove("danger-line");
+  }
+  function armNewBtn() {
+    const bn = $("#btnNew");
+    if (!bn) return;
+    D.audio.deny && D.audio.deny();
+    bn.dataset.armText = bn.dataset.armText || bn.textContent;
+    bn.textContent = "다시 누르면 저장 삭제"; bn.style.whiteSpace = "nowrap";
+    bn.classList.remove("line"); bn.classList.add("danger-line");
+    newArmAt = Date.now();
+    clearTimeout(newArmTimer);
+    newArmTimer = setTimeout(resetNewArm, 4000);
+  }
   function stop(e) { e.preventDefault(); e.stopPropagation(); }
 
   function bind() {
     // 타이틀
-    $("#btnNew").onclick = () => { D.audio.unlock(); D.audio.click(); startNew(false); };
+    $("#btnNew").onclick = () => {
+      D.audio.unlock();
+      if (D.hasSavedRun() && !newArmAt) { armNewBtn(); return; }
+      D.audio.click(); startNew(false);
+    };
     $("#btnResume").onclick = () => { D.audio.unlock(); D.audio.click(); if (!D.resumeGame()) startNew(false); };
     $("#btnDaily").onclick = () => { D.audio.click(); UI.showScreen("daily"); };
     $("#btnCodexTitle").onclick = () => { D.audio.click(); UI.codexFrom = "title"; UI.showScreen("codex"); };
@@ -719,11 +752,13 @@ window.DCM = window.DCM || {};
     el.toasts.appendChild(d);
     toastCur = d;
     if (el.hud) el.hud.classList.add("toasting");
+    if (D.render && D.render.measureRailOccluders) D.render.measureRailOccluders(true);
     const life = kind === "good" ? 2200 : 1850;
     toastT1 = setTimeout(() => { d.style.transition = "opacity .35s"; d.style.opacity = "0"; }, life);
     toastT2 = setTimeout(() => {
       d.remove(); if (toastCur === d) toastCur = null;
       if (el.hud && !el.toasts.firstChild) el.hud.classList.remove("toasting");
+      if (D.render && D.render.measureRailOccluders) D.render.measureRailOccluders(true);
       nextToast();
     }, life + 420);
   }
@@ -909,7 +944,7 @@ window.DCM = window.DCM || {};
     const sets = [
       ["“처음이지? 연료는 공짜일세. 장비는 안 그렇지.”", "“드릴이 울면 광맥이 가까운 거야.”", "“올라오는 길도 연료를 먹는다네.”"],
       ["“100m 아래는 아직 봄날이야. 장비를 튼튼히 해 두게.”", "“은색 광맥을 보면 주저 말고 캐게.”", "“연료가 3분의 1이면 돌아올 때라네.”"],
-      ["“자수정 맥까지 왔다면 제법인걸. 이제 다이너마이트가 필요해질 거야.”", "“깊은 곳에선 욕심이 화물을 삼키지.”", "“승강구를 찾아 두면 목숨이 하나 늘지.”"],
+      ["“자수정 맥까지 왔다면 제법인걸. 이제 폭약이 필요해.”", "“깊은 곳에선 욕심이 화물을 삼키지.”", "“승강구를 찾아 두면 목숨이 하나 늘지.”"],
       ["“용암 지대는 봄날이 아닐세. 장갑을 두르게.”", "“불티가 날리면 열기야. 선체가 익기 전에 나오게.”", "“루비는 값이 좋지. 대신 돌아오는 길이 길어.”"],
       ["“고대 코어층까지 갔다 왔나? 광부라면 한자리 하겠군.”", "“유물은 팔 수도 있지만, 지니고 있으면 힘이 되지.”", "“태양의 심장은 세 번이야. 세 번 울리면 열린다네.”"]
     ];
@@ -1103,11 +1138,11 @@ window.DCM = window.DCM || {};
     if ($("#drGold")) $("#drGold").textContent = (rec.gold || 0).toLocaleString("ko-KR") + " G";
     if ($("#drCombo")) $("#drCombo").textContent = "×" + (rec.combo || 1).toFixed(1);
     if ($("#dailyTier")) {
-      const line = rec.depth >= 400 ? "오늘의 시련 — 심장부까지 닿았습니다. 대단한 기록입니다."
-        : rec.depth >= 300 ? "오늘의 시련 — 용암층을 뚫었습니다. 조금만 더."
-        : rec.depth >= 200 ? "오늘의 시련 — 자수정 맥까지. 내일은 더 깊이."
-        : rec.depth >= 100 ? "오늘의 시련 — 석회 동굴 돌파. 장비를 올릴 때입니다."
-        : rec.trips ? "오늘의 시련 — 첫 기록을 남겼습니다." : "오늘의 시련 — 아직 기록이 없습니다.";
+      const line = rec.depth >= 400 ? "심장부까지 닿았습니다. 대단한 기록입니다."
+        : rec.depth >= 300 ? "용암층을 뚫었습니다. 조금만 더."
+        : rec.depth >= 200 ? "자수정 맥까지. 내일은 더 깊이."
+        : rec.depth >= 100 ? "석회 동굴 돌파. 장비를 올릴 때입니다."
+        : rec.trips ? "첫 기록을 남겼습니다." : "아직 기록이 없습니다 — 첫 원정을 시작해 보세요.";
       $("#dailyTier").textContent = line;
     }
   }

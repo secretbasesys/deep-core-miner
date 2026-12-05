@@ -1263,25 +1263,80 @@ window.DCM = window.DCM || {};
     }
   }
 
+  // ── 깊이 눈금 — 라벨이 D패드·가방 칩 같은 HUD 요소 뒤로 숨지 않게 자리를 골라 그립니다 ──
+  // HUD 요소가 덮는 화면 사각형을 0.4초마다 다시 재어 둡니다(읽기만 하므로 레이아웃 비용 없음).
+  const RAIL_OCCLUDERS = ["#hud .hud-top", "#hud #cargoChip", "#hud #tripChip", "#hud #comboChip",
+    "#hud #btnShop", "#hud .pad", "#hud .actions", "#hud .depth-rail", "#hud #objective", "#hud #toasts .toast"];
+  let railBoxes = [], railBoxesAt = -1e9;
+  R.depthLabels = [];
+  R.railBoxes = () => railBoxes;
+  R.measureRailOccluders = function (force) {
+    const now = performance.now();
+    if (!force && now - railBoxesAt < 800) return;
+    railBoxesAt = now;
+    const out = [];
+    for (const sel of RAIL_OCCLUDERS) {
+      for (const e of document.querySelectorAll(sel)) {
+        // offsetParent가 없으면 display:none·display:contents (스타일 계산을 매번 하지 않도록)
+        if (!e.offsetParent && getComputedStyle(e).position !== "fixed") continue;
+        const b = e.getBoundingClientRect();
+        if (b.width < 1 || b.height < 1 || +getComputedStyle(e).opacity < 0.02) continue;
+        out.push({ x: b.left, y: b.top, w: b.width, h: b.height });
+      }
+    }
+    railBoxes = out;
+  };
+  function railHit(x, y, w, h) {
+    for (const b of railBoxes) {
+      if (!(x + w <= b.x - 3 || x >= b.x + b.w + 3 || y + h <= b.y - 3 || y >= b.y + b.h + 3)) return b;
+    }
+    return null;
+  }
+
   function drawDepthMarks(st) {
+    R.measureRailOccluders(false);
     const step = 50;
     const d0 = Math.floor((R.camY / TS - D.SKY + 1) * 5 / step) * step;
+    const curD = Math.max(0, Math.floor((st.depth || 0) / step) * step);
+    R.depthLabels.length = 0;
+    g.font = "700 11px Galmuri11, monospace";
+    g.textAlign = "left";
+    g.textBaseline = "alphabetic";
     for (let d = d0; d <= d0 + 560; d += step) {
       if (d < 0) continue;
       const y = (D.rowOfDepth(d) * TS) - R.camY;
       if (y < 120 || y > H + 20) continue;
       const abyss = d > D.CORE_DEPTH;
-      g.globalAlpha = abyss ? 0.2 : 0.16;
+      const cur = d === curD;
+      g.globalAlpha = cur ? (abyss ? 0.34 : 0.3) : (abyss ? 0.2 : 0.16);
       g.strokeStyle = abyss ? "#c79bff" : "#cfe8e4";
-      g.setLineDash([4, 8]);
-      g.lineWidth = 1;
+      g.setLineDash(cur ? [7, 5] : [4, 8]);
+      g.lineWidth = cur ? 1.5 : 1;
       g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
       g.setLineDash([]);
-      g.globalAlpha = 0.5;
-      g.fillStyle = abyss ? "#e0c8ff" : "#dff3ef";
-      g.font = "700 11px Galmuri11, monospace";
-      g.textAlign = "left";
-      g.fillText(d + "m", 8, y - 4);
+      const txt = d + "m";
+      const tw = Math.ceil(g.measureText(txt).width);
+      const lh = 13, lx0 = 8, ly = y - 15;
+      let px = null;
+      if (!railHit(lx0, ly, tw, lh)) px = lx0;
+      else if (!railHit(W - 8 - tw, ly, tw, lh)) px = W - 8 - tw;
+      R.depthLabels.push({ d, y: Math.round(y), cur, w: tw, x: px === null ? -1 : px });
+      if (px === null) {
+        // 라벨을 놓을 자리가 없을 때만: 현재 깊이 기준선을 왼쪽 가장자리 눈금으로 남깁니다.
+        if (cur) {
+          g.globalAlpha = abyss ? 0.7 : 0.6;
+          g.fillStyle = abyss ? "#e6d2ff" : "#e6f7f3";
+          g.fillRect(0, y - 1.5, 9, 3);
+        }
+        g.globalAlpha = 1; continue;
+      }
+      // 어두운 바탕을 한 번 깔아 지층 텍스처 위에서도 또렷하게 (픽셀 그대로 1px 그림자)
+      g.globalAlpha = cur ? 0.55 : 0.34;
+      g.fillStyle = "#050e10";
+      g.fillText(txt, px + 1, y - 3);
+      g.globalAlpha = cur ? 0.92 : 0.62;
+      g.fillStyle = abyss ? "#e6d2ff" : "#e6f7f3";
+      g.fillText(txt, px, y - 4);
       g.globalAlpha = 1;
     }
   }
