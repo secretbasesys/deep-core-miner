@@ -6,7 +6,7 @@ window.DCM = window.DCM || {};
   D.K = {
     EMPTY: 0, DIRT: 1, ROCK: 2, ORE: 3, LAVA: 4, GAS: 5,
     UNSTABLE: 6, BEDROCK: 7, LIFT: 8, VAULT: 9, CORE: 10, RUBBLE: 11, RICH: 12,
-    SAND: 13, VENT: 14
+    SAND: 13, VENT: 14, SAW: 15
   };
 
   D.rng = function (seed) {
@@ -374,11 +374,31 @@ window.DCM = window.DCM || {};
       blob(5, K.ORE, emberIdx);
       blob(3, K.ORE, voidIdx);
       blob(4, K.UNSTABLE);
-    } else {
+    } else if (layer.id === "vein") {
       blob(9, K.ORE, voidIdx);
       blob(5, K.ORE, emberIdx);
       blob(4, K.RICH, emberIdx);
       blob(2, K.GAS);
+    } else {
+      // 고대 기계 폐허 — 회전 톱니가 광맥을 지킵니다.
+      blob(9, K.ORE, voidIdx);
+      blob(6, K.ORE, emberIdx);
+      blob(4, K.RICH, emberIdx);
+      for (let p = 0; p < 5; p++) {
+        let c = 4 + ((rnd() * (W - 8)) | 0);
+        let r = r0 + 5 + ((rnd() * (D.ABYSS_CHUNK - 12)) | 0);
+        const len = 2 + ((rnd() * 3) | 0);
+        for (let s = 0; s < len; s++) {
+          if (get(c, r) !== K.EMPTY) set(c, r, K.SAW);
+          c += (rnd() < 0.5 ? -1 : 1);
+          c = Math.max(3, Math.min(W - 4, c));
+        }
+      }
+      for (let i = 0; i < 3; i++) {
+        const c = 3 + ((rnd() * (W - 6)) | 0);
+        const r = r0 + 3 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
+        if (get(c, r) === K.DIRT) set(c, r, K.SAW);
+      }
     }
 
     // 심연 유물 금고 — 구간마다 2개, 심연 유물 4종이 순환합니다.

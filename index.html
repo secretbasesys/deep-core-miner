@@ -775,7 +775,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "1.5.0";
+  D.VER = "1.6.0";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -837,7 +837,8 @@ window.DCM = window.DCM || {};
     { id: "sink", name: "함몰 지대", desc: "모래가 무너지는 지층" },
     { id: "nest", name: "수정 벌레 둥지", desc: "벌레 떼가 광맥을 지킨다" },
     { id: "vent", name: "용암 분출 지대", desc: "바닥에서 불기둥이 솟는다" },
-    { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다" }
+    { id: "vein", name: "심연 광맥", desc: "값진 광맥이 몰려 있다" },
+    { id: "machine", name: "고대 기계 폐허", desc: "회전 톱니가 광맥을 지킨다" }
   ];
 
   // 심연 등급 — 깊이 기록에 이름을 붙입니다. 등급에 닿으면 영구 보상이 붙습니다.
@@ -1047,7 +1048,8 @@ window.DCM = window.DCM || {};
     { id: "golem", name: "고대 골렘", desc: "코어층의 수문장입니다. 다이너마이트 아니면 상대하기 어렵습니다." },
     { id: "vault", name: "유물 금고", desc: "금빛 틈이 보이는 암반입니다. 뚫으면 고대 유물이 나옵니다." },
     { id: "sand", name: "함몰 모래", desc: "심연의 무른 모래층입니다. 파면 위쪽 모래가 무너져 내립니다." },
-    { id: "vent", name: "용암 분출구", desc: "심연 바닥의 균열입니다. 붉게 달아오르면 곧 불기둥이 솟습니다." }
+    { id: "vent", name: "용암 분출구", desc: "심연 바닥의 균열입니다. 붉게 달아오르면 곧 불기둥이 솟습니다." },
+    { id: "saw", name: "회전 톱니", desc: "고대 기계의 톱니입니다. 돌기 시작하면 붙어 있지 마세요." }
   ];
 
   D.TIPS = [
@@ -1064,6 +1066,7 @@ window.DCM = window.DCM || {};
     "500m 코어를 깨면 심연이 열립니다 — 지층마다 다른 위험이 기다립니다.",
     "심연의 함몰 모래는 파는 순간 위쪽이 무너집니다. 한 칸 물러나세요.",
     "용암 분출구가 붉게 달아오르면 그 위를 비켜 지나가세요.",
+    "고대 기계 폐허의 톱니는 돌기 직전에 낮게 웅웅거립니다.",
     "심연에 들어가면 보급소에 심연 드릴·탱크·장갑이 열립니다.",
     "심연 등급에 닿으면 연료·선체 같은 영구 보상이 붙습니다."
   ];
@@ -1154,7 +1157,7 @@ window.DCM = window.DCM || {};
   D.K = {
     EMPTY: 0, DIRT: 1, ROCK: 2, ORE: 3, LAVA: 4, GAS: 5,
     UNSTABLE: 6, BEDROCK: 7, LIFT: 8, VAULT: 9, CORE: 10, RUBBLE: 11, RICH: 12,
-    SAND: 13, VENT: 14
+    SAND: 13, VENT: 14, SAW: 15
   };
 
   D.rng = function (seed) {
@@ -1522,11 +1525,31 @@ window.DCM = window.DCM || {};
       blob(5, K.ORE, emberIdx);
       blob(3, K.ORE, voidIdx);
       blob(4, K.UNSTABLE);
-    } else {
+    } else if (layer.id === "vein") {
       blob(9, K.ORE, voidIdx);
       blob(5, K.ORE, emberIdx);
       blob(4, K.RICH, emberIdx);
       blob(2, K.GAS);
+    } else {
+      // 고대 기계 폐허 — 회전 톱니가 광맥을 지킵니다.
+      blob(9, K.ORE, voidIdx);
+      blob(6, K.ORE, emberIdx);
+      blob(4, K.RICH, emberIdx);
+      for (let p = 0; p < 5; p++) {
+        let c = 4 + ((rnd() * (W - 8)) | 0);
+        let r = r0 + 5 + ((rnd() * (D.ABYSS_CHUNK - 12)) | 0);
+        const len = 2 + ((rnd() * 3) | 0);
+        for (let s = 0; s < len; s++) {
+          if (get(c, r) !== K.EMPTY) set(c, r, K.SAW);
+          c += (rnd() < 0.5 ? -1 : 1);
+          c = Math.max(3, Math.min(W - 4, c));
+        }
+      }
+      for (let i = 0; i < 3; i++) {
+        const c = 3 + ((rnd() * (W - 6)) | 0);
+        const r = r0 + 3 + ((rnd() * (D.ABYSS_CHUNK - 6)) | 0);
+        if (get(c, r) === K.DIRT) set(c, r, K.SAW);
+      }
     }
 
     // 심연 유물 금고 — 구간마다 2개, 심연 유물 4종이 순환합니다.
@@ -1682,6 +1705,8 @@ window.DCM = window.DCM || {};
       noise(0.6, 0.08, 1800, 0.9);
     },
     ventWarn() { tone(300, 0.16, "sawtooth", 0.08, 1.4); noise(0.2, 0.09, 260, 0.5, "lowpass"); },
+    saw() { noise(0.3, 0.13, 2100, 1.5); tone(170, 0.26, "sawtooth", 0.07, 0.75); },
+    sawWarn() { tone(420, 0.05, "square", 0.05); tone(360, 0.05, "square", 0.04, 1, null, ctx ? ctx.currentTime + 0.09 : 0); },
     coreHit(stage) {
       const s = stage || 1;
       noise(0.35 + s * 0.12, 0.24 + s * 0.06, 180 - s * 20, 0.5, "lowpass");
@@ -2410,6 +2435,39 @@ window.DCM = window.DCM || {};
       }
       g.strokeStyle = "rgba(255,140,60," + (0.3 + hot * 0.5) + ")"; g.lineWidth = 1;
       g.strokeRect(x + 1.5, y + 1.5, TS - 3, TS - 3);
+    } else if (k === K.SAW) {
+      // 회전 톱니 — 돌기 직전에 붉게 경고하고, 돌면 이빨이 보입니다.
+      const v = R.sawMap && R.sawMap[c + "," + r];
+      const on = v ? Math.max(0, v.on) : 0;
+      const warn = v && v.on <= 0 && v.cd < 0.5;
+      g.fillStyle = "#182226"; g.fillRect(x, y, TS, TS);
+      g.fillStyle = "#2a3a3e"; g.fillRect(x + 2, y + 2, TS - 4, TS - 4);
+      const cx = x + TS / 2, cy = y + TS / 2;
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(on > 0 ? time * 13 : time * 0.5);
+      g.fillStyle = on > 0 ? "#d8e2ea" : "#8fa0a8";
+      for (let i = 0; i < 8; i++) {
+        g.save(); g.rotate(i * Math.PI / 4);
+        g.fillRect(-2, -TS * 0.44, 4, TS * 0.16);
+        g.restore();
+      }
+      g.beginPath(); g.arc(0, 0, TS * 0.28, 0, Math.PI * 2);
+      g.fillStyle = on > 0 ? "#eef4f8" : "#9fb0b8";
+      g.fill();
+      g.fillStyle = "#38484e";
+      g.beginPath(); g.arc(0, 0, TS * 0.1, 0, Math.PI * 2); g.fill();
+      g.restore();
+      if (warn) {
+        g.strokeStyle = "rgba(255,120,90," + (0.35 + 0.35 * Math.sin(time * 22)) + ")";
+        g.lineWidth = 2;
+        g.strokeRect(x + 1.5, y + 1.5, TS - 3, TS - 3);
+      }
+      if (on > 0) {
+        g.strokeStyle = "rgba(255,240,180,0.22)";
+        g.lineWidth = 1.5;
+        g.beginPath(); g.arc(cx, cy, TS * 0.62, 0, Math.PI * 2); g.stroke();
+      }
     } else if (k === K.BEDROCK) {
       g.fillStyle = "#141b1e"; g.fillRect(x, y, TS, TS);
       g.fillStyle = "#20302f"; g.fillRect(x + 2, y + 2, TS - 4, TS - 4);
@@ -3074,6 +3132,8 @@ window.DCM = window.DCM || {};
     st.heldDir = D.ui && D.ui.heldDir;
     R.ventMap = {};
     if (st.vents) st.vents.forEach(v => { R.ventMap[v.c + "," + v.r] = v; });
+    R.sawMap = {};
+    if (st.saws) st.saws.forEach(v => { R.sawMap[v.c + "," + v.r] = v; });
     g.clearRect(0, 0, W, H);
     R.drawBackground(st);
     drawBiomeFx(st);
@@ -3190,7 +3250,7 @@ window.DCM = window.DCM || {};
     relicsOwned: {},
     combo: { n: 0, t: 0, mult: 1, best: 1, bestN: 0 },
     coreCracks: 0, coreFx: 0, coreFxT: 0,
-    abyssBest: 0, abyssLayer: null, relicFx: null, vents: [],
+    abyssBest: 0, abyssLayer: null, relicFx: null, vents: [], saws: [],
     abyssBonus: { fuel: 0, hp: 0, drill: 0, value: 0 }, gradeRewards: {},
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
@@ -3378,7 +3438,7 @@ window.DCM = window.DCM || {};
     S.combo = { n: 0, t: 0, mult: 1, best: 1, bestN: 0 };
     S.lightBoost = D.hasRelic("lantern") ? 1.25 : 1;
     S.coreCracks = 0; S.coreFx = 0; S.coreFxT = 0; S._coreEndingShown = false;
-    S.relicFx = null; S.vents = []; S.abyssLayer = null; S._lastGrade = null;
+    S.relicFx = null; S.vents = []; S.saws = []; S.abyssLayer = null; S._lastGrade = null;
     S.endingShown = false;
     S.screen = "game";
     S.lastSell = 0;
@@ -3561,6 +3621,7 @@ window.DCM = window.DCM || {};
     else if (k === K.RUBBLE) hard = 1.6;
     else if (k === K.SAND) hard = 0.7;
     else if (k === K.VENT) hard = 1.5;
+    else if (k === K.SAW) hard = 2.6;
     const b = D.biomeAt(D.depthOfRow(tr));
     const bIdx = D.BIOMES.indexOf(b);
     hard *= [1, 1.16, 1.3, 1.48, 1.62, 1.9][bIdx] || 1;
@@ -3647,6 +3708,18 @@ window.DCM = window.DCM || {};
       ventErupt(tc, tr, true);
       S.fuel = Math.max(0, S.fuel - fuelCost(0.45));
       S.moveCd = Math.max(S.moveCd, 0.7);
+      return;
+    }
+    if (k === K.SAW) {
+      // 톱니를 뚫으면 금속 파편이 튑니다.
+      setTile(tc, tr, K.EMPTY);
+      S.codex.hazard.saw = true;
+      burst(tc, tr, 12, "#cfd8e0", "spark", 3);
+      S.shake = Math.max(S.shake, 5);
+      D.audio.breakRock();
+      moveTo(tc, tr);
+      S.moveCd = Math.max(S.moveCd, 0.05);
+      updateDepth();
       return;
     }
     if (k === K.CORE) {
@@ -4136,6 +4209,8 @@ window.DCM = window.DCM || {};
       for (let c = 0; c < W; c++) {
         if (S.grid.k[r * W + c] === K.VENT) {
           S.vents.push({ c: c, r: r, t: 1.2 + ((c * 7 + r) % 10) * 0.42, ph: ((c * 13 + r) % 5) / 5 });
+        } else if (S.grid.k[r * W + c] === K.SAW) {
+          S.saws.push({ c: c, r: r, on: 0, cd: 1.4 + ((c * 5 + r) % 8) * 0.3, ph: ((c * 11 + r) % 6) / 6 });
         }
       }
     }
@@ -4147,12 +4222,16 @@ window.DCM = window.DCM || {};
 
   function scanVents() {
     S.vents = [];
+    S.saws = [];
     if (!S.grid) return;
     const W = S.grid.w;
     for (let r = 0; r < S.grid.h; r++) {
       for (let c = 0; c < W; c++) {
-        if (S.grid.k[r * W + c] === K.VENT) {
+        const k = S.grid.k[r * W + c];
+        if (k === K.VENT) {
           S.vents.push({ c: c, r: r, t: 1.2 + ((c * 7 + r) % 10) * 0.42, ph: ((c * 13 + r) % 5) / 5 });
+        } else if (k === K.SAW) {
+          S.saws.push({ c: c, r: r, on: 0, cd: 1.4 + ((c * 5 + r) % 8) * 0.3, ph: ((c * 11 + r) % 6) / 6 });
         }
       }
     }
@@ -4489,6 +4568,32 @@ window.DCM = window.DCM || {};
         if (v.t <= 0) {
           v.t = 4 + (v.ph || 0) * 2.2;
           ventErupt(v.c, v.r, false);
+        }
+      }
+    }
+
+    // 회전 톱니 — 가까이 있을 때만 돌아갑니다.
+    if (S.saws && S.saws.length) {
+      for (let i = 0; i < S.saws.length; i++) {
+        const v = S.saws[i];
+        if (Math.abs(v.r - S.pod.y) > 14) { v.on = 0; if (v.cd < 0.8) v.cd = 0.8; continue; }
+        if (v.on > 0) {
+          v.on -= dt;
+          if (v.on <= 0) { v.on = 0; v.cd = 2.3 + (v.ph || 0); }
+          else if (Math.abs(v.c - S.pod.x) + Math.abs(v.r - S.pod.y) === 1) {
+            S.codex.hazard.saw = true;
+            damage(8, "회전 톱니");
+          }
+        } else {
+          v.cd -= dt;
+          if (v.cd <= 0) {
+            v.on = 1.0;
+            D.audio.saw();
+            S.shake = Math.max(S.shake, 2);
+          } else if (v.cd < 0.5 && !v.warned) {
+            v.warned = true;
+            D.audio.sawWarn();
+          } else if (v.cd > 0.6) v.warned = false;
         }
       }
     }

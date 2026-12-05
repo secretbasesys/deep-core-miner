@@ -113,6 +113,8 @@ window.DCM = window.DCM || {};
       noise(0.6, 0.08, 1800, 0.9);
     },
     ventWarn() { tone(300, 0.16, "sawtooth", 0.08, 1.4); noise(0.2, 0.09, 260, 0.5, "lowpass"); },
+    saw() { noise(0.3, 0.13, 2100, 1.5); tone(170, 0.26, "sawtooth", 0.07, 0.75); },
+    sawWarn() { tone(420, 0.05, "square", 0.05); tone(360, 0.05, "square", 0.04, 1, null, ctx ? ctx.currentTime + 0.09 : 0); },
     coreHit(stage) {
       const s = stage || 1;
       noise(0.35 + s * 0.12, 0.24 + s * 0.06, 180 - s * 20, 0.5, "lowpass");

@@ -31,7 +31,7 @@ window.DCM = window.DCM || {};
     relicsOwned: {},
     combo: { n: 0, t: 0, mult: 1, best: 1, bestN: 0 },
     coreCracks: 0, coreFx: 0, coreFxT: 0,
-    abyssBest: 0, abyssLayer: null, relicFx: null, vents: [],
+    abyssBest: 0, abyssLayer: null, relicFx: null, vents: [], saws: [],
     abyssBonus: { fuel: 0, hp: 0, drill: 0, value: 0 }, gradeRewards: {},
     _dt: 0.016,
     digT: 0, digTarget: null, digTotal: 0.3,
@@ -219,7 +219,7 @@ window.DCM = window.DCM || {};
     S.combo = { n: 0, t: 0, mult: 1, best: 1, bestN: 0 };
     S.lightBoost = D.hasRelic("lantern") ? 1.25 : 1;
     S.coreCracks = 0; S.coreFx = 0; S.coreFxT = 0; S._coreEndingShown = false;
-    S.relicFx = null; S.vents = []; S.abyssLayer = null; S._lastGrade = null;
+    S.relicFx = null; S.vents = []; S.saws = []; S.abyssLayer = null; S._lastGrade = null;
     S.endingShown = false;
     S.screen = "game";
     S.lastSell = 0;
@@ -402,6 +402,7 @@ window.DCM = window.DCM || {};
     else if (k === K.RUBBLE) hard = 1.6;
     else if (k === K.SAND) hard = 0.7;
     else if (k === K.VENT) hard = 1.5;
+    else if (k === K.SAW) hard = 2.6;
     const b = D.biomeAt(D.depthOfRow(tr));
     const bIdx = D.BIOMES.indexOf(b);
     hard *= [1, 1.16, 1.3, 1.48, 1.62, 1.9][bIdx] || 1;
@@ -488,6 +489,18 @@ window.DCM = window.DCM || {};
       ventErupt(tc, tr, true);
       S.fuel = Math.max(0, S.fuel - fuelCost(0.45));
       S.moveCd = Math.max(S.moveCd, 0.7);
+      return;
+    }
+    if (k === K.SAW) {
+      // 톱니를 뚫으면 금속 파편이 튑니다.
+      setTile(tc, tr, K.EMPTY);
+      S.codex.hazard.saw = true;
+      burst(tc, tr, 12, "#cfd8e0", "spark", 3);
+      S.shake = Math.max(S.shake, 5);
+      D.audio.breakRock();
+      moveTo(tc, tr);
+      S.moveCd = Math.max(S.moveCd, 0.05);
+      updateDepth();
       return;
     }
     if (k === K.CORE) {
@@ -977,6 +990,8 @@ window.DCM = window.DCM || {};
       for (let c = 0; c < W; c++) {
         if (S.grid.k[r * W + c] === K.VENT) {
           S.vents.push({ c: c, r: r, t: 1.2 + ((c * 7 + r) % 10) * 0.42, ph: ((c * 13 + r) % 5) / 5 });
+        } else if (S.grid.k[r * W + c] === K.SAW) {
+          S.saws.push({ c: c, r: r, on: 0, cd: 1.4 + ((c * 5 + r) % 8) * 0.3, ph: ((c * 11 + r) % 6) / 6 });
         }
       }
     }
@@ -988,12 +1003,16 @@ window.DCM = window.DCM || {};
 
   function scanVents() {
     S.vents = [];
+    S.saws = [];
     if (!S.grid) return;
     const W = S.grid.w;
     for (let r = 0; r < S.grid.h; r++) {
       for (let c = 0; c < W; c++) {
-        if (S.grid.k[r * W + c] === K.VENT) {
+        const k = S.grid.k[r * W + c];
+        if (k === K.VENT) {
           S.vents.push({ c: c, r: r, t: 1.2 + ((c * 7 + r) % 10) * 0.42, ph: ((c * 13 + r) % 5) / 5 });
+        } else if (k === K.SAW) {
+          S.saws.push({ c: c, r: r, on: 0, cd: 1.4 + ((c * 5 + r) % 8) * 0.3, ph: ((c * 11 + r) % 6) / 6 });
         }
       }
     }
@@ -1330,6 +1349,32 @@ window.DCM = window.DCM || {};
         if (v.t <= 0) {
           v.t = 4 + (v.ph || 0) * 2.2;
           ventErupt(v.c, v.r, false);
+        }
+      }
+    }
+
+    // 회전 톱니 — 가까이 있을 때만 돌아갑니다.
+    if (S.saws && S.saws.length) {
+      for (let i = 0; i < S.saws.length; i++) {
+        const v = S.saws[i];
+        if (Math.abs(v.r - S.pod.y) > 14) { v.on = 0; if (v.cd < 0.8) v.cd = 0.8; continue; }
+        if (v.on > 0) {
+          v.on -= dt;
+          if (v.on <= 0) { v.on = 0; v.cd = 2.3 + (v.ph || 0); }
+          else if (Math.abs(v.c - S.pod.x) + Math.abs(v.r - S.pod.y) === 1) {
+            S.codex.hazard.saw = true;
+            damage(8, "회전 톱니");
+          }
+        } else {
+          v.cd -= dt;
+          if (v.cd <= 0) {
+            v.on = 1.0;
+            D.audio.saw();
+            S.shake = Math.max(S.shake, 2);
+          } else if (v.cd < 0.5 && !v.warned) {
+            v.warned = true;
+            D.audio.sawWarn();
+          } else if (v.cd > 0.6) v.warned = false;
         }
       }
     }

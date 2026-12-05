@@ -678,6 +678,39 @@ window.DCM = window.DCM || {};
       }
       g.strokeStyle = "rgba(255,140,60," + (0.3 + hot * 0.5) + ")"; g.lineWidth = 1;
       g.strokeRect(x + 1.5, y + 1.5, TS - 3, TS - 3);
+    } else if (k === K.SAW) {
+      // 회전 톱니 — 돌기 직전에 붉게 경고하고, 돌면 이빨이 보입니다.
+      const v = R.sawMap && R.sawMap[c + "," + r];
+      const on = v ? Math.max(0, v.on) : 0;
+      const warn = v && v.on <= 0 && v.cd < 0.5;
+      g.fillStyle = "#182226"; g.fillRect(x, y, TS, TS);
+      g.fillStyle = "#2a3a3e"; g.fillRect(x + 2, y + 2, TS - 4, TS - 4);
+      const cx = x + TS / 2, cy = y + TS / 2;
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(on > 0 ? time * 13 : time * 0.5);
+      g.fillStyle = on > 0 ? "#d8e2ea" : "#8fa0a8";
+      for (let i = 0; i < 8; i++) {
+        g.save(); g.rotate(i * Math.PI / 4);
+        g.fillRect(-2, -TS * 0.44, 4, TS * 0.16);
+        g.restore();
+      }
+      g.beginPath(); g.arc(0, 0, TS * 0.28, 0, Math.PI * 2);
+      g.fillStyle = on > 0 ? "#eef4f8" : "#9fb0b8";
+      g.fill();
+      g.fillStyle = "#38484e";
+      g.beginPath(); g.arc(0, 0, TS * 0.1, 0, Math.PI * 2); g.fill();
+      g.restore();
+      if (warn) {
+        g.strokeStyle = "rgba(255,120,90," + (0.35 + 0.35 * Math.sin(time * 22)) + ")";
+        g.lineWidth = 2;
+        g.strokeRect(x + 1.5, y + 1.5, TS - 3, TS - 3);
+      }
+      if (on > 0) {
+        g.strokeStyle = "rgba(255,240,180,0.22)";
+        g.lineWidth = 1.5;
+        g.beginPath(); g.arc(cx, cy, TS * 0.62, 0, Math.PI * 2); g.stroke();
+      }
     } else if (k === K.BEDROCK) {
       g.fillStyle = "#141b1e"; g.fillRect(x, y, TS, TS);
       g.fillStyle = "#20302f"; g.fillRect(x + 2, y + 2, TS - 4, TS - 4);
@@ -1342,6 +1375,8 @@ window.DCM = window.DCM || {};
     st.heldDir = D.ui && D.ui.heldDir;
     R.ventMap = {};
     if (st.vents) st.vents.forEach(v => { R.ventMap[v.c + "," + v.r] = v; });
+    R.sawMap = {};
+    if (st.saws) st.saws.forEach(v => { R.sawMap[v.c + "," + v.r] = v; });
     g.clearRect(0, 0, W, H);
     R.drawBackground(st);
     drawBiomeFx(st);
