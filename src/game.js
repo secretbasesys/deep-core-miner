@@ -359,7 +359,8 @@ window.DCM = window.DCM || {};
       const l = lifts[0];
       return { type: "lift", depth: l.depth, target: l.depth, label: (l.abyss ? "심연 " : "") + l.depth + "m 승강구 해금" };
     }
-    const nd = Math.min(2000, Math.max(500, (S.best || 0) + 50));
+    // 깊이 목표는 50m 단위로 계속 올라갑니다 — 2000m 위에서도 목표가 뒤처지지 않도록.
+    const nd = Math.max(500, Math.ceil(((S.best || 0) + 50) / 50) * 50);
     return { type: "depth", target: nd, label: "최고 깊이 " + nd + "m 경신" };
   }
   D.nextGoal = nextGoal;

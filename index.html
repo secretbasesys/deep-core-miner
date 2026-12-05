@@ -1051,7 +1051,7 @@ window.DCM = window.DCM || {};
 (function (D) {
   "use strict";
 
-  D.VER = "2.6.0";
+  D.VER = "2.6.1";
   D.W = 30;            // 가로 타일 수
   D.SKY = 4;           // 지상 위 하늘 행 수
   D.MAX_ROW = 104;     // 500m 지점 마지막 행
@@ -3559,7 +3559,7 @@ window.DCM = window.DCM || {};
     const step = 50;
     const d0 = Math.floor((R.camY / TS - D.SKY + 1) * 5 / step) * step;
     for (let d = d0; d <= d0 + 560; d += step) {
-      if (d < 0 || d > 2000) continue;
+      if (d < 0) continue;
       const y = (D.rowOfDepth(d) * TS) - R.camY;
       if (y < 120 || y > H + 20) continue;
       const abyss = d > D.CORE_DEPTH;
@@ -4181,7 +4181,8 @@ window.DCM = window.DCM || {};
       const l = lifts[0];
       return { type: "lift", depth: l.depth, target: l.depth, label: (l.abyss ? "심연 " : "") + l.depth + "m 승강구 해금" };
     }
-    const nd = Math.min(2000, Math.max(500, (S.best || 0) + 50));
+    // 깊이 목표는 50m 단위로 계속 올라갑니다 — 2000m 위에서도 목표가 뒤처지지 않도록.
+    const nd = Math.max(500, Math.ceil(((S.best || 0) + 50) / 50) * 50);
     return { type: "depth", target: nd, label: "최고 깊이 " + nd + "m 경신" };
   }
   D.nextGoal = nextGoal;

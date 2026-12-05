@@ -1247,7 +1247,7 @@ window.DCM = window.DCM || {};
     const step = 50;
     const d0 = Math.floor((R.camY / TS - D.SKY + 1) * 5 / step) * step;
     for (let d = d0; d <= d0 + 560; d += step) {
-      if (d < 0 || d > 2000) continue;
+      if (d < 0) continue;
       const y = (D.rowOfDepth(d) * TS) - R.camY;
       if (y < 120 || y > H + 20) continue;
       const abyss = d > D.CORE_DEPTH;
